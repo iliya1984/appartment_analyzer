@@ -1,0 +1,42 @@
+import { readFileSync } from 'node:fs';
+import XLSX from 'xlsx';
+import { DEFAULT_WORKBOOK } from '../config.mjs';
+import { extractWorkbook } from '../core/extract.mjs';
+import { transform } from '../core/transform.mjs';
+
+export const LOADED_AT = new Date('2026-01-02T03:04:05.678Z');
+
+/** The real workbook's bytes. */
+export const realWorkbookBuffer = () => readFileSync(DEFAULT_WORKBOOK);
+
+/** The real workbook as { sheetName: rows[][] } (deep copy, safe to edit). */
+export function realSheets() {
+  const { sheets } = extractWorkbook(realWorkbookBuffer(), 'real.xlsx');
+  return Object.fromEntries(Object.entries(sheets).map(([k, v]) => [k, structuredClone(v.rows)]));
+}
+
+/** An Extracted object built from arrays, for transform() tests. */
+export const extractedFrom = (sheets, fileName = 'test.xlsx') => ({
+  fileName,
+  sha256: '0'.repeat(64),
+  sheets: Object.fromEntries(Object.entries(sheets).map(([k, rows]) => [k, { firstRow: 1, rows }])),
+});
+
+/** An .xlsx file (bytes) built from arrays, for pipeline tests. */
+export function workbookBuffer(sheets) {
+  const wb = XLSX.utils.book_new();
+  for (const [name, rows] of Object.entries(sheets))
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), name);
+  return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+}
+
+/** The load set of the real workbook. */
+export const realLoadSet = () =>
+  transform(extractedFrom(realSheets(), 'real.xlsx'), { loadedAt: LOADED_AT });
+
+/** What readProject() should return for a load set. */
+export const expectedRead = (set) => ({
+  project: set.project,
+  buildings: set.buildings,
+  apartments: set.apartments,
+});

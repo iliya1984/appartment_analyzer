@@ -29,6 +29,8 @@ docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); featu
 | Plan-model extraction from a PDF     | `npm run plans:model -- <planType>`                          |
 | Build hand-measured plan models      | `npm run plans:measured [-- <planType>]`                     |
 | Build plan models from 1:100 sheets  | `npm run plans:vector [-- <planType>]` (`--debug <type>`)    |
+| Load the workbook into MySQL (ETL)   | `npm run etl [-- file.xlsx] [--dry-run] [--recreate]`        |
+| ETL tests (+ MySQL adapter contract) | `npm run etl:test` (`npm run etl:test:mysql`)                |
 
 Before calling work done, run typecheck, lint, prettier, vitest and build, plus the relevant
 Playwright specs. The full vitest run takes about 30 s (it is slower when the machine is loaded).

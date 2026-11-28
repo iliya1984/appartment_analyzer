@@ -5,10 +5,23 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      environment: 'jsdom',
-      setupFiles: ['./src/test/setup.ts'],
-      include: ['src/**/*.test.{ts,tsx}'],
       restoreMocks: true,
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'app',
+            environment: 'jsdom',
+            setupFiles: ['./src/test/setup.ts'],
+            include: ['src/**/*.test.{ts,tsx}'],
+          },
+        },
+        {
+          // The Excel → database ETL (data/etls): plain Node, no DOM.
+          extends: true,
+          test: { name: 'etl', environment: 'node', include: ['data/etls/**/*.test.mjs'] },
+        },
+      ],
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],
