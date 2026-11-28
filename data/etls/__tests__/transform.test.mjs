@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { META, RAW } from '../../../src/data/apartments.data';
+import { META, RAW } from '../../../src/test/fixtures/apartments.fixture';
+import { toDatasetPayload } from '../../layer/rawRows.mjs';
 import {
   APARTMENTS_SHEET,
   SUMMARY_SHEET,
@@ -66,26 +67,11 @@ describe('transform: the real workbook', () => {
     });
   });
 
-  it('matches the data the site ships (src/data/apartments.data.ts) row for row', () => {
-    const plot = new Map(set.buildings.map((b) => [b.code, b.plot]));
-    const asRaw = set.apartments.map((a) => [
-      a.building_code,
-      plot.get(a.building_code),
-      a.unit_no,
-      a.plan_type,
-      a.sale_type,
-      a.floor,
-      a.rooms,
-      a.area,
-      a.outdoor_area,
-      a.storage_area,
-      a.parking,
-      a.is_target_price ? 1 : 0,
-      a.price,
-      a.storage_no,
-      a.storage_floor,
-    ]);
-    expect(asRaw).toEqual(RAW);
+  it('round-trips to the rows the site used to ship (frozen fixture), row for row', () => {
+    const payload = toDatasetPayload(set);
+    expect(payload.rows).toEqual(RAW);
+    expect(payload.meta).toEqual({ ...META, file: 'real.xlsx' });
+    expect(payload.source).toMatchObject({ city: 'חיפה', compoundNo: 73438 });
   });
 
   it('records where each row came from', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import {
   buildManifest,
   floorPlanManifest,
@@ -12,7 +12,7 @@ import { coverageReport, sheetPlanType, sheetsForBuilding } from '@/domain/floor
 import { renderedSheetIds, sheetImage } from '@/features/floor-plans/sheetImages';
 
 const m = floorPlanManifest;
-const apartments = builtInDataset.apartments;
+const apartments = fixtureDataset.apartments;
 
 describe('floor-plan manifest (real data)', () => {
   it('validates and every mapped sheet was rendered', () => {
@@ -32,7 +32,7 @@ describe('floor-plan manifest (real data)', () => {
   });
 
   it('covers every dataset floor exactly once per building (except D15)', () => {
-    for (const b of builtInDataset.buildings) {
+    for (const b of fixtureDataset.buildings) {
       if (b === 'D15') continue;
       const floors = new Set(apartments.filter((a) => a.building === b).map((a) => a.floor));
       const sheets = sheetsForBuilding(m, b).filter((s) => s.kind !== 'unit');
@@ -69,7 +69,7 @@ describe('floor-plan manifest (real data)', () => {
   it('has a plan for every apartment except the D15 types without sheets', () => {
     const report = coverageReport(m, apartments);
     expect(report.unlabelled).toEqual([]);
-    const missing = report.missing.map((id) => builtInDataset.byId.get(id)!);
+    const missing = report.missing.map((id) => fixtureDataset.byId.get(id)!);
     expect(missing.every((a) => a.building === 'D15' && a.planType !== 'T-T5C')).toBe(true);
     // D15 has no building set: only the T-T5C unit sheet (floors 2–5) was delivered.
     expect(

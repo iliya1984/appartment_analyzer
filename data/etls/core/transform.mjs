@@ -307,7 +307,7 @@ function buildBuildings(lotteryNo, apartments, summaryBuildings, errors, warning
 /**
  * @param {import('./extract.mjs').Extracted} extracted
  * @param {{ loadedAt: Date }} options
- * @returns {import('./model.mjs').LoadSet}
+ * @returns {import('../../layer/model.mjs').LoadSet}
  * @throws {ValidationError}
  */
 export function transform(extracted, { loadedAt }) {

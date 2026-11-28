@@ -7,7 +7,7 @@ package-lock.json
 legacy
 fixtures
 plans
-src/data/apartments.data.ts
+src/test/fixtures/apartments.fixture.ts
 resources
 src/data/floor-plans/sheets.generated.json
 src/data/plan-models/*.json

@@ -25,7 +25,7 @@ function workbook(rows: unknown[][]): Buffer {
   return XLSX.write(wb, { bookType: 'xlsx', type: 'buffer' }) as Buffer;
 }
 
-test('uploads an updated workbook and resets to the built-in data', async ({ page }) => {
+test('uploads an updated workbook, then goes back to the database data', async ({ page }) => {
   await page.goto('/data');
   await page.getByTestId('workbook-input').setInputFiles({
     name: 'updated.xlsx',
@@ -41,8 +41,11 @@ test('uploads an updated workbook and resets to the built-in data', async ({ pag
     page.getByText('נטענו 2 דירות. דולגו 1 שורות לא תקינות (למשל שורה 4).'),
   ).toBeVisible();
   await expect(page.getByText('הגרלה 2181 · 2 דירות · 2 בניינים · 1 במחיר מטרה')).toBeVisible();
-  await page.getByRole('button', { name: 'חזרה לקובץ המובנה' }).click();
+  const reload = page.waitForResponse((r) => r.url().endsWith('/api/dataset') && r.ok());
+  await page.getByRole('button', { name: 'חזרה לנתונים ממסד הנתונים' }).click();
+  await reload;
   await expect(page.getByText(/406 דירות/).first()).toBeVisible();
+  await expect(page.getByText(/מסד הנתונים, נטען מהקובץ/)).toBeVisible();
 });
 
 test('rejects a workbook with the wrong columns', async ({ page }) => {

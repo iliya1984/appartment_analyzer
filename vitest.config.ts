@@ -6,6 +6,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       restoreMocks: true,
+      unstubGlobals: true,
       projects: [
         {
           extends: true,
@@ -17,9 +18,14 @@ export default mergeConfig(
           },
         },
         {
-          // The Excel → database ETL (data/etls): plain Node, no DOM.
+          // Server side, plain Node (no DOM): the ETL (data/etls), the shared data layer
+          // (data/layer) and the read API (server/).
           extends: true,
-          test: { name: 'etl', environment: 'node', include: ['data/etls/**/*.test.mjs'] },
+          test: {
+            name: 'node',
+            environment: 'node',
+            include: ['data/**/*.test.mjs', 'server/**/*.test.mjs'],
+          },
         },
       ],
       coverage: {
@@ -29,7 +35,6 @@ export default mergeConfig(
           'src/**/*.test.{ts,tsx}',
           'src/test/**',
           'src/main.tsx',
-          'src/data/apartments.data.ts',
           'src/**/index.ts',
           'src/vite-env.d.ts',
         ],

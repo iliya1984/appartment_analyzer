@@ -3,12 +3,12 @@ import { parseWorkbook, WorkbookError } from '@/data/workbook/parseWorkbook';
 import { loadXlsx, type XlsxModule } from '@/data/workbook/xlsx';
 import { he } from '@/i18n/he';
 import { Button } from '@/shared/ui/Button';
-import { loadWorkbookRows, resetToBuiltIn } from '@/store/actions';
+import { loadFromDatabase, loadWorkbookRows } from '@/store/actions';
 import { useUiStore } from '@/store/uiStore';
 
 const T = he.data;
 
-/** Load an updated contractor workbook (in memory only), or go back to the built-in data. */
+/** Load an updated contractor workbook (in memory only), or go back to the database data. */
 export function WorkbookUpload({ load = loadXlsx }: { load?: () => Promise<XlsxModule> }) {
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
@@ -51,8 +51,10 @@ export function WorkbookUpload({ load = loadXlsx }: { load?: () => Promise<XlsxM
         />
         <Button
           onClick={() => {
-            resetToBuiltIn();
             setMessage('');
+            loadFromDatabase().catch(() => {
+              setMessage(T.resetError);
+            });
           }}
         >
           {T.reset}

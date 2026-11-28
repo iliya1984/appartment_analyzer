@@ -23,6 +23,28 @@ test.describe('navigation and views', () => {
     expect(external).toEqual([]);
   });
 
+  test('loads the apartments from the read API (database), not from the bundle', async ({
+    page,
+  }) => {
+    const api = page.waitForResponse((r) => r.url().endsWith('/api/dataset') && r.ok());
+    await page.goto('/data');
+    expect(((await (await api).json()) as { rows: unknown[] }).rows).toHaveLength(406);
+    await expect(page.getByText(/מסד הנתונים, נטען מהקובץ Almogim_Prices_rev1.xlsx/)).toBeVisible();
+    await expect(page.getByText(/יישוב: חיפה. מתחם 73438./)).toBeVisible();
+  });
+
+  test('shows an error with a retry when the API is down', async ({ page }) => {
+    let fail = true;
+    await page.route('**/api/dataset', (route) =>
+      fail ? route.fulfill({ status: 503, body: '{}' }) : route.continue(),
+    );
+    await page.goto('/');
+    await expect(page.getByRole('alert')).toContainText('לא ניתן לטעון את נתוני הדירות מהשרת.');
+    fail = false;
+    await page.getByRole('button', { name: 'נסו שוב' }).click();
+    await expect(page.getByRole('heading', { name: /^דירות/ })).toContainText('(406)');
+  });
+
   test('switches views through the header and deep links work', async ({ page }) => {
     await page.goto('/data');
     await expect(page.getByRole('heading', { name: 'נתוני הפרויקט' })).toBeVisible();

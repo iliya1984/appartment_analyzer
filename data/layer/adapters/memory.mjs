@@ -3,7 +3,7 @@
  * Used by the tests and handy for trying the pipeline without a database. It enforces primary
  * keys, foreign keys and atomic replacement like a real database would.
  */
-import { DATA_TABLES, SCHEMA_VERSION, TABLES, recordFromDb, tableSpec } from '../core/model.mjs';
+import { DATA_TABLES, SCHEMA_VERSION, TABLES, recordFromDb, tableSpec } from '../model.mjs';
 
 const clone = (rows) => rows.map((r) => structuredClone(r));
 
@@ -51,6 +51,10 @@ export function createMemoryTarget() {
       if (tables && !recreate) return;
       tables = new Map(TABLES.map((t) => [t.name, []]));
       tables.set('schema_info', [{ name: 'schema_version', value: String(SCHEMA_VERSION) }]);
+    },
+
+    async open() {
+      need(); // a memory target holds data only after ensureSchema() and a load
     },
 
     async replaceProject(set) {

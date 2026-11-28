@@ -11,7 +11,7 @@
  */
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { adapterNames, createTarget } from './adapters/index.mjs';
+import { adapterNames, createTarget } from '../layer/adapters/index.mjs';
 import { loadConfig } from './config.mjs';
 import { runEtl } from './core/pipeline.mjs';
 import { ValidationError } from './core/transform.mjs';

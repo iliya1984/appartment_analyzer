@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import { hasPlanModel, loadPlanModel, modelledPlanTypes } from '@/data/plan-models';
 import {
   countedRooms,
@@ -14,7 +14,7 @@ import {
 } from '@/domain/planModel';
 import traced5C from './fixtures/T-T5C-D13.json';
 
-const apartments = builtInDataset.apartments;
+const apartments = fixtureDataset.apartments;
 const COUNTED_TYPES = new Set<PlanRoomType>(['salon', 'master', 'bed', 'mamad']);
 const overlaps = (a: Rect, b: Rect) =>
   a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];

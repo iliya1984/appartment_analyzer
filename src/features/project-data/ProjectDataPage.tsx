@@ -7,15 +7,27 @@ import { WorkbookUpload } from './WorkbookUpload';
 
 const T = he.data;
 
+const loadedAtLabel = (iso: string) =>
+  new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+
 function SourceInfo() {
   const dataset = useDataset();
   const source = useDatasetStore((s) => s.source);
   const { meta } = dataset;
+  if (source?.kind !== 'database')
+    return <p className="muted">{T.loaded(source?.fileName ?? '', dataset.apartments.length)}</p>;
   return (
     <p className="muted">
-      {source.kind === 'built-in'
-        ? T.builtIn(meta.file, meta.dev, meta.lottery, fmt(meta.base))
-        : T.loaded(source.fileName, dataset.apartments.length)}
+      {T.database(
+        source.sourceFile,
+        loadedAtLabel(source.loadedAt),
+        meta.dev,
+        meta.lottery,
+        fmt(meta.base),
+      )}
+      {source.city != null && source.compoundNo != null && (
+        <> {T.place(source.city, String(source.compoundNo))}</>
+      )}
     </p>
   );
 }

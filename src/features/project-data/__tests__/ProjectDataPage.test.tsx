@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import * as XLSX from 'xlsx';
 import { describe, expect, it } from 'vitest';
 import { useDatasetStore } from '@/store/datasetStore';
+import { stubApi } from '@/test/fixtures/dataset';
 import { renderApp } from '@/test/renderApp';
 
 const HEADER = [
@@ -36,15 +37,19 @@ const upload = (file: File) =>
   fireEvent.change(screen.getByTestId('workbook-input'), { target: { files: [file] } });
 
 describe('project data page', () => {
-  it('shows the built-in source and the per-building summary', () => {
+  it('shows the database source and the per-building summary', () => {
     renderApp('/data');
-    expect(screen.getByText(/קובץ מובנה: Almogim_Prices_rev1_1.xlsx/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/מסד הנתונים, נטען מהקובץ Almogim_Prices_rev1.xlsx/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/יישוב: חיפה. מתחם 73438./)).toBeInTheDocument();
     expect(screen.getByText(/מחיר בסיס למ״ר כולל מע״מ, ללא הנחה: 15,460 ₪/)).toBeInTheDocument();
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(16); // header + 15 buildings
   });
 
-  it('loads an uploaded workbook, reports skipped rows, then resets to the built-in data', async () => {
+  it('loads an uploaded workbook, reports skipped rows, then goes back to the database data', async () => {
+    const api = stubApi();
     const { user } = renderApp('/data');
     upload(
       xlsxFile([
@@ -61,9 +66,27 @@ describe('project data page', () => {
     expect(useDatasetStore.getState().dataset.apartments).toHaveLength(2);
     expect(screen.getByText(/הגרלה 2181 · 2 דירות · 1 בניינים/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'חזרה לקובץ המובנה' }));
-    expect(useDatasetStore.getState().dataset.apartments).toHaveLength(406);
-    expect(screen.getByText(/קובץ מובנה/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'חזרה לנתונים ממסד הנתונים' }));
+    await waitFor(() => expect(useDatasetStore.getState().dataset.apartments).toHaveLength(406));
+    expect(api).toHaveBeenCalledWith('/api/dataset', expect.anything());
+    expect(screen.getByText(/מסד הנתונים, נטען מהקובץ/)).toBeInTheDocument();
+  });
+
+  it('keeps the uploaded data and says so when the database cannot be reached', async () => {
+    stubApi(503, { error: 'The database is unavailable' });
+    const { user } = renderApp('/data');
+    upload(
+      xlsxFile([
+        HEADER,
+        ['A1', 211, 1, 'T-T5A', 'A', 1, 5, 125.89, 29.5, 5.8, 2, 'כן', 1800000, '14', 'קרקע'],
+      ]),
+    );
+    expect(await screen.findByText(/נטענו 1 דירות/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'חזרה לנתונים ממסד הנתונים' }));
+    expect(
+      await screen.findByText('לא ניתן לטעון מחדש ממסד הנתונים. הנתונים הנוכחיים נשארו.'),
+    ).toBeInTheDocument();
+    expect(useDatasetStore.getState().dataset.apartments).toHaveLength(1);
   });
 
   it('reports a workbook with the wrong columns', async () => {

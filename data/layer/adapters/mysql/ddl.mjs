@@ -1,8 +1,8 @@
 /**
- * MySQL DDL generated from the logical schema in core/model.mjs.
+ * MySQL DDL generated from the logical schema in data/layer/model.mjs.
  * This file and ./index.mjs are the only MySQL-specific code in the ETL.
  */
-import { TABLES } from '../../core/model.mjs';
+import { TABLES } from '../../model.mjs';
 
 /** Database and table names are interpolated into SQL, so only plain identifiers are allowed. */
 export function assertIdentifier(name) {

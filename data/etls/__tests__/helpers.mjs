@@ -1,13 +1,21 @@
 import { readFileSync } from 'node:fs';
 import XLSX from 'xlsx';
-import { DEFAULT_WORKBOOK } from '../config.mjs';
+import { fileURLToPath } from 'node:url';
 import { extractWorkbook } from '../core/extract.mjs';
 import { transform } from '../core/transform.mjs';
+
+/**
+ * A frozen copy of the workbook (fixtures/), so editing the live file in data/files never breaks
+ * the tests. It is the workbook the site's test fixture (src/test/fixtures) was generated from.
+ */
+export const FIXTURE_WORKBOOK = fileURLToPath(
+  new URL('../../../fixtures/Almogim_Prices_rev1.xlsx', import.meta.url),
+);
 
 export const LOADED_AT = new Date('2026-01-02T03:04:05.678Z');
 
 /** The real workbook's bytes. */
-export const realWorkbookBuffer = () => readFileSync(DEFAULT_WORKBOOK);
+export const realWorkbookBuffer = () => readFileSync(FIXTURE_WORKBOOK);
 
 /** The real workbook as { sheetName: rows[][] } (deep copy, safe to edit). */
 export function realSheets() {

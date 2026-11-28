@@ -8,7 +8,7 @@ import {
   insertColumns,
   recordFromDb,
   tableSpec,
-} from '../../core/model.mjs';
+} from '../../model.mjs';
 import { VIEWS, assertIdentifier, createStatements, dropStatements, q } from './ddl.mjs';
 
 const CHUNK = 500;
@@ -79,6 +79,30 @@ export function createMysqlTarget(config = {}) {
         "INSERT INTO schema_info (name, value) VALUES ('schema_version', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)",
         [String(SCHEMA_VERSION)],
       );
+    },
+
+    async open() {
+      pool ??= mysql.createPool({ ...connection, database, connectionLimit: 4 });
+      let version;
+      try {
+        const [rows] = await pool.query(
+          "SELECT value FROM schema_info WHERE name = 'schema_version'",
+        );
+        version = /** @type {{ value: string }[]} */ (rows)[0]?.value;
+      } catch (e) {
+        await this.close();
+        const code = /** @type {{ code?: string }} */ (e).code;
+        if (code === 'ER_BAD_DB_ERROR' || code === 'ER_NO_SUCH_TABLE')
+          throw new Error(`Database "${database}" has no ETL schema. Run "npm run etl" first.`);
+        throw e;
+      }
+      if (version !== String(SCHEMA_VERSION)) {
+        await this.close();
+        throw new Error(
+          `Database "${database}" has ETL schema version ${version}, expected ${SCHEMA_VERSION}. ` +
+            'Run "npm run etl -- --recreate".',
+        );
+      }
     },
 
     async replaceProject(set) {

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { FIXTURE_SOURCE, fixtureDataset, loadFixture } from '@/test/fixtures/dataset';
 import { DEFAULT_FILTERS } from '@/domain/filters';
-import { loadWorkbookRows, resetToBuiltIn } from '@/store/actions';
-import { useDatasetStore } from '@/store/datasetStore';
+import { activateDataset, loadFromDatabase, loadWorkbookRows } from '@/store/actions';
+import { EMPTY_DATASET, useDatasetStore } from '@/store/datasetStore';
 import { PAGE_SIZE, useFiltersStore } from '@/store/filtersStore';
 import { useMyListStore } from '@/store/myListStore';
 import { isSheetTab, TOAST_MS, useUiStore } from '@/store/uiStore';
@@ -10,8 +10,10 @@ import { row } from '@/test/factories';
 
 const filters = () => useFiltersStore.getState();
 
+const DB_SOURCE = { kind: 'database', ...FIXTURE_SOURCE } as const;
+
 beforeEach(() => {
-  resetToBuiltIn();
+  activateDataset(fixtureDataset, DB_SOURCE);
   useMyListStore.setState({ entries: [], orientation: {} });
 });
 
@@ -114,16 +116,60 @@ describe('dataset actions', () => {
     );
     expect(useDatasetStore.getState().dataset).toBe(d);
     expect(useDatasetStore.getState().source).toEqual({ kind: 'file', fileName: 'new.xlsx' });
-    expect(d.meta).toBe(builtInDataset.meta);
+    expect(d.meta).toBe(fixtureDataset.meta);
     expect(filters().filters).toEqual(DEFAULT_FILTERS);
     expect(useMyListStore.getState().entries.map((e) => e.id)).toEqual(['A1-2']);
   });
 
-  it('resets to the built-in dataset', () => {
+  it('goes back to the database data after an upload', async () => {
     loadWorkbookRows([row()], 'x.xlsx');
-    resetToBuiltIn();
-    expect(useDatasetStore.getState().dataset).toBe(builtInDataset);
-    expect(useDatasetStore.getState().source).toEqual({ kind: 'built-in' });
+    await loadFromDatabase(loadFixture);
+    expect(useDatasetStore.getState().dataset).toBe(fixtureDataset);
+    expect(useDatasetStore.getState().source).toEqual(DB_SOURCE);
+    expect(useDatasetStore.getState().status).toBe('ready');
+  });
+
+  it('first load: idle → loading → ready, without touching saved list entries before', async () => {
+    useDatasetStore.setState({ status: 'idle', dataset: EMPTY_DATASET, source: null });
+    let resolve = (): void => undefined;
+    const pending = loadFromDatabase(
+      () =>
+        new Promise(
+          (r) => (resolve = () => r({ dataset: fixtureDataset, source: FIXTURE_SOURCE })),
+        ),
+    );
+    expect(useDatasetStore.getState().status).toBe('loading');
+    resolve();
+    await pending;
+    expect(useDatasetStore.getState()).toMatchObject({
+      status: 'ready',
+      error: null,
+      source: DB_SOURCE,
+    });
+  });
+
+  it('first load failure: status error with the message, retry recovers', async () => {
+    useDatasetStore.setState({ status: 'idle', dataset: EMPTY_DATASET, source: null });
+    await expect(loadFromDatabase(() => Promise.reject(new Error('503')))).rejects.toThrow('503');
+    expect(useDatasetStore.getState()).toMatchObject({ status: 'error', error: '503' });
+    await loadFromDatabase(loadFixture);
+    expect(useDatasetStore.getState().status).toBe('ready');
+  });
+
+  it('a failed reload keeps the current data on screen', async () => {
+    const d = loadWorkbookRows([row()], 'x.xlsx');
+    await expect(loadFromDatabase(() => Promise.reject(new Error('down')))).rejects.toThrow();
+    expect(useDatasetStore.getState()).toMatchObject({ status: 'ready', dataset: d });
+  });
+
+  it('shares one request between concurrent loads', async () => {
+    let calls = 0;
+    const load = () => {
+      calls++;
+      return loadFixture();
+    };
+    await Promise.all([loadFromDatabase(load), loadFromDatabase(load)]);
+    expect(calls).toBe(1);
   });
 });
 

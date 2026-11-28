@@ -6,7 +6,7 @@
  * It checks schema creation, exact round trips, full-refresh reruns, atomicity and the run log.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { expectedRead, realLoadSet } from './helpers.mjs';
+import { expectedRead, realLoadSet } from '../../etls/__tests__/helpers.mjs';
 
 /**
  * @param {string} name

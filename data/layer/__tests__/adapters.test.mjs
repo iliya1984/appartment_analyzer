@@ -6,11 +6,23 @@
 import { describe, expect, it } from 'vitest';
 import { createTarget } from '../adapters/index.mjs';
 import { createTableSql, assertIdentifier } from '../adapters/mysql/ddl.mjs';
-import { loadConfig } from '../config.mjs';
-import { TABLES, tableSpec } from '../core/model.mjs';
+import { loadConfig } from '../../etls/config.mjs';
+import { TABLES, tableSpec } from '../model.mjs';
+import { realLoadSet } from '../../etls/__tests__/helpers.mjs';
 import { defineAdapterContract } from './adapterContract.mjs';
 
 defineAdapterContract('memory', () => createTarget('memory'));
+
+describe('memory open() (read side)', () => {
+  it('fails before anything was loaded, then reads', async () => {
+    const target = await createTarget('memory');
+    await expect(target.open()).rejects.toThrow(/ensureSchema/);
+    await target.ensureSchema({});
+    await target.replaceProject(realLoadSet());
+    await target.open();
+    expect((await target.readProject(2181))?.buildings).toHaveLength(15);
+  });
+});
 
 const mysqlEnabled = process.env.ETL_TEST_MYSQL === '1';
 if (mysqlEnabled) {
@@ -22,6 +34,31 @@ if (mysqlEnabled) {
       cleanup: (target) => /** @type {any} */ (target).dropDatabase(),
     },
   );
+
+  describe('mysql open() (read side)', () => {
+    const database = `${mysql.database}_open_test`;
+
+    it('reads what another connection loaded, without creating anything', async () => {
+      const writer = await createTarget('mysql', { ...mysql, database });
+      await writer.ensureSchema({ recreate: true });
+      await writer.replaceProject(realLoadSet());
+      const reader = await createTarget('mysql', { ...mysql, database });
+      try {
+        await reader.open();
+        expect((await reader.readProject(2181))?.apartments).toHaveLength(406);
+      } finally {
+        await reader.close();
+        await /** @type {any} */ (writer).dropDatabase();
+        await writer.close();
+      }
+    });
+
+    it('refuses a database that does not exist instead of creating it', async () => {
+      const reader = await createTarget('mysql', { ...mysql, database: `${database}_missing` });
+      await expect(reader.open()).rejects.toThrow(/has no ETL schema/);
+      await reader.close();
+    });
+  });
 } else {
   describe('TargetAdapter contract: mysql', () => {
     it.skip('runs with `npm run etl:test:mysql` (needs the MySQL server)', () => {});

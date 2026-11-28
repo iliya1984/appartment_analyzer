@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { rawRowSchema } from '@/domain/datasetPayload';
 import type { RawRow } from '@/domain/types';
 import { he } from '@/i18n/he';
 import type { XlsxModule } from './xlsx';
@@ -15,28 +15,6 @@ export interface ParsedWorkbook {
   /** 1-based spreadsheet row numbers that were skipped as invalid. */
   badRows: number[];
 }
-
-/** Zod 4 numbers already reject NaN and ±Infinity. */
-const finite = z.number();
-
-/** Final shape check for a coerced row. */
-export const rawRowSchema = z.tuple([
-  z.string().min(1),
-  finite,
-  finite,
-  z.string().min(3),
-  z.string(),
-  finite,
-  finite.positive(),
-  finite.positive(),
-  finite,
-  finite,
-  finite,
-  z.union([z.literal(0), z.literal(1)]),
-  finite.nullable(),
-  z.string(),
-  z.string(),
-]);
 
 /** "1,234 ₪" → 1234; anything unparsable → NaN. */
 const num = (v: unknown): number => {

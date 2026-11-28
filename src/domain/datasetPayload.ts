@@ -1,0 +1,63 @@
+import { z } from 'zod';
+import type { ProjectMeta, RawRow } from './types';
+
+/** Zod 4 numbers already reject NaN and ±Infinity. */
+const finite = z.number();
+
+/** One apartment row (see RawRow), as the API and the workbook parser produce it. */
+export const rawRowSchema = z.tuple([
+  z.string().min(1),
+  finite,
+  finite,
+  z.string().min(3),
+  z.string(),
+  finite,
+  finite.positive(),
+  finite.positive(),
+  finite,
+  finite,
+  finite,
+  z.union([z.literal(0), z.literal(1)]),
+  finite.nullable(),
+  z.string(),
+  z.string(),
+]);
+
+const projectMetaSchema = z.object({
+  dev: z.string(),
+  lottery: z.number().int().positive(),
+  base: finite.positive(),
+  file: z.string(),
+});
+
+/** Where the database copy came from (the ETL's last load). */
+export interface DatabaseSourceInfo {
+  city: string | null;
+  compoundNo: number | null;
+  sourceFile: string;
+  sourceSha256: string;
+  /** ISO timestamp of the ETL load. */
+  loadedAt: string;
+}
+
+/**
+ * The read API's dataset response (GET /api/dataset, server/app.mjs): the shape of the old
+ * apartments.data.ts (META + RAW) plus the source of the load.
+ */
+export interface DatasetPayload {
+  meta: ProjectMeta;
+  rows: RawRow[];
+  source: DatabaseSourceInfo;
+}
+
+export const datasetPayloadSchema = z.object({
+  meta: projectMetaSchema,
+  rows: z.array(rawRowSchema).min(1),
+  source: z.object({
+    city: z.string().nullable(),
+    compoundNo: z.number().int().nullable(),
+    sourceFile: z.string(),
+    sourceSha256: z.string(),
+    loadedAt: z.iso.datetime(),
+  }),
+}) satisfies z.ZodType<DatasetPayload>;

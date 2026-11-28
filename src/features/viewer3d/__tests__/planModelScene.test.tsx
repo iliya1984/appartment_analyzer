@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import * as THREE from 'three';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import { loadPlanModel } from '@/data/plan-models';
 import {
   FURNITURE_KINDS,
@@ -29,7 +29,7 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
 
-const apt = builtInDataset.apartments.find((a) => a.planType === 'T-T5C')!;
+const apt = fixtureDataset.apartments.find((a) => a.planType === 'T-T5C')!;
 
 function fakeRenderer() {
   const canvas = document.createElement('canvas');

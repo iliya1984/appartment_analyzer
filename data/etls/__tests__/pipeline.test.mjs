@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createTarget } from '../adapters/index.mjs';
-import { DEFAULT_WORKBOOK } from '../config.mjs';
+import { createTarget } from '../../layer/adapters/index.mjs';
 import { runEtl } from '../core/pipeline.mjs';
 import { APARTMENTS_SHEET, ValidationError } from '../core/transform.mjs';
-import { realSheets, workbookBuffer } from './helpers.mjs';
+import { FIXTURE_WORKBOOK, realSheets, workbookBuffer } from './helpers.mjs';
 
 const memory = async () => {
   const target = await createTarget('memory');
@@ -14,7 +13,7 @@ const memory = async () => {
 describe('runEtl (memory target)', () => {
   it('loads the real workbook file and logs the run', async () => {
     const target = await memory();
-    const { set, runId } = await runEtl({ file: DEFAULT_WORKBOOK, target });
+    const { set, runId } = await runEtl({ file: FIXTURE_WORKBOOK, target });
     const read = await target.readProject(2181);
     expect(read?.apartments).toHaveLength(406);
     expect(read?.project.source_file).toBe('Almogim_Prices_rev1.xlsx');
@@ -54,7 +53,7 @@ describe('runEtl (memory target)', () => {
 
   it('leaves the stored data untouched when the workbook is invalid', async () => {
     const target = await memory();
-    await runEtl({ file: DEFAULT_WORKBOOK, target });
+    await runEtl({ file: FIXTURE_WORKBOOK, target });
     const before = await target.readProject(2181);
 
     const sheets = realSheets();
@@ -71,13 +70,13 @@ describe('runEtl (memory target)', () => {
     target.replaceProject = async () => {
       throw new Error('disk full');
     };
-    await expect(runEtl({ file: DEFAULT_WORKBOOK, target })).rejects.toThrow('disk full');
+    await expect(runEtl({ file: FIXTURE_WORKBOOK, target })).rejects.toThrow('disk full');
     expect((await target.listRuns(1))[0]).toMatchObject({ status: 'failed', message: 'disk full' });
   });
 
   it('writes nothing on a dry run', async () => {
     const target = await memory();
-    const { set, runId } = await runEtl({ file: DEFAULT_WORKBOOK, target, dryRun: true });
+    const { set, runId } = await runEtl({ file: FIXTURE_WORKBOOK, target, dryRun: true });
     expect(set.apartments).toHaveLength(406);
     expect(runId).toBeNull();
     expect(await target.readProject(2181)).toBeNull();
@@ -85,6 +84,6 @@ describe('runEtl (memory target)', () => {
   });
 
   it('rejects an unknown target name', async () => {
-    await expect(createTarget('oracle')).rejects.toThrow('Unknown ETL target "oracle"');
+    await expect(createTarget('oracle')).rejects.toThrow('Unknown data adapter "oracle"');
   });
 });

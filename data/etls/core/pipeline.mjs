@@ -11,7 +11,7 @@ import { transform } from './transform.mjs';
 
 /**
  * @typedef {object} RunResult
- * @property {import('./model.mjs').LoadSet} set
+ * @property {import('../../layer/model.mjs').LoadSet} set
  * @property {boolean} dryRun
  * @property {number|null} runId   etl_run id (null for a dry run)
  */
@@ -21,7 +21,7 @@ import { transform } from './transform.mjs';
  * @param {string} [options.file]                path of the .xlsx (or pass buffer + fileName)
  * @param {Uint8Array} [options.buffer]
  * @param {string} [options.fileName]
- * @param {import('../adapters/index.mjs').TargetAdapter} [options.target]  required unless dryRun
+ * @param {import('../../layer/adapters/index.mjs').TargetAdapter} [options.target]  required unless dryRun
  * @param {boolean} [options.dryRun]             validate only, write nothing
  * @param {boolean} [options.recreate]           drop and recreate the ETL tables first
  * @param {() => Date} [options.now]

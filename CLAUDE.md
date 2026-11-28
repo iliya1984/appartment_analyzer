@@ -1,8 +1,11 @@
 # CLAUDE.md
 
 Hebrew, right-to-left single-page app for choosing an apartment in the **Almogim Haifa** project
-(lottery 2181, 406 apartments, 15 buildings). Static site with no backend: React 19 + TypeScript
-(strict), Vite 8, Zustand, React Router, Radix UI, three.js (3D), SheetJS (xlsx). User-facing
+(lottery 2181, 406 apartments, 15 buildings). React 19 + TypeScript (strict), Vite 8, Zustand,
+React Router, Radix UI, three.js (3D), SheetJS (xlsx). The apartment data lives in **MySQL**: the ETL
+(`data/etls`) loads the contractor's workbook into it, and a small read API (`server/`, Hono) serves
+it to the SPA. `apartments.data.ts` is retired (see [ADR 0008](docs/adr/0008-mysql-data-source.md)
+and [plans/mysql-migration.md](plans/mysql-migration.md)). User-facing
 docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); feature plans are in
 [plans/](plans).
 
@@ -10,27 +13,29 @@ docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); featu
 
 - Node is portable and **not on PATH**: prefix commands with
   `export PATH="/c/Users/pc/AppData/Local/nodejs-portable:$PATH";` (Git Bash), then use `npm` / `npx`.
-- There is no Python, so `npm run data:export` does not work here. Write files with the editor tools
-  instead of Python scripts.
+- There is no Python. Write files with the editor tools instead of Python scripts.
+- MySQL 8.4 runs as the Windows service `MySQL84` on `127.0.0.1:3306`. The ETL's (write) credentials
+  are in `data/etls/.env`; the API's read-only user `aa_reader` is in `server/.env`. Both files are
+  git-ignored; never print or commit them.
 - The user writes in Hebrew. Answer in the language they use, and keep code, comments and commits
   in English.
 
 ## Commands
 
-| Task                                 | Command                                                      |
-| ------------------------------------ | ------------------------------------------------------------ |
-| Dev server (hot reload)              | `npm run dev` → http://localhost:5173                        |
-| Build + serve the production build   | `npm run build && npx vite preview --port 4173 --strictPort` |
-| Typecheck                            | `npm run typecheck`                                          |
-| Lint / format                        | `npm run lint`, `npx prettier --check .`                     |
-| Unit and component tests             | `npx vitest run` (or `npx vitest run path/to/file`)          |
-| E2E (desktop + mobile Chromium, axe) | `npx playwright test` (reuses a server already on 4173)      |
-| Bundle budget (after a build)        | `npm run size` (≤ 200 kB gzip initial JS)                    |
-| Plan-model extraction from a PDF     | `npm run plans:model -- <planType>`                          |
-| Build hand-measured plan models      | `npm run plans:measured [-- <planType>]`                     |
-| Build plan models from 1:100 sheets  | `npm run plans:vector [-- <planType>]` (`--debug <type>`)    |
-| Load the workbook into MySQL (ETL)   | `npm run etl [-- file.xlsx] [--dry-run] [--recreate]`        |
-| ETL tests (+ MySQL adapter contract) | `npm run etl:test` (`npm run etl:test:mysql`)                |
+| Task                                 | Command                                                       |
+| ------------------------------------ | ------------------------------------------------------------- |
+| Dev server (hot reload)              | `npm run serve` (API) + `npm run dev` → http://localhost:5173 |
+| Build + serve the site (SPA + API)   | `npm run build && npm run serve` → http://localhost:8787      |
+| Typecheck                            | `npm run typecheck`                                           |
+| Lint / format                        | `npm run lint`, `npx prettier --check .`                      |
+| Unit and component tests             | `npx vitest run` (or `npx vitest run path/to/file`)           |
+| E2E (desktop + mobile Chromium, axe) | `npx playwright test` (own server on 4180, memory data)       |
+| Bundle budget (after a build)        | `npm run size` (≤ 200 kB gzip initial JS)                     |
+| Plan-model extraction from a PDF     | `npm run plans:model -- <planType>`                           |
+| Build hand-measured plan models      | `npm run plans:measured [-- <planType>]`                      |
+| Build plan models from 1:100 sheets  | `npm run plans:vector [-- <planType>]` (`--debug <type>`)     |
+| Load the workbook into MySQL (ETL)   | `npm run etl [-- file.xlsx] [--dry-run] [--recreate]`         |
+| Server-side tests (ETL, layer, API)  | `npm run etl:test` (`npm run etl:test:mysql` adds MySQL)      |
 
 Before calling work done, run typecheck, lint, prettier, vitest and build, plus the relevant
 Playwright specs. The full vitest run takes about 30 s (it is slower when the machine is loaded).
@@ -44,11 +49,25 @@ app/        routing, layout, pages (ApartmentsPage, BuildingPlansPage)
 features/   one folder per feature; other features import it only via its index.ts(x)
 store/      Zustand: datasetStore, filtersStore, myListStore, uiStore; selectors.ts
 domain/     pure TS, no React/DOM/three/xlsx and no imports from upper layers
-data/       built-in data (apartments.data.ts, generated, do not edit by hand), workbook
-            import/export (data/workbook), floor-plan manifest, plan models (data/plan-models)
+data/       data/remote (loads the dataset from the read API), workbook import/export
+            (data/workbook), floor-plan manifest, plan models (data/plan-models)
 shared/     UI primitives (Button, ExportButton, ChipGroup…), small libs (download, storage)
 i18n/he.ts  ALL Hebrew text; it imports nothing
 ```
+
+Outside `src/` (plain Node ESM, JSDoc):
+
+```
+data/etls/   ETL: workbook → validate/normalize → data layer (npm run etl)
+data/layer/  shared data layer: logical schema (model.mjs), adapters (mysql, memory), rawRows.mjs
+server/      read API + static site (Hono): /api/health, /api/dataset, /api/projects/:lottery/dataset
+```
+
+Data flow: Excel → `npm run etl` → MySQL → `server/` → `fetchDataset()` → `datasetStore`. The store
+starts `idle`; `app/DataGate` loads on start and renders the routes only when `ready`, so components
+always get a loaded `Dataset`. The API returns `{ meta, rows: RawRow[], source }` (the old
+`apartments.data.ts` shape), validated by `domain/datasetPayload.ts`. Another database = one adapter
+in `data/layer/adapters` passing the contract suite; nothing else changes.
 
 Rules that bite:
 
@@ -132,12 +151,21 @@ Use it before grepping:
 ## Testing conventions
 
 - Tests sit next to the code in `__tests__/`. Factories are in `src/test/factories.ts` (`row`,
-  `dataset`); `src/test/renderApp.tsx` renders the whole app with a memory router.
+  `dataset`); `src/test/renderApp.tsx` renders the whole app with a memory router, with the
+  fixture as the loaded database data.
+- **Fixtures (frozen, never regenerated):** `src/test/fixtures/apartments.fixture.ts` (the 406 rows
+  the site used to ship) and `fixtures/Almogim_Prices_rev1.xlsx` (the workbook they came from).
+  `src/test/fixtures/dataset.ts` has `fixtureDataset`, `fixturePayload` and `stubApi()` (fakes the
+  read API's fetch). App code may never import `@/test/*` (`app/__tests__/dataSource.test.ts`).
+  Editing the live workbook in `data/files` never breaks tests.
+- MySQL tests run only with `ETL_TEST_MYSQL=1` (`npm run etl:test:mysql`); they use throwaway
+  `<db>_test` databases, and the API tests only read, as `aa_reader`.
 - **Golden master:** `fixtures/legacy-derived.json` holds the legacy site's derived numbers and
   sort orders. `domain/__tests__/golden.test.ts` must keep passing, so do not change preset sort
   semantics.
 - In jsdom an `<input list>` has the role `combobox`, and `Blob.text()` drops a UTF-8 BOM.
-- E2E specs are in `e2e/app.spec.ts`. The Playwright webServer builds and serves on port 4173.
+- E2E specs are in `e2e/app.spec.ts`. The Playwright webServer builds and runs `server/` on port
+  4180 with `API_SOURCE=memory` (the frozen workbook loaded through the ETL), so it needs no MySQL.
 
 ## Git
 

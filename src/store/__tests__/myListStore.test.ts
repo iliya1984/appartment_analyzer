@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMyListStore } from '@/store/myListStore';
+import { EMPTY_DATASET, useDatasetStore } from '@/store/datasetStore';
 import {
   LEGACY_STORAGE_KEY,
   LocalStorageMyListRepository,
@@ -7,6 +8,7 @@ import {
   parseSnapshot,
   toLegacyPayload,
 } from '@/store/persistence/myListRepository';
+import { FIXTURE_SOURCE, fixtureDataset } from '@/test/fixtures/dataset';
 
 describe('parseSnapshot (legacy payload)', () => {
   it('reads the legacy {prio, az} shape', () => {
@@ -67,7 +69,10 @@ describe('LocalStorageMyListRepository', () => {
 });
 
 describe('myListStore', () => {
-  beforeEach(() => vi.useFakeTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    useDatasetStore.getState().setDataset(fixtureDataset, { kind: 'database', ...FIXTURE_SOURCE });
+  });
   afterEach(() => vi.useRealTimers());
 
   it('loads a list saved by the legacy site, dropping unknown apartments', () => {
@@ -88,6 +93,25 @@ describe('myListStore', () => {
       { id: 'C14-13', note: '' },
     ]);
     expect(store.getState().orientation).toEqual({ 'A1-1': 135 });
+  });
+
+  it('keeps every saved entry while the dataset is still loading from the database', () => {
+    useDatasetStore.setState({ status: 'loading', dataset: EMPTY_DATASET, source: null });
+    localStorage.setItem(
+      LEGACY_STORAGE_KEY,
+      JSON.stringify({
+        prio: [
+          { id: 'A1-1', note: '' },
+          { id: 'ZZ-9', note: '' },
+        ],
+        az: {},
+      }),
+    );
+    expect(
+      createMyListStore()
+        .getState()
+        .entries.map((e) => e.id),
+    ).toEqual(['A1-1', 'ZZ-9']);
   });
 
   it('toggles, reorders, annotates and removes entries', () => {

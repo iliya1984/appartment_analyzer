@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import * as XLSX from 'xlsx';
 import { describe, expect, it, vi } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import { applyFilters } from '@/domain/filters';
 import { sortApartments } from '@/domain/sort';
 import * as download from '@/shared/lib/download';
@@ -90,7 +90,7 @@ describe('apartments view', () => {
     const search = screen.getByRole('combobox', { name: 'חיפוש לפי טיפוס דירה' });
     await user.type(search, 't6d');
     expect(listHeading()).toHaveTextContent('(31)');
-    const matched = applyFilters(builtInDataset, useFiltersStore.getState().filters);
+    const matched = applyFilters(fixtureDataset, useFiltersStore.getState().filters);
     expect(new Set(matched.map((a) => a.planType))).toEqual(new Set(['T-T6D']));
     expect(
       screen.getByRole('button', { name: /^בניין A1, \d+ דירות תואמות$/ }),
@@ -121,7 +121,7 @@ describe('apartments view', () => {
     expect(screen.getByTestId('sort-summary')).toHaveTextContent(
       'מיון: חדרים (מהמעט להרבה), ואז קומה (מהגבוהה לנמוכה)',
     );
-    const expected = sortApartments(builtInDataset.apartments, spec, builtInDataset.buildings);
+    const expected = sortApartments(fixtureDataset.apartments, spec, fixtureDataset.buildings);
     cards()
       .slice(0, 5)
       .forEach((card, i) => {

@@ -1,0 +1,66 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { Providers } from '@/app/providers';
+import { AppRoutes } from '@/app/routes';
+import { EMPTY_DATASET, useDatasetStore } from '@/store/datasetStore';
+import { useMyListStore } from '@/store/myListStore';
+import { fixturePayload, stubApi } from '@/test/fixtures/dataset';
+
+/** The app as it starts in the browser: nothing loaded yet. */
+function startApp(url = '/') {
+  useDatasetStore.setState({ status: 'idle', error: null, dataset: EMPTY_DATASET, source: null });
+  render(
+    <Providers>
+      <MemoryRouter initialEntries={[url]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </Providers>,
+  );
+}
+
+describe('loading the apartments from the database (DataGate)', () => {
+  beforeEach(() => {
+    useMyListStore.setState({ entries: [], orientation: {} });
+  });
+
+  it('shows a loading line, then the app with the database data', async () => {
+    const api = stubApi();
+    startApp();
+    expect(screen.getByRole('status')).toHaveTextContent('טוען את נתוני הדירות…');
+    expect(await screen.findByText(/הגרלה 2181 · 406 דירות · 15 בניינים/)).toBeInTheDocument();
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(useDatasetStore.getState().source).toMatchObject({
+      kind: 'database',
+      sourceFile: fixturePayload.source.sourceFile,
+    });
+  });
+
+  it('shows the error with a retry button, and retry loads the app', async () => {
+    stubApi(503, { error: 'The database is unavailable' });
+    startApp('/data');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('לא ניתן לטעון את נתוני הדירות מהשרת.');
+    expect(alert).toHaveTextContent('/api/dataset answered 503');
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+    stubApi();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'נסו שוב' }));
+    await waitFor(() => expect(useDatasetStore.getState().status).toBe('ready'));
+    expect(await screen.findByText(/מסד הנתונים, נטען מהקובץ/)).toBeInTheDocument();
+  });
+
+  it('drops saved list entries whose apartment is not in the database once it loads', async () => {
+    useMyListStore.setState({
+      entries: [
+        { id: 'A1-1', note: '' },
+        { id: 'ZZ-9', note: '' },
+      ],
+    });
+    stubApi();
+    startApp('/my-list');
+    await screen.findByText(/הגרלה 2181/);
+    expect(useMyListStore.getState().entries.map((e) => e.id)).toEqual(['A1-1']);
+  });
+});

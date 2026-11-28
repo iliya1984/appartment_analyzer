@@ -4,32 +4,44 @@ A Hebrew, right-to-left web app for choosing an apartment in the Almogim Haifa p
 site map, filters, price comparison with similar apartments, a schematic 3D view with a sun
 simulation, and a personal priority list with Excel export.
 
-Built with React 19, TypeScript (strict), Vite, Zustand, React Router and Radix UI. It is a static
-site with no backend and works offline after the first load.
+Built with React 19, TypeScript (strict), Vite, Zustand, React Router and Radix UI. The apartment
+data lives in a **MySQL** database: an ETL loads the contractor's price workbook into it, and a
+small read API (Node, Hono) serves it to the site.
+
+```
+data/files/*.xlsx ──npm run etl──▶ MySQL ──server/ (/api/dataset)──▶ the site
+```
 
 ## Getting started
 
-Requires Node.js 24+ (see `.nvmrc`).
+Requires Node.js 24+ (see `.nvmrc`) and MySQL 8.x.
 
 ```sh
 npm install
-npm run dev        # http://localhost:5173
+cp data/etls/.env.example data/etls/.env   # MySQL user that may create the database (ETL)
+cp server/.env.example server/.env         # read-only MySQL user (API)
+npm run etl                                # create the database and load the workbook
+npm run build && npm run serve             # site + API on http://localhost:8787
 ```
 
-| Script                               | What it does                                                          |
-| ------------------------------------ | --------------------------------------------------------------------- |
-| `npm run dev`                        | Dev server with hot reload                                            |
-| `npm run build`                      | Typecheck + production build into `dist/`                             |
-| `npm run preview`                    | Serve `dist/` on http://localhost:4173                                |
-| `npm run typecheck`                  | TypeScript project check                                              |
-| `npm run lint` / `lint:fix`          | ESLint (type-aware, accessibility, layer rules)                       |
-| `npm run format` / `format:check`    | Prettier                                                              |
-| `npm test` / `test:watch`            | Unit and component tests (Vitest, React Testing Library)              |
-| `npm run test:coverage`              | Tests with coverage thresholds (85 % overall, 90 % for `domain/`)     |
-| `npm run e2e`                        | Playwright end-to-end and axe tests (desktop and mobile Chromium)     |
-| `npm run size`                       | Initial-JS budget check (≤ 200 kB gzip), after a build                |
-| `npm run data:export -- <file.xlsx>` | Regenerate `src/data/apartments.data.ts` from the contractor workbook |
-| `npm run fixtures:legacy`            | Regenerate the golden-master fixture from `legacy/`                   |
+For development, run `npm run serve` (the API) and `npm run dev` (http://localhost:5173, proxies
+`/api` to the API) side by side.
+
+| Script                            | What it does                                                         |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `npm run dev`                     | Dev server with hot reload (needs `npm run serve` for the data)      |
+| `npm run build`                   | Typecheck + production build into `dist/`                            |
+| `npm run serve`                   | The site (`dist/`) and the read API on http://localhost:8787         |
+| `npm run etl -- [file.xlsx]`      | Load the workbook into MySQL (`--dry-run`, `--recreate`)             |
+| `npm run etl:test`                | ETL, data layer and API tests (`etl:test:mysql` adds the MySQL ones) |
+| `npm run typecheck`               | TypeScript project check                                             |
+| `npm run lint` / `lint:fix`       | ESLint (type-aware, accessibility, layer rules)                      |
+| `npm run format` / `format:check` | Prettier                                                             |
+| `npm test` / `test:watch`         | Unit and component tests (Vitest, React Testing Library)             |
+| `npm run test:coverage`           | Tests with coverage thresholds (85 % overall, 90 % for `domain/`)    |
+| `npm run e2e`                     | Playwright end-to-end and axe tests (desktop and mobile Chromium)    |
+| `npm run size`                    | Initial-JS budget check (≤ 200 kB gzip), after a build               |
+| `npm run fixtures:legacy`         | Regenerate the golden-master fixture from `legacy/`                  |
 
 First-time Playwright setup: `npx playwright install chromium`.
 
@@ -43,9 +55,14 @@ features/   one folder per feature; other features import only via its index.ts
 store/      Zustand stores (dataset, filters, my list, ui) + selectors
 domain/     pure TypeScript: types, dataset building, peer comparison, filters, sort,
             insights rules, solar math, schematic layout, formatting — no React, no DOM
-data/       built-in data (apartments.data.ts), workbook import/export adapters
+data/       loading the dataset from the API (data/remote), workbook import/export adapters
 shared/     UI primitives, small libs; i18n/he.ts holds all Hebrew text
 ```
+
+Outside `src/`: `data/etls` (the ETL), `data/layer` (the database-neutral schema and the
+adapters: MySQL, in-memory) and `server/` (the read API). Moving to another database means adding
+one adapter to `data/layer/adapters` that passes the shared contract tests; see
+[`data/etls/README.md`](data/etls/README.md).
 
 - **The URL holds the navigation state.** The views are `/`, `/my-list` and `/data`. Adding
   `?apt=A1-3&tab=insights|building|schematic` to any of them opens the apartment sheet, so links
@@ -59,25 +76,30 @@ shared/     UI primitives, small libs; i18n/he.ts holds all Hebrew text
 - **Insights** are small rule functions in `src/domain/insights.ts`. To add an insight, add a rule
   to `INSIGHT_RULES`.
 
-Decisions are recorded in [`docs/adr`](docs/adr). The migration plan is in
-[`plans/react-typescript-migration.md`](plans/react-typescript-migration.md).
+Decisions are recorded in [`docs/adr`](docs/adr). The migration plans are in
+[`plans/react-typescript-migration.md`](plans/react-typescript-migration.md) and
+[`plans/mysql-migration.md`](plans/mysql-migration.md).
 
 ## Updating the data
 
-1. `pip install pandas openpyxl`
-2. `npm run data:export -- path/to/Almogim_Prices.xlsx` rewrites `src/data/apartments.data.ts`.
-   The row layout is unchanged, and `tsc` rejects malformed rows.
-3. `npm test && npm run build`
+1. Edit `data/files/Almogim_Prices_rev1.xlsx` (or pass another file).
+2. `npm run etl`. The run validates the whole file first and lists every problem with its row;
+   nothing is written unless the file is valid. A valid run replaces the project's data in one
+   transaction (`npm run etl -- --dry-run` only validates).
+3. Reload the site. It shows the new data; nothing needs rebuilding.
 
 Users can also load an updated workbook at runtime from the **נתונים** tab. It is kept in memory
-only.
+only, for that session; "back to the database data" reloads from MySQL.
 
 ## Testing strategy
 
 - **Golden master:** `scripts/generate-legacy-fixtures.mjs` runs the legacy site's own JavaScript
   and saves its output to `fixtures/legacy-derived.json`. Tests check that the new code reproduces
   every derived number, insight sentence, filter and sort result, layout and export row exactly.
-- **Unit and component tests** cover every module and feature (`src/**/__tests__`).
+- **Unit and component tests** cover every module and feature (`src/**/__tests__`). They use a
+  frozen copy of the data (`src/test/fixtures`, `fixtures/Almogim_Prices_rev1.xlsx`).
+- **Server-side tests** cover the ETL, the adapter contract (memory always, MySQL with
+  `npm run etl:test:mysql`) and the API (`server/__tests__`).
 - **End-to-end tests** (`e2e/`) cover:
   - navigation and filters
   - closing the sheet with Esc, Back or an outside click
@@ -88,9 +110,10 @@ only.
 
 ## Hosting
 
-`dist/` is a static site. Routes use the history API, so the host needs an SPA fallback to
-`index.html`: on Netlify use `_redirects`, and on GitHub Pages copy `index.html` to `404.html`. To
-build for a sub-path, set `BASE_PATH`, for example `BASE_PATH=/appartment_analyzer/ npm run build`.
+The site needs a Node process (`npm run serve`) and a MySQL database: a static host alone is no
+longer enough. `server/` serves `dist/` with the SPA fallback to `index.html` and the API under
+`/api`. Settings (port, database, read-only user) are in `server/.env`
+(see [`server/.env.example`](server/.env.example)).
 
 ## Legacy site
 

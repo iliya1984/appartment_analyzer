@@ -1,5 +1,8 @@
 # 0002 — Data stays a typed module generated from the workbook
 
+**Status.** Superseded by [0008](0008-mysql-data-source.md) (2026-11-28): the site now reads the data
+from MySQL through a read API.
+
 **Context.** The data is 406 rows from the contractor's price workbook. No database is needed.
 
 **Decision.** `data.js` became `src/data/apartments.data.ts` with the same tuple row layout

@@ -4,9 +4,10 @@ import type { ReactElement } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { Providers } from '@/app/providers';
 import { AppRoutes } from '@/app/routes';
-import { resetToBuiltIn } from '@/store/actions';
+import { activateDataset } from '@/store/actions';
 import { useMyListStore } from '@/store/myListStore';
 import { useUiStore } from '@/store/uiStore';
+import { FIXTURE_SOURCE, fixtureDataset } from './fixtures/dataset';
 
 /** Exposes the current URL to tests. */
 export const currentLocation = { pathname: '', search: '' };
@@ -17,9 +18,9 @@ function LocationProbe() {
   return null;
 }
 
-/** Resets every store to a clean state. */
+/** Resets every store to a clean state, with the fixture as the loaded database data. */
 export function resetStores() {
-  resetToBuiltIn();
+  activateDataset(fixtureDataset, { kind: 'database', ...FIXTURE_SOURCE });
   useMyListStore.setState({ entries: [], orientation: {} });
   useUiStore.setState({ lastSheetTab: 'insights', noticeDismissed: false, toast: null });
 }

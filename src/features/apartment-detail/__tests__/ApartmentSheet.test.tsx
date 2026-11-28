@@ -1,6 +1,6 @@
 import { act, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import { getKpis, getGaugeLabels } from '@/features/apartment-detail/kpis';
 import { useMyListStore } from '@/store/myListStore';
 import { useUiStore } from '@/store/uiStore';
@@ -149,7 +149,7 @@ describe('apartment sheet', () => {
 describe('KPIs (golden master)', () => {
   it('match the legacy KPI and gauge strings for every apartment', () => {
     const legacy = legacyFixture();
-    for (const a of builtInDataset.apartments) {
+    for (const a of fixtureDataset.apartments) {
       const l = legacy.insights[a.id]!;
       expect(getKpis(a), a.id).toEqual(l.kpis);
       expect(getGaugeLabels(a), a.id).toEqual(l.gaugeLabels);
