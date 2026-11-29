@@ -23,7 +23,12 @@ function LocationProbe() {
 export function resetStores() {
   activateDataset(fixtureDataset, { kind: 'database', ...FIXTURE_SOURCE });
   useMyListStore.setState({ entries: [], orientation: {} });
-  useUiStore.setState({ lastSheetTab: 'insights', noticeDismissed: false, toast: null });
+  useUiStore.setState({
+    lastSheetTab: 'insights',
+    noticeDismissed: false,
+    toast: null,
+    resultsView: 'cards',
+  });
   useNotesStore.setState({
     status: 'ready',
     error: null,

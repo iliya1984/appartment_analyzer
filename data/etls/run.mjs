@@ -21,6 +21,7 @@ import { loadConfig } from './config.mjs';
 import { runEtl } from './core/pipeline.mjs';
 import { ValidationError } from './core/transform.mjs';
 import { AIR_DIRECTIONS_CODE } from './core/airDirections.mjs';
+import { BUILDING_HEIGHT_CODE } from './core/buildingHeight.mjs';
 import { VIEW_TYPE_CODE } from './core/viewType.mjs';
 
 const { values, positionals } = parseArgs({
@@ -68,6 +69,12 @@ try {
   console.log(`Project   lottery ${p.lottery_no}, ${p.developer}${p.city ? `, ${p.city}` : ''}`);
   console.log(
     `Rows      ${set.buildings.length} buildings, ${set.apartments.length} apartments (${targets} target-price)`,
+  );
+  const heights = new Map();
+  for (const r of set.computedNotes?.rows ?? [])
+    if (r.note_code === BUILDING_HEIGHT_CODE) heights.set(r.value, (heights.get(r.value) ?? 0) + 1);
+  console.log(
+    `Height    ${[...heights].map(([v, n]) => `${n} ${v}`).join(', ')} (read-only notes)`,
   );
   if (balconyFile) {
     const known = set.apartments.filter((a) => a.balcony_direction).length;

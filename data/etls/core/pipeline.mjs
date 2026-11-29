@@ -14,6 +14,9 @@
  * The air directions CSV (optional) is a third source, merged the same way (five apartment
  * columns, core/airDirections.mjs); with it the run also replaces the read-only
  * "מספר כיווני אוויר" notes.
+ *
+ * Every run also replaces the read-only "גובה בניין" notes (core/buildingHeight.mjs), which need
+ * only the workbook.
  */
 import {
   applyAirDirectionNotes,
@@ -22,6 +25,7 @@ import {
   readAirDirectionsFile,
 } from './airDirections.mjs';
 import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balconies.mjs';
+import { applyBuildingHeightNotes } from './buildingHeight.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
 import { transform } from './transform.mjs';
 import { applyViewTypeNotes } from './viewType.mjs';
@@ -65,6 +69,7 @@ export async function runEtl({
     ? extractWorkbook(buffer, fileName ?? 'workbook.xlsx')
     : await extractFile(/** @type {string} */ (file));
   const set = transform(extracted, { loadedAt: now() }); // throws ValidationError
+  applyBuildingHeightNotes(set, now());
   const balconies = balconyCsv
     ? parseBalconyCsv(balconyCsv.text, balconyCsv.fileName)
     : balconyFile

@@ -42,10 +42,19 @@ export function buildResultsTable(
 }
 
 /** Summary sheet: when the file was made, from which filters and sort, and how many rows. */
-export function buildSummaryTable(filters: Filters, rowCount: number, now: Date): ExportTable {
+export function buildSummaryTable(
+  filters: Filters,
+  rowCount: number,
+  now: Date,
+  notes?: NotesSnapshot | null,
+): ExportTable {
   return {
     head: R.summaryHead,
-    rows: [[R.exportedAt, isoDate(now)], [R.rowCount, rowCount], ...describeFilters(filters)],
+    rows: [
+      [R.exportedAt, isoDate(now)],
+      [R.rowCount, rowCount],
+      ...describeFilters(filters, notes ?? undefined),
+    ],
     widths: [24, 60],
   };
 }
@@ -71,7 +80,7 @@ export async function exportApartments(
   if (!list.length) return null;
   const sheets: ExportSheet[] = [
     { name: R.sheetName, table: buildResultsTable(list, myListIds, notes) },
-    { name: R.summarySheetName, table: buildSummaryTable(filters, list.length, now) },
+    { name: R.summarySheetName, table: buildSummaryTable(filters, list.length, now, notes) },
   ];
   return exportWorkbook(sheets, `${R.fileBase}-${isoDate(now)}`, loadXlsx);
 }

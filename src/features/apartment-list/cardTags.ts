@@ -1,5 +1,6 @@
 import { DELTA_THRESHOLD } from '@/domain/insights';
 import { kindLabel, outdoorLabel, pct, storageLevelLabel, categoryLabel } from '@/domain/format';
+import { apartmentNoteDisplays, type NotesSnapshot } from '@/domain/notes';
 import type { Apartment } from '@/domain/types';
 import { he } from '@/i18n/he';
 import type { TagTone } from '@/shared/ui/Content';
@@ -40,4 +41,13 @@ export function cardTags(a: Apartment): CardTag[] {
     tags.push({ key: 'delta', tone: 'warn', text: he.card.priceNotPublished });
   }
   return tags;
+}
+
+/** The apartment's notes as tags: "label: value" for a note with text, the label when checked. */
+export function noteTags(notes: NotesSnapshot, apartmentId: string): CardTag[] {
+  return apartmentNoteDisplays(notes, apartmentId).map((n) => ({
+    key: `note:${n.code}`,
+    tone: 'note',
+    text: n.value != null ? he.notes.tag(n.label, n.value) : n.label,
+  }));
 }

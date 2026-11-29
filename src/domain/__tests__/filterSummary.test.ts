@@ -33,7 +33,7 @@ describe('describeFilters', () => {
       f({
         typeQuery: ['T5A', 'AM'],
         budgetMax: 2000,
-        rooms: [3, 5],
+        rooms: [3, 5.5],
         floorMin: 0,
         buildings: ['A1'],
         category: 'target',
@@ -46,7 +46,7 @@ describe('describeFilters', () => {
     expect(rows).toEqual([
       ['חיפוש טיפוס', 'T5A, AM'],
       ['תקציב מקסימלי (אלפי ₪)', '2000'],
-      ['חדרים', '3, 5 – 5.5'],
+      ['חדרים', '3, 5.5'],
       ['מקומה', '0'],
       ['בניין', 'A1'],
       ['סוג', 'מחיר מטרה'],

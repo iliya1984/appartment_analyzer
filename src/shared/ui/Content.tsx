@@ -16,7 +16,7 @@ export function Section({
   );
 }
 
-export type TagTone = 'default' | 'good' | 'bad' | 'warn';
+export type TagTone = 'default' | 'good' | 'bad' | 'warn' | 'note';
 
 export function Tag({ tone = 'default', children }: { tone?: TagTone; children: ReactNode }) {
   return <span className={cx(styles.tag, tone !== 'default' && styles[tone])}>{children}</span>;

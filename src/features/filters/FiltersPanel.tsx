@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useMemo } from 'react';
 import {
   BALCONY_FILTERS,
   CATEGORY_FILTERS,
@@ -7,11 +7,13 @@ import {
   ROOM_FILTERS,
   type RoomsFilter,
 } from '@/domain/filters';
+import { noteOptionLabel } from '@/domain/filterSummary';
+import { noteFilterOptions, noteHasValues } from '@/domain/notes';
 import { he } from '@/i18n/he';
 import { Button, controlClasses } from '@/shared/ui/Button';
 import { ChipGroup, type ChipItem } from '@/shared/ui/ChipGroup';
 import { type FilterInputs, useFiltersStore } from '@/store/filtersStore';
-import { useDataset, useFilteredApartments } from '@/store/selectors';
+import { useDataset, useFilteredApartments, useNotesSnapshot } from '@/store/selectors';
 import styles from './FiltersPanel.module.css';
 import { SortBuilder } from './SortBuilder';
 import { TypeSearchInput } from './TypeSearchInput';
@@ -89,6 +91,26 @@ export function FiltersPanel() {
   const buildingItems = dataset.buildings.map((b) => ({ value: b, label: b }));
   // Shown only when the database has balcony directions (an uploaded workbook has none).
   const showBalcony = hasBalconyDirections(dataset.apartments);
+  const notes = useNotesSnapshot();
+  // One filter per note kind, with the values found in the data (e.g. כן / לא, or 'נוף לים'). A note with a
+  // single value (nothing marked yet) has nothing to filter, unless it is already filtering.
+  const noteFilters = useMemo(
+    () =>
+      notes.kinds.map((k) => {
+        const hasValues = noteHasValues(notes, k.code);
+        return {
+          kind: k,
+          items: noteFilterOptions(notes, dataset.apartments, k.code).map((v) => ({
+            value: v,
+            label: noteOptionLabel(v, hasValues),
+          })),
+        };
+      }),
+    [notes, dataset],
+  );
+  const shownNoteFilters = noteFilters.filter(
+    (n) => n.items.length > 1 || (f.notes[n.kind.code]?.length ?? 0) > 0,
+  );
   const chipLabel = (text: string) => (id: string) => (
     <span className={styles.label} id={id}>
       {text}
@@ -197,6 +219,19 @@ export function FiltersPanel() {
             )}
           </Field>
         )}
+        {shownNoteFilters.map(({ kind, items }) => (
+          <Field key={kind.code} label={chipLabel(kind.label)}>
+            {(id) => (
+              <ChipGroup
+                mode="multi"
+                labelledBy={id}
+                items={items}
+                selected={f.notes[kind.code] ?? []}
+                onToggle={(v) => actions.toggleNoteFilter(kind.code, v)}
+              />
+            )}
+          </Field>
+        ))}
         <SortBuilder />
       </div>
       <div className={styles.actions}>

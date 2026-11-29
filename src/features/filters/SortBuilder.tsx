@@ -1,16 +1,20 @@
-import { useId } from 'react';
-import { describeSort } from '@/domain/filterSummary';
+import { useId, useMemo } from 'react';
+import { describeSort, sortDirLabel, sortFieldLabel } from '@/domain/filterSummary';
 import {
   isSortField,
   isSortKey,
   MAX_SORT_LEVELS,
+  NOTE_SORT_ALIASES,
+  noteSortField,
   presetOf,
   SORT_FIELDS,
   SORT_KEYS,
+  type SortField,
 } from '@/domain/sort';
 import { he } from '@/i18n/he';
 import { Button, controlClasses } from '@/shared/ui/Button';
 import { useFiltersStore } from '@/store/filtersStore';
+import { useNotesSnapshot } from '@/store/selectors';
 import styles from './SortBuilder.module.css';
 
 const T = he.filters;
@@ -25,8 +29,17 @@ export function SortBuilder() {
   const actions = useFiltersStore.getState();
   const headingId = useId();
   const quickId = useId();
+  const notes = useNotesSnapshot();
+  // The built-in fields, then one per note kind (except notes a built-in field already sorts).
+  const fields = useMemo<SortField[]>(
+    () => [
+      ...SORT_FIELDS,
+      ...notes.kinds.filter((k) => !NOTE_SORT_ALIASES[k.code]).map((k) => noteSortField(k.code)),
+    ],
+    [notes],
+  );
   const preset = presetOf(spec);
-  const summary = T.sortSummary(describeSort(spec));
+  const summary = T.sortSummary(describeSort(spec, notes));
 
   return (
     <div className={styles.builder} role="group" aria-labelledby={headingId}>
@@ -63,7 +76,7 @@ export function SortBuilder() {
       <ol className={styles.levels} aria-label={T.sortLevels}>
         {spec.map((level, i) => {
           const n = i + 1;
-          const dirText = T.sortDirs[level.field][level.dir];
+          const dirText = sortDirLabel(level.field, level.dir, notes);
           return (
             <li key={i} className={styles.level}>
               <span className={`${styles.index} num`} aria-hidden="true">
@@ -77,9 +90,9 @@ export function SortBuilder() {
                   if (isSortField(e.target.value)) actions.setSortField(i, e.target.value);
                 }}
               >
-                {SORT_FIELDS.map((f) => (
+                {(fields.includes(level.field) ? fields : [...fields, level.field]).map((f) => (
                   <option key={f} value={f}>
-                    {T.sortFields[f]}
+                    {sortFieldLabel(f, notes)}
                   </option>
                 ))}
               </select>

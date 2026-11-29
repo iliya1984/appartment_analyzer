@@ -17,4 +17,6 @@ export const NOTE_KINDS = [
   // Computed by the ETL (data/etls/core/airDirections.mjs): read-only, value = the count;
   // type-wide when every apartment of the plan type has the same count.
   { code: 'air_directions', label: 'מספר כיווני אוויר', display_order: 4, active: true },
+  // Computed by the ETL (data/etls/core/buildingHeight.mjs): read-only, value = high / low rise.
+  { code: 'building_height', label: 'גובה בניין', display_order: 5, active: true },
 ];

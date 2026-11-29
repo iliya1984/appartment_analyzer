@@ -1,3 +1,4 @@
+import { EMPTY_NOTES, noteHasValues, noteSortValue, type NotesSnapshot } from './notes';
 import { type Apartment, BALCONY_DIRECTIONS } from './types';
 
 /** Fields the apartments list can be sorted by. */
@@ -16,7 +17,30 @@ export const SORT_FIELDS = [
   'balcony',
   'airDirections',
 ] as const;
-export type SortField = (typeof SORT_FIELDS)[number];
+export type BaseSortField = (typeof SORT_FIELDS)[number];
+/** Sort by an apartment note: `note:<code>` (the note kinds come from the database). */
+export type NoteSortField = `note:${string}`;
+export type SortField = BaseSortField | NoteSortField;
+
+const NOTE_PREFIX = 'note:';
+
+export const noteSortField = (code: string): NoteSortField => `note:${code}`;
+
+/** The note code of a note sort field, or null for a built-in field. */
+export const noteCodeOf = (field: SortField): string | null =>
+  field.startsWith(NOTE_PREFIX) ? field.slice(NOTE_PREFIX.length) : null;
+
+/**
+ * Notes whose values a built-in field already sorts by: they get no note sort field of their own,
+ * and sorting their table column uses the built-in field.
+ */
+export const NOTE_SORT_ALIASES: Readonly<Record<string, BaseSortField>> = Object.freeze({
+  air_directions: 'airDirections',
+});
+
+/** The sort field of a note: its built-in alias, or `note:<code>`. */
+export const sortFieldOfNote = (code: string): SortField =>
+  NOTE_SORT_ALIASES[code] ?? noteSortField(code);
 export type SortDir = 'asc' | 'desc';
 
 export interface SortLevel {
@@ -51,8 +75,12 @@ export const DEFAULT_SORT: SortSpec = SORT_PRESETS.ppsqm;
 export const isSortKey = (v: unknown): v is SortKey =>
   typeof v === 'string' && (SORT_KEYS as readonly string[]).includes(v);
 
-export const isSortField = (v: unknown): v is SortField =>
+export const isBaseSortField = (v: unknown): v is BaseSortField =>
   typeof v === 'string' && (SORT_FIELDS as readonly string[]).includes(v);
+
+export const isSortField = (v: unknown): v is SortField =>
+  isBaseSortField(v) ||
+  (typeof v === 'string' && v.startsWith(NOTE_PREFIX) && v.length > NOTE_PREFIX.length);
 
 export const sameSpec = (a: SortSpec, b: SortSpec): boolean =>
   a.length === b.length && a.every((l, i) => l.field === b[i]?.field && l.dir === b[i].dir);
@@ -117,13 +145,28 @@ export function comparePlanType(a: string, b: string): number {
   return pa.kind - pb.kind || pa.rooms - pb.rooms || compareStrings(pa.rest, pb.rest);
 }
 
-function levelComparator(level: SortLevel, buildingOrder: ReadonlyMap<string, number>): Comparator {
+function levelComparator(
+  level: SortLevel,
+  buildingOrder: ReadonlyMap<string, number>,
+  notes: NotesSnapshot,
+): Comparator {
   const { dir } = level;
   const by =
     (get: (a: Apartment) => number | null | undefined): Comparator =>
     (a, b) =>
       compareNullable(get(a), get(b), dir);
-  switch (level.field) {
+  const code = noteCodeOf(level.field);
+  if (code != null) {
+    // Notes: text (numeric when it is a number), or checked before unchecked when descending.
+    const hasValues = noteHasValues(notes, code);
+    return (a, b) =>
+      compareNullable(
+        noteSortValue(notes, a.id, code, hasValues),
+        noteSortValue(notes, b.id, code, hasValues),
+        dir,
+      );
+  }
+  switch (level.field as BaseSortField) {
     case 'pricePerSqm':
       return by((a) => a.pricePerSqm);
     case 'delta':
@@ -162,12 +205,14 @@ function levelComparator(level: SortLevel, buildingOrder: ReadonlyMap<string, nu
 /**
  * Chains the comparators of every level. `buildingOrder` maps building id → display index.
  * The sort is stable, so apartments equal on every level keep the input (workbook) order.
+ * `notes` is needed only for note fields (without it every note is unchecked).
  */
 export function comparatorFor(
   spec: SortSpec,
   buildingOrder: ReadonlyMap<string, number>,
+  notes: NotesSnapshot = EMPTY_NOTES,
 ): Comparator {
-  const cmps = spec.map((l) => levelComparator(l, buildingOrder));
+  const cmps = spec.map((l) => levelComparator(l, buildingOrder, notes));
   return (a, b) => {
     for (const cmp of cmps) {
       const c = cmp(a, b);
@@ -182,9 +227,10 @@ export function sortApartments(
   list: readonly Apartment[],
   spec: SortSpec,
   buildings: readonly string[],
+  notes: NotesSnapshot = EMPTY_NOTES,
 ): Apartment[] {
   const order = new Map(buildings.map((b, i) => [b, i]));
-  return list.slice().sort(comparatorFor(spec, order));
+  return list.slice().sort(comparatorFor(spec, order, notes));
 }
 
 // ---- Pure edits used by the sort builder (each returns a new spec) ----
@@ -227,4 +273,17 @@ export function moveSortLevel(spec: SortSpec, i: number, delta: -1 | 1): SortSpe
   const b = spec[j];
   if (!a || !b) return spec;
   return spec.map((l, k) => (k === i ? b : k === j ? a : l));
+}
+
+/**
+ * A click on a table column: its field becomes the first level (ascending), or the first level's
+ * direction flips when it already is. The other levels stay as tie-breakers.
+ */
+export function promoteSortField(spec: SortSpec, field: SortField): SortSpec {
+  const first = spec[0];
+  if (first?.field === field) return toggleSortLevelDir(spec, 0);
+  return [{ field, dir: 'asc' as SortDir }, ...spec.filter((l) => l.field !== field)].slice(
+    0,
+    MAX_SORT_LEVELS,
+  );
 }

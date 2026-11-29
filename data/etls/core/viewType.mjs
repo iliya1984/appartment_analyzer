@@ -10,6 +10,7 @@
  * Every run replaces all the rows of this note for the project (they are not the user's data), so
  * a change of these rules, the floor or the direction shows up after `npm run etl`.
  */
+import { HIGH_RISE } from './buildingHeight.mjs';
 import { setComputedNotes } from './computedNotes.mjs';
 
 export const VIEW_TYPE_CODE = 'view_type';
@@ -21,7 +22,6 @@ export const VIEW_TYPES = /** @type {const} */ ({
   regular: 'נוף רגיל',
 });
 
-const HIGH_RISE = new Set(['A1', 'A7']);
 const HIGH_RISE_MIN_FLOOR = 7; // "above floor 6"
 const SOUTH_FACING = new Set(['B2', 'C3', 'B4']);
 

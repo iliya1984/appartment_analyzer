@@ -101,6 +101,12 @@ note `air_directions` ("מספר כיווני אוויר", value = the count), t
 of the plan type has the same count; the tab then says "זהה בכל הדירות מטיפוס …".
 `fixtures/air_directions.csv` is the frozen copy used by tests and the e2e server.
 
+Building height: every ETL run writes the computed read-only note `building_height` ("גובה בניין",
+`data/etls/core/buildingHeight.mjs`): "בניין גבוה" in A1 / A7, "בניין נמוך" elsewhere. Notes whose
+values have numeric codes (`NOTE_VALUE_CODES` in `src/domain/notes.ts`: view type sea 2 / open 1 /
+regular 0, building height low 1 / high 0) sort by the code. The value texts live in
+`he.notes.computedValues` and must match the ETL's.
+
 Rules that bite:
 
 - No `!` non-null assertions outside tests. Use `?.` / `??`, regex named groups, or guards.
@@ -117,6 +123,12 @@ Rules that bite:
   `domain/search.ts` (apartment-type search), `store/filtersStore.ts`.
   `useFilteredApartments()` in `store/selectors.ts` gives the matching apartments in display order.
   The site map's building click sets `filters.buildings`.
+- **Notes in filters, sort and results:** `filters.notes` (code → accepted values: the note text,
+  or `NOTE_YES` / `NOTE_NO`) and the sort fields `note:<code>` (`NOTE_SORT_ALIASES` maps a note to a
+  built-in field, e.g. `air_directions` → `airDirections`). `applyFilters` / `sortApartments` take
+  the notes snapshot. Cards show the notes as tags; the results can also be a table
+  (`uiStore.resultsView`, kept in localStorage) whose columns are configured in
+  `features/apartment-list/tableColumns.tsx` (`TABLE_COLUMNS`, `TABLE_HIDDEN_NOTES`).
 - **Excel export:**
   - `data/workbook/exportTable.ts`: the generic table → xlsx (RTL, widths, formats, autofilter),
     with a CSV fallback.

@@ -1,12 +1,21 @@
+import { EMPTY_NOTES, noteFilterValue, type NotesSnapshot } from './notes';
 import { matchesTypeQuery } from './search';
 import { DEFAULT_SORT, type SortSpec, sortApartments } from './sort';
 import { type Apartment, BALCONY_DIRECTIONS, type BalconyDirection, type Dataset } from './types';
 
 export type CategoryFilter = 'all' | 'target' | 'free';
 export type FlagFilter = 'garden' | 'pent' | 'top';
-export type RoomsFilter = 3 | 4 | 5 | 6;
+/** 3 = fewer than 4 rooms, 6 = six or more; the others match the exact number of rooms. */
+export type RoomsFilter = 3 | 4 | 4.5 | 5 | 5.5 | 6;
 
-export const ROOM_FILTERS: readonly RoomsFilter[] = [3, 4, 5, 6];
+export const ROOM_FILTERS: readonly RoomsFilter[] = [3, 4, 4.5, 5, 5.5, 6];
+
+/** Whether the apartment matches one rooms chip. */
+export function matchesRooms(a: Apartment, r: RoomsFilter): boolean {
+  if (r === 3) return a.rooms < 4;
+  if (r === 6) return a.rooms >= 6;
+  return a.rooms === r;
+}
 export const FLAG_FILTERS: readonly FlagFilter[] = ['garden', 'pent', 'top'];
 export const CATEGORY_FILTERS: readonly CategoryFilter[] = ['all', 'target', 'free'];
 /** Storage levels offered in the filter (values match `StorageUnit.floor`). */
@@ -30,6 +39,11 @@ export interface Filters {
   balconyDirections: readonly BalconyDirection[];
   /** Normalised apartment-type tokens (see `parseTypeQuery`); empty = no restriction. */
   typeQuery: readonly string[];
+  /**
+   * Note filters: note code → the accepted filter values (see `noteFilterValue`: the note text,
+   * or NOTE_YES / NOTE_NO). A code with no values does not filter.
+   */
+  notes: Readonly<Record<string, readonly string[]>>;
   /** Sort levels, most significant first. */
   sort: SortSpec;
 }
@@ -46,14 +60,18 @@ export const DEFAULT_FILTERS: Filters = Object.freeze({
   storageFloors: [],
   balconyDirections: [],
   typeQuery: [],
+  notes: {},
   sort: DEFAULT_SORT,
 });
 
-/** True when the apartment passes every active filter (sort is ignored). */
-export function matches(a: Apartment, f: Filters): boolean {
+/**
+ * True when the apartment passes every active filter (sort is ignored). `notes` is needed only
+ * for note filters (without it every note is unchecked).
+ */
+export function matches(a: Apartment, f: Filters, notes: NotesSnapshot = EMPTY_NOTES): boolean {
   if (f.budgetMin && (a.price == null || a.price < f.budgetMin * 1000)) return false;
   if (f.budgetMax && (a.price == null || a.price > f.budgetMax * 1000)) return false;
-  if (f.rooms.length && !(f.rooms as readonly number[]).includes(a.roomsBucket)) return false;
+  if (f.rooms.length && !f.rooms.some((r) => matchesRooms(a, r))) return false;
   if (f.floorMin != null && a.floor < f.floorMin) return false;
   if (f.floorMax != null && a.floor > f.floorMax) return false;
   if (f.buildings.length && !f.buildings.includes(a.building)) return false;
@@ -68,15 +86,22 @@ export function matches(a: Apartment, f: Filters): boolean {
   )
     return false;
   if (f.typeQuery.length && !matchesTypeQuery(a, f.typeQuery)) return false;
+  for (const [code, values] of Object.entries(f.notes))
+    if (values.length && !values.includes(noteFilterValue(notes, a.id, code))) return false;
   return true;
 }
 
 /** Matching apartments in the selected sort order. */
-export function applyFilters(dataset: Dataset, f: Filters): Apartment[] {
+export function applyFilters(
+  dataset: Dataset,
+  f: Filters,
+  notes: NotesSnapshot = EMPTY_NOTES,
+): Apartment[] {
   return sortApartments(
-    dataset.apartments.filter((a) => matches(a, f)),
+    dataset.apartments.filter((a) => matches(a, f, notes)),
     f.sort,
     dataset.buildings,
+    notes,
   );
 }
 
@@ -111,10 +136,14 @@ export const hasBalconyDirections = (apartments: readonly Apartment[]): boolean 
   apartments.some((a) => a.balconyDirection != null);
 
 /** Number of matching apartments per building. */
-export function countByBuilding(apartments: readonly Apartment[], f: Filters): Map<string, number> {
+export function countByBuilding(
+  apartments: readonly Apartment[],
+  f: Filters,
+  notes: NotesSnapshot = EMPTY_NOTES,
+): Map<string, number> {
   const counts = new Map<string, number>();
   for (const a of apartments) {
-    if (matches(a, f)) counts.set(a.building, (counts.get(a.building) ?? 0) + 1);
+    if (matches(a, f, notes)) counts.set(a.building, (counts.get(a.building) ?? 0) + 1);
   }
   return counts;
 }

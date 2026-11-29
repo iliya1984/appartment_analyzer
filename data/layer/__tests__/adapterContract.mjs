@@ -149,6 +149,7 @@ export function defineAdapterContract(name, makeTarget, hooks = {}) {
           ['garbage_chute', 'פיר אשפה צמוד לדירה'],
           ['view_type', 'סוג נוף'],
           ['air_directions', 'מספר כיווני אוויר'],
+          ['building_height', 'גובה בניין'],
         ]);
         expect(notes).toEqual([]);
       });

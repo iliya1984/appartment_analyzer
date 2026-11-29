@@ -111,7 +111,7 @@ export const he = {
     budgetMinAria: 'תקציב מינימלי באלפי שקלים',
     budgetMaxAria: 'תקציב מקסימלי באלפי שקלים',
     rooms: 'חדרים',
-    roomOptions: { 3: '3', 4: '4 – 4.5', 5: '5 – 5.5', 6: '6 +' },
+    roomOptions: { 3: '3', 4: '4', 4.5: '4.5', 5: '5', 5.5: '5.5', 6: '6 +' },
     floor: 'קומה',
     floorMin: 'מקומה',
     floorMax: 'עד קומה',
@@ -166,6 +166,11 @@ export const he = {
       balcony: { asc: 'צפון, מזרח, דרום, מערב', desc: 'מערב, דרום, מזרח, צפון' },
       airDirections: { asc: 'מהמעט להרבה', desc: 'מהרבה למעט' },
     },
+    /** Sort directions of a note: a yes/no note, and a note with text or a number. */
+    noteSortDirs: {
+      flag: { asc: 'בלי ההערה תחילה', desc: 'עם ההערה תחילה' },
+      value: { asc: 'בסדר עולה', desc: 'בסדר יורד' },
+    },
     sortFieldLabel: (level: number) => `שדה מיון ${level}`,
     sortDirLabel: (level: number, dir: string) => `כיוון מיון ${level}: ${dir}. לחצו להיפוך`,
     sortMoveUp: (level: number) => `העברת רמת מיון ${level} למעלה`,
@@ -189,6 +194,33 @@ export const he = {
     exportedToast: (n: number) => `הקובץ נשמר: ${n} דירות`,
     exportEmpty: 'אין דירות לייצוא',
     exportFailed: 'הייצוא נכשל',
+    viewLabel: 'תצוגת התוצאות',
+    views: { cards: 'כרטיסים', table: 'טבלה' },
+    tableLabel: 'הדירות כטבלה',
+    sortBy: (column: string) => `מיון לפי ${column}`,
+    columns: {
+      apartment: 'דירה',
+      building: 'בניין',
+      number: 'מס׳ דירה',
+      floor: 'קומה',
+      rooms: 'חדרים',
+      area: 'שטח (מ״ר)',
+      outdoor: 'מרפסת / גינה (מ״ר)',
+      kind: 'סוג דירה',
+      planType: 'טיפוס',
+      saleType: 'סוג מכר',
+      price: 'מחיר',
+      pricePerSqm: '₪ למ״ר',
+      delta: 'מול דומות',
+      category: 'מטרה / חופשי',
+      storageFloor: 'מפלס מחסן',
+      storageArea: 'שטח מחסן (מ״ר)',
+      parking: 'חניות',
+      balcony: 'כיוון מרפסת',
+      airDirections: 'מס. כיווני אוויר',
+      plan: 'תוכנית',
+      myList: 'ברשימה',
+    },
   },
 
   card: {
@@ -225,6 +257,14 @@ export const he = {
   },
 
   notes: {
+    /**
+     * Values the ETL stores in read-only notes (data/etls/core/viewType.mjs, buildingHeight.mjs);
+     * they must match the database. src/domain/notes.ts ranks them for sorting.
+     */
+    computedValues: {
+      viewType: { sea: 'נוף לים', open: 'נוף פתוח', regular: 'נוף רגיל' },
+      buildingHeight: { low: 'בניין נמוך', high: 'בניין גבוה' },
+    },
     intro:
       'ההערות הן ההתרשמות שלכם מהתוכנית וממיקום הדירה. הן נשמרות במסד הנתונים, ומופיעות כעמודות בקובצי האקסל.',
     groupLabel: (label: string) => `הערה: ${label}`,
@@ -248,6 +288,9 @@ export const he = {
     empty: 'אין הערות מוגדרות.',
     yes: 'כן',
     no: 'לא',
+    /** A note with text elsewhere but none on this apartment (filter option). */
+    noValue: 'ללא',
+    tag: (label: string, value: string) => `${label}: ${value}`,
     exportWithoutNotes: 'ההערות לא נטענו, ולכן הקובץ נשמר בלי עמודות ההערות.',
   },
 
