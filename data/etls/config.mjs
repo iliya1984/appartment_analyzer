@@ -14,6 +14,11 @@ export const DEFAULT_BALCONIES = fileURLToPath(
   new URL('../files/balcony_directions.csv', import.meta.url),
 );
 
+/** Air directions merged into the apartments (core/airDirections.mjs); skipped if missing. */
+export const DEFAULT_AIR_DIRECTIONS = fileURLToPath(
+  new URL('../files/almogim_2181_air_directions_v.csv', import.meta.url),
+);
+
 /** @param {NodeJS.ProcessEnv} [env] */
 export function loadConfig(env = process.env) {
   if (env === process.env && existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
@@ -22,6 +27,8 @@ export function loadConfig(env = process.env) {
     workbook: env.ETL_WORKBOOK ?? DEFAULT_WORKBOOK,
     /** Empty ETL_BALCONIES turns the CSV off. */
     balconies: env.ETL_BALCONIES ?? DEFAULT_BALCONIES,
+    /** Empty ETL_AIR_DIRECTIONS turns the CSV off. */
+    airDirections: env.ETL_AIR_DIRECTIONS ?? DEFAULT_AIR_DIRECTIONS,
     /** One block per adapter, passed to its factory as-is. */
     adapters: {
       mysql: {

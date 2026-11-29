@@ -21,7 +21,7 @@
  * restored from the workbook, so they have their own USER_SCHEMA_VERSION, are never dropped by
  * --recreate, and change only through additive migrations.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const USER_SCHEMA_VERSION = 3;
 
 const col = (name, type, extra = {}) => ({ name, type, nullable: false, ...extra });
@@ -90,7 +90,9 @@ export const TABLES = [
     name: 'apartment',
     description:
       'One row per apartment, from the "דירות" sheet (normalized like the site does). ' +
-      'balcony_direction: N / E / S / W from data/files/balcony_directions.csv, null when unknown.',
+      'balcony_direction: N / E / S / W from data/files/balcony_directions.csv, null when unknown. ' +
+      'air_east / air_west / air_north / air_south (open to that direction) and air_directions ' +
+      '(how many, 0-4): from data/files/almogim_2181_air_directions_v.csv, null when unknown.',
     columns: [
       uint('lottery_no'),
       str('building_code', 8),
@@ -111,6 +113,11 @@ export const TABLES = [
       str('storage_level', 8),
       str('storage_sub', 8),
       str('balcony_direction', 1, nullable),
+      col('air_east', 'boolean', nullable),
+      col('air_west', 'boolean', nullable),
+      col('air_north', 'boolean', nullable),
+      col('air_south', 'boolean', nullable),
+      uint('air_directions', nullable),
     ],
     primaryKey: ['lottery_no', 'building_code', 'unit_no'],
     foreignKeys: [

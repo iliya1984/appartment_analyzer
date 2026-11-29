@@ -252,5 +252,30 @@ describe('notes tab', () => {
     expect(within(view).queryByRole('checkbox')).toBeNull();
     // The other notes keep their checkboxes.
     expect(noteBox(dialog, 'פיר אשפה צמוד לדירה')).toBeEnabled();
+    // Written for this apartment only, so it does not claim the type.
+    expect(within(view).queryByText(/זהה בכל הדירות/)).toBeNull();
+  });
+
+  it('says when a computed note is the same for the whole plan type', async () => {
+    const { dialog } = await openNotes(first.id);
+    act(() =>
+      useNotesStore.setState({
+        snapshot: buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
+          {
+            apartmentId: first.id,
+            code: 'view_type',
+            appliesToPlanType: true,
+            readOnly: true,
+            value: '3',
+          },
+        ]),
+      }),
+    );
+    const view = group(dialog, 'סוג נוף');
+    expect(view).toHaveTextContent('סוג נוף: 3');
+    expect(
+      within(view).getByText(`זהה בכל הדירות מטיפוס T-T5C (${T5C.length} דירות)`),
+    ).toBeInTheDocument();
+    expect(within(view).queryByRole('checkbox')).toBeNull();
   });
 });

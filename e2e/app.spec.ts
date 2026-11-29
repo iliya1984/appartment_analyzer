@@ -401,6 +401,10 @@ test.describe('apartment notes', () => {
     await expect(view).toContainText(/סוג נוף: נוף (פתוח|לים|רגיל)/);
     await expect(view).toContainText('נעול לעריכה');
     await expect(view.getByRole('checkbox')).toHaveCount(0);
+    // So is the number of air directions (from the air directions CSV).
+    const air = page.getByRole('dialog').getByRole('group', { name: 'הערה: מספר כיווני אוויר' });
+    await expect(air).toContainText(/מספר כיווני אוויר: [0-4]/);
+    await expect(air.getByRole('checkbox')).toHaveCount(0);
     await typeWide().check();
     await expect(note()).toBeChecked();
     await expect(

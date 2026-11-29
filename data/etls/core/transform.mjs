@@ -360,8 +360,18 @@ export function transform(extracted, { loadedAt }) {
   const apartments = parsed.map((a) => {
     const { plot, ...rest } = a;
     void plot;
-    // balcony_direction comes from a second source (core/balconies.mjs), applied by the pipeline.
-    return { lottery_no: lotteryNo, ...rest, balcony_direction: null };
+    // balcony_direction and the air_* columns come from other sources (core/balconies.mjs,
+    // core/airDirections.mjs), applied by the pipeline.
+    return {
+      lottery_no: lotteryNo,
+      ...rest,
+      balcony_direction: null,
+      air_east: null,
+      air_west: null,
+      air_north: null,
+      air_south: null,
+      air_directions: null,
+    };
   });
   return {
     project: {

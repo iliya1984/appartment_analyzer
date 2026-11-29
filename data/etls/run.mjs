@@ -8,7 +8,8 @@
  *   npm run etl -- --target memory      any registered adapter
  *
  * The balcony directions CSV (ETL_BALCONIES, default data/files/balcony_directions.csv) is merged
- * into the apartments when the file exists.
+ * into the apartments when the file exists; so is the air directions CSV (ETL_AIR_DIRECTIONS,
+ * default data/files/almogim_2181_air_directions_v.csv).
  *
  * Exit code 0 on success, 1 on a validation or load error (the database is left unchanged).
  */
@@ -19,6 +20,7 @@ import { adapterNames, createTarget } from '../layer/adapters/index.mjs';
 import { loadConfig } from './config.mjs';
 import { runEtl } from './core/pipeline.mjs';
 import { ValidationError } from './core/transform.mjs';
+import { AIR_DIRECTIONS_CODE } from './core/airDirections.mjs';
 import { VIEW_TYPE_CODE } from './core/viewType.mjs';
 
 const { values, positionals } = parseArgs({
@@ -43,6 +45,10 @@ const file = resolve(positionals[0] ?? config.workbook);
 const targetName = values.target ?? config.target;
 const balconyFile =
   config.balconies && existsSync(config.balconies) ? resolve(config.balconies) : undefined;
+const airFile =
+  config.airDirections && existsSync(config.airDirections)
+    ? resolve(config.airDirections)
+    : undefined;
 const started = performance.now();
 let target;
 
@@ -51,6 +57,7 @@ try {
   const { set, runId } = await runEtl({
     file,
     balconyFile,
+    airFile,
     target,
     dryRun: values['dry-run'],
     recreate: values.recreate,
@@ -70,6 +77,16 @@ try {
       if (r.note_code === VIEW_TYPE_CODE) views.set(r.value, (views.get(r.value) ?? 0) + 1);
     console.log(
       `View type ${[...views].map(([v, n]) => `${n} ${v}`).join(', ')} (read-only notes)`,
+    );
+  }
+  if (airFile) {
+    const known = set.apartments.filter((a) => a.air_directions != null).length;
+    const air = (set.computedNotes?.rows ?? []).filter((r) => r.note_code === AIR_DIRECTIONS_CODE);
+    const types = new Set(air.map((r) => r.plan_type));
+    const uniform = new Set(air.filter((r) => r.applies_to_plan_type).map((r) => r.plan_type));
+    console.log(`Air       ${airFile}: ${known} of ${set.apartments.length} apartments`);
+    console.log(
+      `Air note  ${air.length} read-only notes; same count in ${uniform.size} of ${types.size} plan types`,
     );
   }
   for (const w of set.warnings) console.log(`Warning   ${w}`);

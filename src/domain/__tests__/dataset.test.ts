@@ -134,3 +134,26 @@ describe('balcony direction', () => {
     expect(rawRowSchema.safeParse([...without, 'צפון']).success).toBe(false);
   });
 });
+
+describe('air directions', () => {
+  it('reads the optional 17th element; shorter rows have none', () => {
+    const d = dataset([
+      row({ unit: 1, balcony: 'S', air: 3 }),
+      row({ unit: 2, air: 0 }),
+      row({ unit: 3, balcony: 'N' }),
+    ]);
+    expect(d.apartments.map((a) => [a.balconyDirection, a.airDirections])).toEqual([
+      ['S', 3],
+      [null, 0],
+      ['N', null],
+    ]);
+  });
+
+  it('is accepted by the payload schema as a count of 0–4 or null', () => {
+    const base = row({ balcony: 'W' });
+    expect(rawRowSchema.safeParse([...base, 2]).success).toBe(true);
+    expect(rawRowSchema.safeParse([...base, null]).success).toBe(true);
+    expect(rawRowSchema.safeParse([...base, 5]).success).toBe(false);
+    expect(rawRowSchema.safeParse([...base, 1.5]).success).toBe(false);
+  });
+});

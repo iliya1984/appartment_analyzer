@@ -151,6 +151,7 @@ describe('notes API (memory adapter)', () => {
       kinds: [
         { code: 'garbage_chute', label: 'פיר אשפה צמוד לדירה' },
         { code: 'view_type', label: 'סוג נוף' },
+        { code: 'air_directions', label: 'מספר כיווני אוויר' },
       ],
       notes: [],
     });

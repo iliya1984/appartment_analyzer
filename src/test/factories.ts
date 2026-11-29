@@ -26,6 +26,8 @@ export interface RowInput {
   storageFloor?: string;
   /** Left out of the row (the 15-element workbook shape) when undefined. */
   balcony?: BalconyDirection | null;
+  /** The air-directions count; left out when undefined (then balcony defaults to null). */
+  air?: number | null;
 }
 
 /** A RawRow with sensible defaults (a 4-room regular apartment in A1). */
@@ -47,6 +49,7 @@ export function row(r: RowInput = {}): RawRow {
     r.storageNo ?? '1',
     r.storageFloor ?? '-1',
   ] as const;
+  if (r.air !== undefined) return [...base, r.balcony ?? null, r.air];
   return r.balcony === undefined ? base : [...base, r.balcony];
 }
 

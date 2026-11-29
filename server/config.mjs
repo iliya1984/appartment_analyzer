@@ -26,6 +26,11 @@ export function loadConfig(env = process.env, envFile = ENV_FILE) {
     seedWorkbook: resolve(ROOT, get('API_SEED_WORKBOOK') ?? 'fixtures/Almogim_Prices_rev1.xlsx'),
     /** …and merges these balcony directions into it (frozen copy of data/files/balcony_directions.csv). */
     seedBalconies: resolve(ROOT, get('API_SEED_BALCONIES') ?? 'fixtures/balcony_directions.csv'),
+    /** …and these air directions (frozen copy of data/files/almogim_2181_air_directions_v.csv). */
+    seedAirDirections: resolve(
+      ROOT,
+      get('API_SEED_AIR_DIRECTIONS') ?? 'fixtures/air_directions.csv',
+    ),
     /** The built SPA, served next to the API. */
     staticDir: resolve(ROOT, get('API_STATIC_DIR') ?? 'dist'),
     /** One block per adapter, passed to its factory as-is. */

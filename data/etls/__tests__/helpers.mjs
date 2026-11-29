@@ -17,6 +17,11 @@ export const FIXTURE_BALCONIES = fileURLToPath(
   new URL('../../../fixtures/balcony_directions.csv', import.meta.url),
 );
 
+/** A frozen copy of data/files/almogim_2181_air_directions_v.csv (all 406 apartments). */
+export const FIXTURE_AIR = fileURLToPath(
+  new URL('../../../fixtures/air_directions.csv', import.meta.url),
+);
+
 export const LOADED_AT = new Date('2026-01-02T03:04:05.678Z');
 
 /** The real workbook's bytes. */

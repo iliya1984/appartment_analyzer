@@ -148,6 +148,7 @@ export function defineAdapterContract(name, makeTarget, hooks = {}) {
         expect(kinds.map((k) => [k.code, k.label])).toEqual([
           ['garbage_chute', 'פיר אשפה צמוד לדירה'],
           ['view_type', 'סוג נוף'],
+          ['air_directions', 'מספר כיווני אוויר'],
         ]);
         expect(notes).toEqual([]);
       });

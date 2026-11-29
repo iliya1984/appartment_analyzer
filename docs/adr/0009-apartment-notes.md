@@ -45,6 +45,9 @@ and everything in it could be rebuilt from the workbook. Plan:
   replaces every row of those note codes for the project in the same transaction, as read-only
   rows whose `value` is the view type. Other notes are untouched. A locked note with a value is
   shown as "label: value" without checkboxes, and the exports write the value instead of כן/לא.
+  "מספר כיווני אוויר" (`air_directions`, `data/etls/core/airDirections.mjs`) is a second computed
+  note: the count from the air directions CSV, written type-wide (`applies_to_plan_type`) for the
+  plan types where every apartment has the same count; the tab then adds "זהה בכל הדירות מטיפוס …".
 - The SPA loads the notes after the dataset and never waits for them. A failed save is rolled
   back with a toast; an export made without notes leaves out the note columns and says so.
 

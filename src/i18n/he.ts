@@ -149,6 +149,7 @@ export const he = {
       number: 'מספר דירה',
       planType: 'תוכנית (טיפוס)',
       balcony: 'כיוון מרפסת',
+      airDirections: 'מספר כיווני אוויר',
     },
     sortDirs: {
       pricePerSqm: { asc: 'מהזול ליקר', desc: 'מהיקר לזול' },
@@ -163,6 +164,7 @@ export const he = {
       number: { asc: 'מהנמוך לגבוה', desc: 'מהגבוה לנמוך' },
       planType: { asc: 'לפי הסדר', desc: 'בסדר הפוך' },
       balcony: { asc: 'צפון, מזרח, דרום, מערב', desc: 'מערב, דרום, מזרח, צפון' },
+      airDirections: { asc: 'מהמעט להרבה', desc: 'מהרבה למעט' },
     },
     sortFieldLabel: (level: number) => `שדה מיון ${level}`,
     sortDirLabel: (level: number, dir: string) => `כיוון מיון ${level}: ${dir}. לחצו להיפוך`,
@@ -236,6 +238,8 @@ export const he = {
     removedFrom: (count: number) => `ההערה הוסרה מ־${count} דירות`,
     saveFailed: 'ההערה לא נשמרה. נסו שוב.',
     readOnly: 'נעול לעריכה',
+    sameForType: (planType: string, count: number) =>
+      `זהה בכל הדירות מטיפוס ${planType} (${count} דירות)`,
     valueLabel: 'ערך:',
     readOnlyHint: 'הערה זו נעולה במסד הנתונים ואינה ניתנת לשינוי מכאן.',
     typeReadOnlyHint: 'לחלק מהדירות מטיפוס זה ההערה נעולה, ולכן אי אפשר לשנות אותה לכל הטיפוס.',

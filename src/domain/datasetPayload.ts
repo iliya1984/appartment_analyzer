@@ -23,6 +23,8 @@ export const rawRowSchema = z.tuple([
   z.string(),
   // balconyDirection: optional, so rows of the old 15-element shape still parse.
   z.enum(BALCONY_DIRECTIONS).nullable().optional(),
+  // airDirections (0–4): optional for the same reason.
+  z.number().int().min(0).max(4).nullable().optional(),
 ]);
 
 const projectMetaSchema = z.object({
