@@ -4,11 +4,20 @@
 //   wall  — black 1.8 pt (concrete / outer walls) and 1.44 pt (partitions)
 //   thin  — black 0.48 / 0.24 / 0.12 pt (door leaves and swings, window panes, railings)
 //   text  — black 0.84 pt (room names are drawn as stroked glyphs, not as PDF text)
+// Sheets exported with CAD layers (optional content, e.g. D15) are classified by layer first: their
+// floor-1 and ground sheets use another plot style (hairline walls, 0.84 pt partitions).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 export const PLAN_DIR = join(ROOT, 'resources', 'building_plans');
+
+/** CAD layer (last "|" segment) → class, for sheets with optional content. */
+const LAYER_CLASS = [
+  [/(^||)00-walls(_ in)?$/i, 'wall'],
+  [/(^||)00-windoors$/i, 'thin'],
+];
+const layerClass = (name) => (name ? LAYER_CLASS.find(([re]) => re.test(name))?.[1] : undefined);
 
 const CLASS = [
   ['#000000', 1.8, 'wall'],
@@ -19,10 +28,15 @@ const CLASS = [
   ['#000000', 0.12, 'thin'],
 ];
 
+/**
+ * The building's 1:100 floor-sheet PDF: "…-<building>.pdf" or "…-<building>-<suffix>.pdf" (e.g.
+ * "-D15-סופי.pdf"), never a 1:50 unit sheet ("…-50.pdf").
+ */
 export function sheetFile(building) {
-  const f = readdirSync(PLAN_DIR).find(
-    (n) => n.includes(`-${building}.pdf`) && !n.includes('-50.pdf'),
-  );
+  const files = readdirSync(PLAN_DIR).filter((n) => n.endsWith('.pdf') && !n.endsWith('-50.pdf'));
+  const f =
+    files.find((n) => n.endsWith(`-${building}.pdf`)) ??
+    files.find((n) => n.includes(`-${building}-`));
   if (!f) throw new Error(`no sheet PDF for building ${building}`);
   return f;
 }
@@ -84,12 +98,14 @@ function flatten(d, m) {
 
 const cache = new Map();
 const DISK = join(ROOT, "node_modules", ".cache", "plans-vector");
+/** Bump when the classification changes (invalidates the disk cache). */
+const PARSE_VERSION = 2;
 
 /** { width, height, paths: [{cls, subs, bb:[x0,y0,x1,y1], sig?}], labels: [{t, x, y, h}] } in pt. */
 export async function parseSheet(building, pageNo) {
   const key = `${building}-${pageNo}`;
   if (cache.has(key)) return cache.get(key);
-  const file = join(DISK, `${key}.json`);
+  const file = join(DISK, `${key}.v${PARSE_VERSION}.json`);
   if (existsSync(file)) {
     const hit = JSON.parse(readFileSync(file, "utf8"));
     cache.set(key, hit);
@@ -102,6 +118,12 @@ export async function parseSheet(building, pageNo) {
   const page = await doc.getPage(pageNo);
   const vp = page.getViewport({ scale: 1 });
   const ol = await page.getOperatorList();
+  const oc = await doc.getOptionalContentConfig();
+  /** Open marked-content sections: the OCG (layer) name, or null. */
+  const marked = [];
+  const layer = () => marked.findLast((n) => n !== null) ?? null;
+  const PAINT = new Set([OPS.stroke, OPS.closeStroke]);
+  const PAINT_LAYER = new Set([...PAINT, OPS.fillStroke, OPS.closeFillStroke]);
   const text = await page.getTextContent();
   // the viewport transform handles MediaBox offsets (some sheets do not start at 0,0)
   let st = { m: [...vp.transform], stroke: '#000000', fill: '#000000', lw: 1 };
@@ -110,16 +132,21 @@ export async function parseSheet(building, pageNo) {
   for (let i = 0; i < ol.fnArray.length; i++) {
     const fn = ol.fnArray[i];
     const a = ol.argsArray[i];
-    if (fn === OPS.save) stack.push({ ...st });
+    if (fn === OPS.beginMarkedContentProps)
+      marked.push(a[0] === 'OC' ? (oc.getGroup(a[1]?.id)?.name ?? null) : null);
+    else if (fn === OPS.beginMarkedContent) marked.push(null);
+    else if (fn === OPS.endMarkedContent) marked.pop();
+    else if (fn === OPS.save) stack.push({ ...st });
     else if (fn === OPS.restore) st = stack.pop() ?? st;
     else if (fn === OPS.transform) st.m = mul(st.m, a);
     else if (fn === OPS.setStrokeRGBColor) st.stroke = a[0];
     else if (fn === OPS.setFillRGBColor) st.fill = a[0];
     else if (fn === OPS.setLineWidth) st.lw = a[0];
     else if (fn === OPS.constructPath) {
-      if (a[0] !== OPS.stroke && a[0] !== OPS.closeStroke) continue;
+      const byLayer = layerClass(layer());
+      if (!(byLayer ? PAINT_LAYER : PAINT).has(a[0])) continue;
       const lwPt = Math.round(st.lw * Math.hypot(st.m[0], st.m[1]) * 100) / 100;
-      const cls = CLASS.find(([c, w]) => c === st.stroke && w === lwPt)?.[2];
+      const cls = byLayer ?? CLASS.find(([c, w]) => c === st.stroke && w === lwPt)?.[2];
       if (!cls) continue;
       const d = a[1]?.[0];
       if (!d) continue;

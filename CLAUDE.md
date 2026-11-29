@@ -123,7 +123,9 @@ Rules that bite:
   - The tab UI is `features/apartment-detail/SchematicTab.tsx`.
 - **Floor-plan sheets:** `resources/plans_rendered/<building>/*.webp` (rendered PDFs),
   `src/data/floor-plans/manifest.ts`. The source PDFs are in `resources/building_plans/`. Only
-  `T-T5C` has a 1:50 unit sheet (D15); the others are 1:100 floor sheets.
+  `T-T5C` has a 1:50 unit sheet (D15); the others are 1:100 floor sheets. A sheet-map page may
+  name its own `file` (another PDF) and then its own `id`: D15's 1:50 sheet is `D15-u1` beside the
+  building set `D15-p1…p5` (`-D15-סופי.pdf`). Render with `npm run plans:build`.
 - **Plan models:** every plan type of the dataset has one (a test enforces it).
   - `T-T5C` is hand-measured from its 1:50 sheet: `scripts/plans/measured/T-T5C.json` →
     `npm run plans:measured` (rooms carry the sheet's `dims` labels, ±3 cm).
@@ -137,6 +139,11 @@ Rules that bite:
     region map with a pt grid and a table of regions (area, centre, box) to
     `node_modules/.cache/plans-debug/`; write the seeds; build; check `<type>-model.png` there.
     Identical layouts on other sheets are the same seeds shifted (or flipped).
+  - Per-building models: D15 is drawn as a mirror of D13, so its types have their own models,
+    `<type>@D15.json` (specs `<type>@D15` with `planType`, traced from the D15 sheets with the
+    D13 seeds mirrored: x′ = S − x, y′ = y + dy). `loadPlanModel(type, building)` prefers them
+    (`planModelKey`). The D15 PDF has CAD layers and another plot style on its floor-1 and ground
+    sheets; `vector/parse.mjs` classifies `00-walls` / `00-windoors` paths by layer there.
   - Room sizes are calibrated: `T-T5C@D13` (a fixture, not shipped) traces the 1:50 plan on its
     1:100 sheet, and `models.test.ts` checks it against the 1:50 labels (±5 cm).
   - Furniture is placed automatically (`scripts/plans/vector/furnish.mjs`), for illustration.

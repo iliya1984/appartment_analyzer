@@ -1,6 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fixtureDataset } from '@/test/fixtures/dataset';
-import { hasPlanModel, loadPlanModel, modelledPlanTypes } from '@/data/plan-models';
+import {
+  buildingModelKeys,
+  hasPlanModel,
+  loadPlanModel,
+  modelledPlanTypes,
+  planModelKey,
+} from '@/data/plan-models';
 import {
   countedRooms,
   dimsDeviation,
@@ -112,6 +118,46 @@ describe('plan models (extracted from the sales plans)', () => {
     for (const k of ['bed-double', 'sofa', 'table', 'counter', 'toilet', 'bathtub'])
       expect(m.furniture!.some((f) => f.kind === k)).toBe(true);
   });
+
+  it('D15 has its own (mirrored) model of every type drawn on its sheets', async () => {
+    const d15 = [...new Set(apartments.filter((a) => a.building === 'D15').map((a) => a.planType))];
+    // T-T5C is measured from D15's own 1:50 sheet, so the shared model already faces the right way.
+    expect(buildingModelKeys()).toEqual(
+      d15
+        .filter((t) => t !== 'T-T5C')
+        .map((t) => `${t}@D15`)
+        .sort(),
+    );
+    expect(planModelKey('T-T3B', 'D15')).toBe('T-T3B@D15');
+    expect(planModelKey('T-T3B', 'A1')).toBe('T-T3B');
+    expect(planModelKey('T-T5C', 'D15')).toBe('T-T5C');
+    const own = (await loadPlanModel('T-G4C', 'D15'))!;
+    const shared = (await loadPlanModel('T-G4C'))!;
+    expect(own.source.file).toMatch(/D15-סופי\.pdf$/);
+    expect(shared.source.file).toMatch(/D13\.pdf$/);
+  });
+
+  it.each(buildingModelKeys())(
+    '%s passes the schema, matches its apartments and the shared model',
+    async (key) => {
+      const [t = '', building = ''] = key.split('@');
+      const m = (await loadPlanModel(t, building))!;
+      const shared = (await loadPlanModel(t))!;
+      expect(m.planType).toBe(t);
+      expect(m.source.file).toContain(`-${building}`);
+      const same = apartments.filter((a) => a.planType === t && a.building === building);
+      expect(same.length).toBeGreaterThan(0);
+      expect(validateModel(m, same).filter((i) => i.level === 'error')).toEqual([]);
+      expect(countedRooms(m)).toBe(countedRooms(shared));
+      // the same layout, traced from another sheet: net areas agree within 3 %
+      expect(Math.abs(netArea(m) / netArea(shared) - 1)).toBeLessThan(0.03);
+      // D15 is drawn as a mirror of D13: the salon facade flips east ↔ west
+      const facade = salonFacade(m);
+      expect(facade).not.toBeNull();
+      if (shared.source.file.includes('-D13'))
+        expect(facade).toBe((360 - (salonFacade(shared) ?? 0)) % 360);
+    },
+  );
 
   it('every plan type of the project has a model (no schematic fallback left)', () => {
     const types = new Set(apartments.map((a) => a.planType));

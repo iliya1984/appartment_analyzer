@@ -4,7 +4,9 @@
 //   npm run plans:build            # only sheets whose PDF or settings changed
 //   npm run plans:build -- --force # everything
 //
-// Inputs:  src/data/floor-plans/sheet-map.json (hand-maintained page -> floors map)
+// Inputs:  src/data/floor-plans/sheet-map.json (hand-maintained page -> floors map). A page is
+//          read from the building's floor-sheet PDF unless it names its own `file` (e.g. a 1:50
+//          unit sheet), and such a page names its sheet `id` too (ids must stay unique).
 // Outputs: resources/plans_rendered/<building>/<sheetId>@{1x,2x}.webp
 //          resources/plans_rendered/hashes.json        (render cache)
 //          src/data/floor-plans/sheets.generated.json  (image sizes + anchors)
@@ -35,8 +37,9 @@ const PLAN_LABEL = /^T-[TGP][\d.]+[A-Z]?$/;
 
 export const sheetId = (building, page) => `${building}-p${page}`;
 
+/** The building's floor-sheet PDF (not a 1:50 unit sheet, "…-50.pdf"). */
 function pdfFor(building) {
-  const files = readdirSync(PDF_DIR).filter((f) => f.endsWith('.pdf'));
+  const files = readdirSync(PDF_DIR).filter((f) => f.endsWith('.pdf') && !f.endsWith('-50.pdf'));
   const hit =
     files.find((f) => f.endsWith(`-${building}.pdf`)) ??
     files.find((f) => f.includes(`-${building}-`));
@@ -76,19 +79,26 @@ async function renderBuilding(building, force) {
     import('@napi-rs/canvas'),
   ]);
   const map = JSON.parse(readFileSync(MAP_FILE, 'utf8'));
-  const file = pdfFor(building);
-  const bytes = readFileSync(file);
-  const pdfHash = createHash('sha256').update(bytes).update(SETTINGS).digest('hex').slice(0, 16);
+  /** Opened PDFs by path: { doc, task, hash }. */
+  const docs = new Map();
+  const open = async (file) => {
+    if (!docs.has(file)) {
+      const bytes = readFileSync(file);
+      const hash = createHash('sha256').update(bytes).update(SETTINGS).digest('hex').slice(0, 16);
+      const task = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
+      docs.set(file, { task, doc: await task.promise, hash });
+    }
+    return docs.get(file);
+  };
   const hashesFile = join(OUT_DIR, 'hashes.json');
   const hashes = existsSync(hashesFile) ? JSON.parse(readFileSync(hashesFile, 'utf8')) : {};
   const generated = existsSync(GENERATED) ? JSON.parse(readFileSync(GENERATED, 'utf8')) : {};
   const dir = join(OUT_DIR, building);
   mkdirSync(dir, { recursive: true });
 
-  const task = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
-  const doc = await task.promise;
   for (const entry of map.buildings[building].pages) {
-    const id = sheetId(building, entry.page);
+    const id = entry.id ?? sheetId(building, entry.page);
+    const { doc, hash: pdfHash } = await open(entry.file ? join(PDF_DIR, entry.file) : pdfFor(building));
     const f1 = join(dir, `${id}@1x.webp`);
     const f2 = join(dir, `${id}@2x.webp`);
     const fresh = hashes[id] === pdfHash && existsSync(f1) && existsSync(f2) && generated[id];
@@ -143,7 +153,7 @@ async function renderBuilding(building, force) {
     page.cleanup();
     console.log(`  ${id} rendered (${WIDTH_1X}x${H1}, ${Object.keys(generated[id].anchors).length} anchors)`);
   }
-  await task.destroy();
+  for (const { task } of docs.values()) await task.destroy();
   const sorted = Object.fromEntries(Object.entries(generated).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(GENERATED, JSON.stringify(sorted, null, 2) + '\n');
   writeFileSync(hashesFile, JSON.stringify(hashes, null, 2) + '\n');

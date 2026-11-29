@@ -11,9 +11,10 @@ const ROOT = join(import.meta.dirname, '..', '..', '..');
 
 export function sheetsWith(planType) {
   const gen = JSON.parse(readFileSync(join(ROOT, 'src/data/floor-plans/sheets.generated.json'), 'utf8'));
-  return Object.values(gen)
-    .filter((g) => g.anchors[planType] && g.building !== 'D15')
-    .map((g) => [g.building, g.page]);
+  // Building sheets only: a 1:50 unit sheet has its own id (e.g. "D15-u1"), not "<building>-p<page>".
+  return Object.entries(gen)
+    .filter(([id, g]) => g.anchors[planType] && id === `${g.building}-p${g.page}`)
+    .map(([, g]) => [g.building, g.page]);
 }
 
 export async function renderBackground(building, page, win) {

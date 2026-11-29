@@ -11,6 +11,10 @@ import sheetMapJson from './sheet-map.json';
 const point = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]);
 
 const pageSchema = z.object({
+  /** Sheet id; default "<building>-p<page>". Set for a page of another PDF (`file`). */
+  id: z.string().min(1).optional(),
+  /** Source PDF in resources/building_plans; default: the building's floor-sheet PDF. */
+  file: z.string().min(1).optional(),
   page: z.number().int().positive(),
   kind: z.enum(['floor', 'penthouse', 'garden', 'ground', 'roof', 'unit']),
   floors: z.array(z.number().int()),
@@ -52,7 +56,7 @@ export function buildManifest(
   const notRendered: string[] = [];
   for (const [building, b] of Object.entries(map.buildings)) {
     for (const p of b.pages) {
-      const id = `${building}-p${p.page}`;
+      const id = p.id ?? `${building}-p${p.page}`;
       const g = generated[id];
       if (!g) {
         notRendered.push(id);

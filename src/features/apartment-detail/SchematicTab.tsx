@@ -3,7 +3,7 @@ import { DIRS, dirName, isOrientation, ORIENTATIONS, type Orientation } from '@/
 import { type PlanModel, salonFacade } from '@/domain/planModel';
 import { SEASONS, type SeasonKey } from '@/domain/solar';
 import type { Apartment } from '@/domain/types';
-import { hasPlanModel, loadPlanModel } from '@/data/plan-models';
+import { hasPlanModel, loadPlanModel, planModelKey } from '@/data/plan-models';
 import { ApartmentViewer, type SceneHandle, VIEW_MODES, type ViewMode } from '@/features/viewer3d';
 import { he } from '@/i18n/he';
 import { cx } from '@/shared/lib/cx';
@@ -254,34 +254,35 @@ function PlanModelStage({ apartment, model }: { apartment: Apartment; model: Pla
   );
 }
 
+/** `key` is the model key (planModelKey): the plan type, or "<type>@<building>". */
 type ModelState =
-  | { planType: string; status: 'loading' }
-  | { planType: string; status: 'ready'; model: PlanModel }
-  | { planType: string; status: 'none' };
+  | { key: string; status: 'loading' }
+  | { key: string; status: 'ready'; model: PlanModel }
+  | { key: string; status: 'none' };
 
-/** Loads the plan model of the apartment's type, if there is one. */
-function usePlanModel(planType: string): ModelState {
+/** Loads the plan model of the apartment's type (its building's own one first), if any. */
+function usePlanModel(planType: string, building: string): ModelState {
   const modelled = hasPlanModel(planType);
+  const key = planModelKey(planType, building);
   const [state, setState] = useState<ModelState>({
-    planType,
+    key,
     status: modelled ? 'loading' : 'none',
   });
   useEffect(() => {
     if (!modelled) return;
     let live = true;
-    loadPlanModel(planType)
+    loadPlanModel(planType, building)
       .then((model) => {
-        if (live)
-          setState(model ? { planType, status: 'ready', model } : { planType, status: 'none' });
+        if (live) setState(model ? { key, status: 'ready', model } : { key, status: 'none' });
       })
       .catch(() => {
-        if (live) setState({ planType, status: 'none' });
+        if (live) setState({ key, status: 'none' });
       });
     return () => {
       live = false;
     };
-  }, [planType, modelled]);
-  if (state.planType !== planType) return { planType, status: modelled ? 'loading' : 'none' };
+  }, [key, planType, building, modelled]);
+  if (state.key !== key) return { key, status: modelled ? 'loading' : 'none' };
   return state;
 }
 
@@ -289,7 +290,7 @@ function usePlanModel(planType: string): ModelState {
 export function SchematicTab({ apartment }: { apartment: Apartment }) {
   const orientation = useMyListStore((s) => s.orientation[apartment.id] ?? null);
   const setOrientation = useMyListStore((s) => s.setOrientation);
-  const model = usePlanModel(apartment.planType);
+  const model = usePlanModel(apartment.planType, apartment.building);
 
   if (model.status === 'loading') {
     return (
