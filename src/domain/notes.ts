@@ -19,7 +19,7 @@ import type { Apartment } from './types';
 
 export interface NoteKind {
   code: string;
-  /** The description, from the database (e.g. "נוף פתוח"). */
+  /** The description, from the database (e.g. "סוג נוף"). */
   label: string;
 }
 

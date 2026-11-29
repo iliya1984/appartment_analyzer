@@ -74,7 +74,7 @@ if (mysqlEnabled) {
         await conn.query("UPDATE schema_info SET value = '1' WHERE name = 'user_schema_version'");
         await conn.query(
           'INSERT INTO apartment_note (lottery_no, building_code, unit_no, note_code, applies_to_plan_type, plan_type, updated_at) ' +
-            "SELECT lottery_no, building_code, unit_no, 'open_view', FALSE, plan_type, NOW(3) FROM apartment " +
+            "SELECT lottery_no, building_code, unit_no, 'view_type', FALSE, plan_type, NOW(3) FROM apartment " +
             "WHERE lottery_no = 2181 AND building_code = 'D15' ORDER BY unit_no LIMIT 1",
         );
 
@@ -96,7 +96,7 @@ if (mysqlEnabled) {
           lotteryNo: 2181,
           buildingCode: note.building_code,
           unitNo: note.unit_no,
-          noteCode: 'open_view',
+          noteCode: 'view_type',
           checked: true,
           appliesToPlanType: true,
         });
@@ -109,7 +109,7 @@ if (mysqlEnabled) {
           lotteryNo: 2181,
           buildingCode: note.building_code,
           unitNo: note.unit_no,
-          noteCode: 'open_view',
+          noteCode: 'view_type',
           checked: true,
           appliesToPlanType: false,
         });
@@ -120,7 +120,7 @@ if (mysqlEnabled) {
             lotteryNo: 2181,
             buildingCode: note.building_code,
             unitNo: note.unit_no,
-            noteCode: 'open_view',
+            noteCode: 'view_type',
             checked: false,
             appliesToPlanType: false,
           }),

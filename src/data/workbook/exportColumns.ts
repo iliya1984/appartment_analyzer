@@ -1,5 +1,5 @@
 import { categoryLabel, kindLabel } from '@/domain/format';
-import { noteAnswer, type NotesSnapshot } from '@/domain/notes';
+import { noteAnswer, noteValue, type NotesSnapshot } from '@/domain/notes';
 import type { Apartment } from '@/domain/types';
 import { he } from '@/i18n/he';
 import type { Cell, ExportColumn, NumberFormat } from './exportTable';
@@ -40,7 +40,8 @@ export function apartmentColumns<R>(get: (row: R) => Apartment): ExportColumn<R>
 
 /**
  * One column per note kind, in display order, headed by the note's description, with the
- * values כן / לא. No columns without a snapshot (the notes could not be loaded).
+ * values כן / לא, or the note's text when it has one (e.g. "סוג נוף": נוף לים). No columns
+ * without a snapshot (the notes could not be loaded).
  */
 export function noteColumns<R>(
   notes: NotesSnapshot | null | undefined,
@@ -49,7 +50,9 @@ export function noteColumns<R>(
   if (!notes) return [];
   return notes.kinds.map((k) => ({
     head: k.label,
-    value: (r: R) => (noteAnswer(notes, get(r).id, k.code) ? he.notes.yes : he.notes.no),
+    value: (r: R) =>
+      noteValue(notes, get(r).id, k.code) ??
+      (noteAnswer(notes, get(r).id, k.code) ? he.notes.yes : he.notes.no),
     width: Math.max(10, k.label.length + 2),
   }));
 }

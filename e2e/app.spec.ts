@@ -387,14 +387,20 @@ test.describe('apartment notes', () => {
     const [a, b] = ofType;
     if (!a || !b) throw new Error(`no two apartments of ${planType}`);
     const id = (r: Row) => `${r[0]}-${r[2]}`;
-    const group = () => page.getByRole('dialog').getByRole('group', { name: 'הערה: נוף פתוח' });
-    const note = () => group().getByRole('checkbox', { name: 'נוף פתוח' });
+    const group = () =>
+      page.getByRole('dialog').getByRole('group', { name: 'הערה: פיר אשפה צמוד לדירה' });
+    const note = () => group().getByRole('checkbox', { name: 'פיר אשפה צמוד לדירה' });
     const typeWide = () => group().getByRole('checkbox', { name: /נכון לכל הדירות מטיפוס/ });
 
     await page.goto(`/?apt=${id(a)}&tab=notes`);
     await expect(typeWide()).toHaveAccessibleName(
       `נכון לכל הדירות מטיפוס ${planType} (${ofType.length} דירות)`,
     );
+    // The view type is computed by the ETL: shown as "label: value", locked, without checkboxes.
+    const view = page.getByRole('dialog').getByRole('group', { name: 'הערה: סוג נוף' });
+    await expect(view).toContainText(/סוג נוף: נוף (פתוח|לים|רגיל)/);
+    await expect(view).toContainText('נעול לעריכה');
+    await expect(view.getByRole('checkbox')).toHaveCount(0);
     await typeWide().check();
     await expect(note()).toBeChecked();
     await expect(
@@ -415,8 +421,7 @@ test.describe('apartment notes', () => {
       const sheet = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['דירות'] ?? {});
       const mine = sheet.filter((r) => r['תוכנית'] === planType);
       expect(mine.length).toBe(ofType.length);
-      expect(new Set(mine.map((r) => r['נוף פתוח']))).toEqual(new Set(['כן']));
-      expect(new Set(mine.map((r) => r['פיר אשפה צמוד לדירה']))).toEqual(new Set(['לא']));
+      expect(new Set(mine.map((r) => r['פיר אשפה צמוד לדירה']))).toEqual(new Set(['כן'])); // The computed view type exports its value, not כן / לא.      const views = new Set(sheet.map((r) => r['סוג נוף']));      expect(views).toEqual(new Set(['נוף פתוח', 'נוף לים', 'נוף רגיל']));
     } finally {
       // Unchecking the note of a type-wide group clears the whole type (leaves the server clean).
       await page.goto(`/?apt=${id(b)}&tab=notes`);

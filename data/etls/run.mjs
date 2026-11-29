@@ -19,6 +19,7 @@ import { adapterNames, createTarget } from '../layer/adapters/index.mjs';
 import { loadConfig } from './config.mjs';
 import { runEtl } from './core/pipeline.mjs';
 import { ValidationError } from './core/transform.mjs';
+import { VIEW_TYPE_CODE } from './core/viewType.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -64,6 +65,12 @@ try {
   if (balconyFile) {
     const known = set.apartments.filter((a) => a.balcony_direction).length;
     console.log(`Balconies ${balconyFile}: ${known} of ${set.apartments.length} apartments`);
+    const views = new Map();
+    for (const r of set.computedNotes?.rows ?? [])
+      if (r.note_code === VIEW_TYPE_CODE) views.set(r.value, (views.get(r.value) ?? 0) + 1);
+    console.log(
+      `View type ${[...views].map(([v, n]) => `${n} ${v}`).join(', ')} (read-only notes)`,
+    );
   }
   for (const w of set.warnings) console.log(`Warning   ${w}`);
   const where =

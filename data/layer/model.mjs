@@ -255,4 +255,8 @@ export function recordFromDb(table, row) {
  * @property {Record<string, unknown>[]} buildings  `building` rows, in display order
  * @property {Record<string, unknown>[]} apartments `apartment` rows, in workbook order
  * @property {string[]} warnings                    non-fatal findings (summary mismatches etc.)
+ * @property {{ codes: string[], rows: import('./notes.mjs').NoteRow[] }} [computedNotes]
+ *   notes the ETL computes (e.g. view_type, data/etls/core/viewType.mjs): replaceProject() replaces
+ *   all the project's apartment_note rows of these note codes with `rows`, in the same transaction.
+ *   Without it the notes are not touched.
  */

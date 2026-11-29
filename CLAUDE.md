@@ -79,7 +79,10 @@ reinsert apartments), and schema changes to them must be additive migrations
 (`USER_SCHEMA_VERSION`). The type-wide rules live in `data/layer/notes.mjs` and are mirrored in
 `src/domain/notes.ts`; change both together. `apartment_note.is_read_only` (set by hand in
 MySQL) locks a note: the API refuses (409) any change that would touch it, and the tab disables
-those checkboxes. `apartment_note.value` (optional text, set in MySQL) is shown under the note in the tab.
+those checkboxes. The ETL also writes one computed note, `view_type` ("סוג נוף",
+`data/etls/core/viewType.mjs`): read-only rows with the view type in `value`, replaced on every run
+with the balcony CSV via `LoadSet.computedNotes`; the tab shows a locked note with a value as
+"label: value" without checkboxes. `apartment_note.value` (optional text, set in MySQL) is shown under the note in the tab.
 
 Balcony directions: the ETL merges `data/files/balcony_directions.csv` into
 `apartment.balcony_direction` (N / E / S / W, null when unknown; `data/etls/core/balconies.mjs`).

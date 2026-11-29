@@ -13,7 +13,7 @@ const T5C = fixtureDataset.apartments.filter((a) => a.planType === 'T-T5C');
 const [first, second] = T5C;
 if (!first || !second) throw new Error('fixture has no T-T5C apartments');
 const notes = () => useNotesStore.getState();
-const wire = (id: string, appliesToPlanType: boolean, code = 'open_view') => {
+const wire = (id: string, appliesToPlanType: boolean, code = 'view_type') => {
   const [building = '', unit = ''] = id.split('-');
   return { building, unit: Number(unit), code, appliesToPlanType, readOnly: false, value: null };
 };
@@ -70,21 +70,21 @@ describe('notesStore.load', () => {
 describe('notesStore.setNote', () => {
   it('shows a type-wide change at once, then what the server stored', async () => {
     const api = deferredApi({ planType: 'T-T5C', notes: T5C.map((a) => wire(a.id, true)) });
-    const saving = notes().setNote(first, 'open_view', { checked: true, appliesToPlanType: true });
+    const saving = notes().setNote(first, 'view_type', { checked: true, appliesToPlanType: true });
 
     // Optimistic: the whole type, and the note is pending.
-    expect(T5C.every((a) => noteState(notes().snapshot, a.id, 'open_view') === 'type')).toBe(true);
-    expect(notes().pending.has('T-T5C|open_view')).toBe(true);
+    expect(T5C.every((a) => noteState(notes().snapshot, a.id, 'view_type') === 'type')).toBe(true);
+    expect(notes().pending.has('T-T5C|view_type')).toBe(true);
     // A second click on the same note and type waits for the first.
     expect(
-      await notes().setNote(second, 'open_view', { checked: false, appliesToPlanType: false }),
+      await notes().setNote(second, 'view_type', { checked: false, appliesToPlanType: false }),
     ).toMatchObject({ ok: false });
 
     api.release();
     expect(await saving).toEqual({ ok: true, changed: T5C.length, typeSize: T5C.length });
     expect(notes().pending.size).toBe(0);
     expect(api.fetchMock).toHaveBeenCalledWith(
-      `/api/projects/2181/apartments/${first.building}/${first.number}/notes/open_view`,
+      `/api/projects/2181/apartments/${first.building}/${first.number}/notes/view_type`,
       expect.objectContaining({ method: 'PUT' }),
     );
   });
@@ -92,11 +92,11 @@ describe('notesStore.setNote', () => {
   it('replaces the optimistic state with the server answer', async () => {
     // The server knows better (e.g. another tab changed it): only `second` keeps the note.
     const api = deferredApi({ planType: 'T-T5C', notes: [wire(second.id, false)] });
-    const saving = notes().setNote(first, 'open_view', { checked: true, appliesToPlanType: false });
+    const saving = notes().setNote(first, 'view_type', { checked: true, appliesToPlanType: false });
     api.release();
     await saving;
-    expect(noteState(notes().snapshot, first.id, 'open_view')).toBe('off');
-    expect(noteState(notes().snapshot, second.id, 'open_view')).toBe('own');
+    expect(noteState(notes().snapshot, first.id, 'view_type')).toBe('off');
+    expect(noteState(notes().snapshot, second.id, 'view_type')).toBe('own');
   });
 
   it('rolls back this note on failure and leaves other notes alone', async () => {
@@ -107,11 +107,11 @@ describe('notesStore.setNote', () => {
       },
     });
     const api = deferredApi({ error: 'down' }, 503);
-    const saving = notes().setNote(first, 'open_view', { checked: true, appliesToPlanType: true });
-    expect(noteState(notes().snapshot, second.id, 'open_view')).toBe('type');
+    const saving = notes().setNote(first, 'view_type', { checked: true, appliesToPlanType: true });
+    expect(noteState(notes().snapshot, second.id, 'view_type')).toBe('type');
     api.release();
     expect(await saving).toMatchObject({ ok: false });
-    expect(T5C.every((a) => noteState(notes().snapshot, a.id, 'open_view') === 'off')).toBe(true);
+    expect(T5C.every((a) => noteState(notes().snapshot, a.id, 'view_type') === 'off')).toBe(true);
     expect(noteState(notes().snapshot, first.id, 'garbage_chute')).toBe('own');
     expect(notes().pending.size).toBe(0);
   });

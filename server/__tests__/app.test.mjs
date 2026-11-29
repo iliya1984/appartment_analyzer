@@ -23,9 +23,14 @@ import { createRepository } from '../repository.mjs';
 
 const quiet = () => {};
 
-async function loadedMemory() {
+/** @param {{ balconies?: boolean }} [options] without balconies the ETL computes no view_type notes */
+async function loadedMemory({ balconies = true } = {}) {
   const adapter = await createTarget('memory');
-  await runEtl({ file: FIXTURE_WORKBOOK, balconyFile: FIXTURE_BALCONIES, target: adapter });
+  await runEtl({
+    file: FIXTURE_WORKBOOK,
+    balconyFile: balconies ? FIXTURE_BALCONIES : undefined,
+    target: adapter,
+  });
   return adapter;
 }
 
@@ -131,7 +136,9 @@ describe('notes API (memory adapter)', () => {
 
   beforeAll(async () => {
     app = createApp({
-      repository: createRepository(await loadedMemory(), { defaultLottery: 2181 }),
+      repository: createRepository(await loadedMemory({ balconies: false }), {
+        defaultLottery: 2181,
+      }),
       log: quiet,
     });
   });
@@ -143,7 +150,7 @@ describe('notes API (memory adapter)', () => {
     expect(await res.json()).toEqual({
       kinds: [
         { code: 'garbage_chute', label: 'פיר אשפה צמוד לדירה' },
-        { code: 'open_view', label: 'נוף פתוח' },
+        { code: 'view_type', label: 'סוג נוף' },
       ],
       notes: [],
     });
@@ -152,7 +159,7 @@ describe('notes API (memory adapter)', () => {
   });
 
   it('saves a note on one apartment and serves it back', async () => {
-    const res = await put(url(first, 'open_view'), { checked: true, appliesToPlanType: false });
+    const res = await put(url(first, 'view_type'), { checked: true, appliesToPlanType: false });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       planType: 'T-T5C',
@@ -160,7 +167,7 @@ describe('notes API (memory adapter)', () => {
         {
           building: first[0],
           unit: first[2],
-          code: 'open_view',
+          code: 'view_type',
           appliesToPlanType: false,
           readOnly: false,
           value: null,
@@ -172,13 +179,13 @@ describe('notes API (memory adapter)', () => {
       {
         building: first[0],
         unit: first[2],
-        code: 'open_view',
+        code: 'view_type',
         appliesToPlanType: false,
         readOnly: false,
         value: null,
       },
     ]);
-    await put(url(first, 'open_view'), { checked: false, appliesToPlanType: false });
+    await put(url(first, 'view_type'), { checked: false, appliesToPlanType: false });
     expect((await (await app.request('/api/notes')).json()).notes).toEqual([]);
   });
 
@@ -230,32 +237,34 @@ describe('notes API (memory adapter)', () => {
     expect((await put(url(first), { checked: false, appliesToPlanType: true })).status).toBe(400);
     expect((await put(url(first), { checked: 1, appliesToPlanType: false })).status).toBe(400);
     expect((await put(url(first, 'Bad-Code'), ok)).status).toBe(400);
-    expect((await put('/api/projects/2181/apartments/D15/0/notes/open_view', ok)).status).toBe(400);
-    expect((await put('/api/projects/2181/apartments/D15/999/notes/open_view', ok)).status).toBe(
+    expect((await put('/api/projects/2181/apartments/D15/0/notes/view_type', ok)).status).toBe(400);
+    expect((await put('/api/projects/2181/apartments/D15/999/notes/view_type', ok)).status).toBe(
       404,
     );
     expect((await put(url(first, 'no_such_note'), ok)).status).toBe(404);
-    expect((await put('/api/projects/999/apartments/D15/1/notes/open_view', ok)).status).toBe(404);
+    expect((await put('/api/projects/999/apartments/D15/1/notes/view_type', ok)).status).toBe(404);
     expect((await (await app.request('/api/notes')).json()).notes).toEqual([]);
   });
 
   it('answers 409 when the change would touch a read-only note', async () => {
-    const repository = createRepository(await loadedMemory(), { defaultLottery: 2181 });
+    const repository = createRepository(await loadedMemory({ balconies: false }), {
+      defaultLottery: 2181,
+    });
     repository.changeNote = async () => {
-      throw new NoteReadOnlyError('Note "open_view" is read-only on D15-1');
+      throw new NoteReadOnlyError('Note "view_type" is read-only on D15-1');
     };
     const locked = createApp({ repository, log: quiet });
-    const res = await locked.request(url(first, 'open_view'), {
+    const res = await locked.request(url(first, 'view_type'), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ checked: false, appliesToPlanType: false }),
     });
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: 'Note "open_view" is read-only on D15-1' });
+    expect(await res.json()).toEqual({ error: 'Note "view_type" is read-only on D15-1' });
   });
 
   it('keeps the notes over an ETL rerun', async () => {
-    const adapter = await loadedMemory();
+    const adapter = await loadedMemory({ balconies: false });
     const own = createApp({
       repository: createRepository(adapter, { defaultLottery: 2181 }),
       log: quiet,
@@ -268,6 +277,26 @@ describe('notes API (memory adapter)', () => {
     await runEtl({ file: FIXTURE_WORKBOOK, target: adapter });
     const { notes } = await (await own.request('/api/notes')).json();
     expect(notes).toHaveLength(t5c.length);
+  });
+
+  it('serves the view type the ETL computed: one read-only note per apartment, with its value', async () => {
+    const computed = createApp({
+      repository: createRepository(await loadedMemory(), { defaultLottery: 2181 }),
+      log: quiet,
+    });
+    const { notes } = await (await computed.request('/api/notes')).json();
+    expect(notes).toHaveLength(RAW.length);
+    expect(notes.every((n) => n.code === 'view_type' && n.readOnly)).toBe(true);
+    const value = new Map(notes.map((n) => [`${n.building}-${n.unit}`, n.value]));
+    expect(new Set(value.values())).toEqual(new Set(['נוף פתוח', 'נוף לים', 'נוף רגיל']));
+    expect(value.get('D15-1')).toBe('נוף רגיל');
+    // The site cannot change them.
+    const res = await computed.request('/api/projects/2181/apartments/D15/1/notes/view_type', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ checked: false, appliesToPlanType: false }),
+    });
+    expect(res.status).toBe(409);
   });
 });
 
@@ -297,7 +326,7 @@ describe('read API when the database is down', () => {
     expect((await app.request('/api/notes')).status).toBe(503);
     expect(
       (
-        await app.request('/api/projects/2181/apartments/D15/1/notes/open_view', {
+        await app.request('/api/projects/2181/apartments/D15/1/notes/view_type', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ checked: true, appliesToPlanType: false }),

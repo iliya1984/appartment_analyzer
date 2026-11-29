@@ -22,7 +22,8 @@
  *   schema has another SCHEMA_VERSION or USER_SCHEMA_VERSION.
  * @property {(set: import('../model.mjs').LoadSet) => Promise<{ buildings: number, apartments: number }>} replaceProject
  *   Atomically replaces everything stored for set.project.lottery_no with the load set: on any
- *   error nothing changes.
+ *   error nothing changes. With set.computedNotes it also replaces the project's apartment_note
+ *   rows of those note codes (the user's other notes are never touched).
  * @property {(lotteryNo: number) => Promise<{ project: object, buildings: object[], apartments: object[] } | null>} readProject
  *   Reads a project back in canonical form (see recordFromDb), buildings by display_order and
  *   apartments by source_row. The read API serves it.

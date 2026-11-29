@@ -68,7 +68,7 @@ export const requestUrl = (input: RequestInfo | URL): string =>
 /** The note kinds the database is seeded with (data/layer/noteKinds.mjs). */
 export const FIXTURE_NOTE_KINDS: readonly NoteKind[] = [
   { code: 'garbage_chute', label: 'פיר אשפה צמוד לדירה' },
-  { code: 'open_view', label: 'נוף פתוח' },
+  { code: 'view_type', label: 'סוג נוף' },
 ];
 
 /** No notes yet, with the seeded kinds. */

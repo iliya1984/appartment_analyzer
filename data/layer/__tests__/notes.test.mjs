@@ -255,7 +255,7 @@ describe('note values (value)', () => {
 });
 
 describe('validateNoteChange', () => {
-  const path = { lottery: '2181', building: 'D15', unit: '7', code: 'open_view' };
+  const path = { lottery: '2181', building: 'D15', unit: '7', code: 'view_type' };
 
   it('accepts a well-formed change and converts the path', () => {
     expect(validateNoteChange(path, { checked: true, appliesToPlanType: true })).toEqual({
@@ -264,7 +264,7 @@ describe('validateNoteChange', () => {
         lotteryNo: 2181,
         buildingCode: 'D15',
         unitNo: 7,
-        noteCode: 'open_view',
+        noteCode: 'view_type',
         checked: true,
         appliesToPlanType: true,
       },

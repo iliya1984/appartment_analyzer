@@ -48,6 +48,27 @@ function NoteRow({
 }) {
   const hintId = useId();
   const valueId = useId();
+  // A locked note with a value (e.g. "סוג נוף", computed by the ETL) is information, not a
+  // choice: show "label: value" without checkboxes.
+  if (locked && value)
+    return (
+      <div
+        className={styles.row}
+        role="group"
+        aria-label={T.groupLabel(kind.label)}
+        aria-describedby={valueId}
+      >
+        <p className={styles.computed}>
+          <span className={styles.note}>{kind.label}:</span>{' '}
+          <span id={valueId} className={styles.computedValue} dir="auto">
+            {value}
+          </span>
+        </p>
+        <span className={styles.locked} title={T.readOnlyHint}>
+          {T.readOnly}
+        </span>
+      </div>
+    );
   const hint = locked ? T.readOnlyHint : noteBlocked || typeBlocked ? T.typeReadOnlyHint : null;
   return (
     <div

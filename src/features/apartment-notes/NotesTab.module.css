@@ -77,6 +77,17 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.computed {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.computed .note {
+  cursor: default;
+}
+.computedValue {
+  font-weight: 600;
+  color: var(--sea);
+}
 .valueLabel {
   color: var(--muted);
 }

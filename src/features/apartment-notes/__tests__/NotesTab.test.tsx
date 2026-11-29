@@ -55,7 +55,7 @@ describe('notes tab', () => {
       expect(noteBox(dialog, k.label)).not.toBeChecked();
       expect(typeBox(dialog, k.label)).not.toBeChecked();
     }
-    expect(typeBox(dialog, 'נוף פתוח')).toHaveAccessibleName(
+    expect(typeBox(dialog, 'סוג נוף')).toHaveAccessibleName(
       `נכון לכל הדירות מטיפוס T-T5C (${T5C.length} דירות)`,
     );
   });
@@ -65,7 +65,7 @@ describe('notes tab', () => {
     act(() =>
       useNotesStore.setState({
         snapshot: buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
-          { apartmentId: first.id, code: 'open_view', appliesToPlanType: false, readOnly: false },
+          { apartmentId: first.id, code: 'view_type', appliesToPlanType: false, readOnly: false },
           {
             apartmentId: first.id,
             code: 'garbage_chute',
@@ -75,8 +75,8 @@ describe('notes tab', () => {
         ]),
       }),
     );
-    expect(noteBox(dialog, 'נוף פתוח')).toBeChecked();
-    expect(typeBox(dialog, 'נוף פתוח')).not.toBeChecked();
+    expect(noteBox(dialog, 'סוג נוף')).toBeChecked();
+    expect(typeBox(dialog, 'סוג נוף')).not.toBeChecked();
     expect(noteBox(dialog, 'פיר אשפה צמוד לדירה')).toBeChecked();
     expect(typeBox(dialog, 'פיר אשפה צמוד לדירה')).toBeChecked();
   });
@@ -84,10 +84,10 @@ describe('notes tab', () => {
   it('saves a note on one click', async () => {
     const api = stubSave((code) => [wire(first.id, false, code)]);
     const { user, dialog } = await openNotes(first.id);
-    await user.click(noteBox(dialog, 'נוף פתוח'));
-    await waitFor(() => expect(noteBox(dialog, 'נוף פתוח')).toBeChecked());
+    await user.click(noteBox(dialog, 'סוג נוף'));
+    await waitFor(() => expect(noteBox(dialog, 'סוג נוף')).toBeChecked());
     expect(api).toHaveBeenCalledWith(
-      `/api/projects/2181/apartments/${first.building}/${first.number}/notes/open_view`,
+      `/api/projects/2181/apartments/${first.building}/${first.number}/notes/view_type`,
       expect.objectContaining({
         method: 'PUT',
         body: JSON.stringify({ checked: true, appliesToPlanType: false }),
@@ -128,11 +128,11 @@ describe('notes tab', () => {
   it('rolls back and says so when the save fails', async () => {
     stubSave(() => [], 503);
     const { user, dialog } = await openNotes(first.id);
-    await user.click(noteBox(dialog, 'נוף פתוח'));
+    await user.click(noteBox(dialog, 'סוג נוף'));
     await waitFor(() =>
       expect(useUiStore.getState().toast?.message).toBe('ההערה לא נשמרה. נסו שוב.'),
     );
-    expect(noteBox(dialog, 'נוף פתוח')).not.toBeChecked();
+    expect(noteBox(dialog, 'סוג נוף')).not.toBeChecked();
   });
 
   it('shows a load error with a retry, without blocking the sheet', async () => {
@@ -153,14 +153,14 @@ describe('notes tab', () => {
           new Response(
             JSON.stringify({
               kinds: FIXTURE_NOTE_KINDS,
-              notes: [wire(first.id, false, 'open_view')],
+              notes: [wire(first.id, false, 'view_type')],
             }),
           ),
         ),
       ),
     );
     await user.click(within(dialog).getByRole('button', { name: 'נסו שוב' }));
-    await waitFor(() => expect(noteBox(dialog, 'נוף פתוח')).toBeChecked());
+    await waitFor(() => expect(noteBox(dialog, 'סוג נוף')).toBeChecked());
   });
 
   it('a read-only note cannot be changed, and blocks type-wide changes on its type', async () => {
@@ -169,7 +169,7 @@ describe('notes tab', () => {
     act(() =>
       useNotesStore.setState({
         snapshot: buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
-          { apartmentId: first.id, code: 'open_view', appliesToPlanType: false, readOnly: true },
+          { apartmentId: first.id, code: 'view_type', appliesToPlanType: false, readOnly: true },
           {
             apartmentId: second.id,
             code: 'garbage_chute',
@@ -180,13 +180,13 @@ describe('notes tab', () => {
       }),
     );
     // Locked on this apartment: both boxes disabled, with the reason.
-    expect(noteBox(dialog, 'נוף פתוח')).toBeChecked();
-    expect(noteBox(dialog, 'נוף פתוח')).toBeDisabled();
-    expect(typeBox(dialog, 'נוף פתוח')).toBeDisabled();
-    expect(group(dialog, 'נוף פתוח')).toHaveAccessibleDescription(
+    expect(noteBox(dialog, 'סוג נוף')).toBeChecked();
+    expect(noteBox(dialog, 'סוג נוף')).toBeDisabled();
+    expect(typeBox(dialog, 'סוג נוף')).toBeDisabled();
+    expect(group(dialog, 'סוג נוף')).toHaveAccessibleDescription(
       'הערה זו נעולה במסד הנתונים ואינה ניתנת לשינוי מכאן.',
     );
-    expect(within(group(dialog, 'נוף פתוח')).getByText('נעול לעריכה')).toBeInTheDocument();
+    expect(within(group(dialog, 'סוג נוף')).getByText('נעול לעריכה')).toBeInTheDocument();
     // Locked on another apartment of the type: this apartment's own box still works,
     // the type box (which would change the locked one) does not.
     expect(noteBox(dialog, 'פיר אשפה צמוד לדירה')).toBeEnabled();
@@ -195,7 +195,7 @@ describe('notes tab', () => {
     const result = await act(() =>
       useNotesStore
         .getState()
-        .setNote(first, 'open_view', { checked: false, appliesToPlanType: false }),
+        .setNote(first, 'view_type', { checked: false, appliesToPlanType: false }),
     );
     expect(result.ok).toBe(false);
     expect(api).not.toHaveBeenCalled();
@@ -208,7 +208,7 @@ describe('notes tab', () => {
         snapshot: buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
           {
             apartmentId: first.id,
-            code: 'open_view',
+            code: 'view_type',
             appliesToPlanType: false,
             readOnly: false,
             value: 'נוף לים מהמרפסת',
@@ -222,11 +222,35 @@ describe('notes tab', () => {
         ]),
       }),
     );
-    const view = group(dialog, 'נוף פתוח');
+    const view = group(dialog, 'סוג נוף');
     expect(within(view).getByText('נוף לים מהמרפסת', { exact: false })).toHaveTextContent(
       'ערך: נוף לים מהמרפסת',
     );
     expect(view).toHaveAccessibleDescription('ערך: נוף לים מהמרפסת');
     expect(within(group(dialog, 'פיר אשפה צמוד לדירה')).queryByText(/ערך:/)).toBeNull();
+  });
+
+  it('shows a computed note (read-only with a value) as "label: value", without checkboxes', async () => {
+    const { dialog } = await openNotes(first.id);
+    act(() =>
+      useNotesStore.setState({
+        snapshot: buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
+          {
+            apartmentId: first.id,
+            code: 'view_type',
+            appliesToPlanType: false,
+            readOnly: true,
+            value: 'נוף לים',
+          },
+        ]),
+      }),
+    );
+    const view = group(dialog, 'סוג נוף');
+    expect(view).toHaveTextContent('סוג נוף: נוף לים');
+    expect(view).toHaveAccessibleDescription('נוף לים');
+    expect(within(view).getByText('נעול לעריכה')).toBeInTheDocument();
+    expect(within(view).queryByRole('checkbox')).toBeNull();
+    // The other notes keep their checkboxes.
+    expect(noteBox(dialog, 'פיר אשפה צמוד לדירה')).toBeEnabled();
   });
 });

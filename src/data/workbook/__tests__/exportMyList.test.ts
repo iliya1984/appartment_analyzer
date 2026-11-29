@@ -41,7 +41,7 @@ describe('buildExportTable with notes', () => {
       { apartmentId: 'A1-1', code: 'garbage_chute', appliesToPlanType: false, readOnly: false },
     ]);
     const t = buildExportTable(entries, d, notes);
-    expect(t.head.slice(-3)).toEqual(['הערות', 'פיר אשפה צמוד לדירה', 'נוף פתוח']);
+    expect(t.head.slice(-3)).toEqual(['הערות', 'פיר אשפה צמוד לדירה', 'סוג נוף']);
     expect(t.rows.map((r) => r.slice(-2))).toEqual([
       ['לא', 'לא'],
       ['כן', 'לא'],
@@ -51,13 +51,13 @@ describe('buildExportTable with notes', () => {
 
   it('writes the columns into the xlsx file', async () => {
     const notes = buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
-      { apartmentId: 'A1-2', code: 'open_view', appliesToPlanType: true, readOnly: false },
+      { apartmentId: 'A1-2', code: 'view_type', appliesToPlanType: true, readOnly: false },
     ]);
     const f = await exportMyList(entries, d, () => Promise.resolve(XLSX), notes);
     const wb = XLSX.read(await f?.blob.arrayBuffer());
     const ws = wb.Sheets[wb.SheetNames[0] ?? ''];
     const rows = XLSX.utils.sheet_to_json<unknown[]>(ws ?? {}, { header: 1 });
-    expect(rows[0]?.slice(-2)).toEqual(['פיר אשפה צמוד לדירה', 'נוף פתוח']);
+    expect(rows[0]?.slice(-2)).toEqual(['פיר אשפה צמוד לדירה', 'סוג נוף']);
     expect(rows[1]?.slice(-2)).toEqual(['לא', 'כן']);
   });
 });

@@ -14,7 +14,7 @@ describe('fetchNotes', () => {
         {
           building: 'D15',
           unit: 7,
-          code: 'open_view',
+          code: 'view_type',
           appliesToPlanType: true,
           readOnly: false,
           value: null,
@@ -24,8 +24,8 @@ describe('fetchNotes', () => {
     const snapshot = await fetchNotes({ fetchImpl });
     expect(NOTES_URL).toBe('/api/notes');
     expect(fetchImpl).toHaveBeenCalledWith('/api/notes', expect.anything());
-    expect(snapshot.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'open_view']);
-    expect(noteState(snapshot, 'D15-7', 'open_view')).toBe('type');
+    expect(snapshot.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'view_type']);
+    expect(noteState(snapshot, 'D15-7', 'view_type')).toBe('type');
     expect(noteState(snapshot, 'D15-7', 'garbage_chute')).toBe('off');
   });
 
@@ -50,7 +50,7 @@ describe('saveNote', () => {
         {
           building: 'D15',
           unit: 7,
-          code: 'open_view',
+          code: 'view_type',
           appliesToPlanType: false,
           readOnly: false,
           value: null,
@@ -62,7 +62,7 @@ describe('saveNote', () => {
         lottery: 2181,
         building: 'D15',
         unit: 7,
-        code: 'open_view',
+        code: 'view_type',
         change: { checked: true, appliesToPlanType: false },
       },
       { fetchImpl },
@@ -72,7 +72,7 @@ describe('saveNote', () => {
       entries: [
         {
           apartmentId: 'D15-7',
-          code: 'open_view',
+          code: 'view_type',
           appliesToPlanType: false,
           readOnly: false,
           value: null,
@@ -80,7 +80,7 @@ describe('saveNote', () => {
       ],
     });
     const [url, init] = fetchImpl.mock.calls[0] ?? [];
-    expect(url).toBe('/api/projects/2181/apartments/D15/7/notes/open_view');
+    expect(url).toBe('/api/projects/2181/apartments/D15/7/notes/view_type');
     expect(init).toMatchObject({
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -93,7 +93,7 @@ describe('saveNote', () => {
       lottery: 2181,
       building: 'D15',
       unit: 7,
-      code: 'open_view',
+      code: 'view_type',
       change: { checked: true, appliesToPlanType: false },
     };
     await expect(saveNote(input, { fetchImpl: answer({ error: 'x' }, 404) })).rejects.toThrow(

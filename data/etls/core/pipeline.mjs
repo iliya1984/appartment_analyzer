@@ -7,11 +7,14 @@
  * leaves the previous data in place.
  *
  * The balcony directions CSV (optional) is a second source: it is validated with the workbook and
- * merged into the apartment rows before anything is written (core/balconies.mjs).
+ * merged into the apartment rows before anything is written (core/balconies.mjs). With it, the
+ * run also computes the read-only "סוג נוף" note of every apartment (core/viewType.mjs) and
+ * replaces those rows in apartment_note in the same transaction.
  */
 import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balconies.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
 import { transform } from './transform.mjs';
+import { applyViewTypeNotes } from './viewType.mjs';
 
 /**
  * @typedef {object} RunResult
@@ -53,7 +56,11 @@ export async function runEtl({
     : balconyFile
       ? await readBalconyFile(balconyFile)
       : null;
-  if (balconies) applyBalconyDirections(set, balconies);
+  if (balconies) {
+    applyBalconyDirections(set, balconies);
+    // The view type needs the balcony directions; without them the stored notes are kept.
+    applyViewTypeNotes(set, now());
+  }
   if (dryRun) return { set, dryRun: true, runId: null };
   if (!target) throw new Error('runEtl: a target adapter is required unless dryRun is set');
 

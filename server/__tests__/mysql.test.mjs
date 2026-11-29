@@ -40,10 +40,10 @@ describe.runIf(enabled)('API on MySQL (aa_api user)', () => {
     const res = await app.request('/api/notes');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'open_view']);
+    expect(body.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'view_type']);
     expect(Array.isArray(body.notes)).toBe(true);
     const put = await app.request(
-      `/api/projects/${config.lottery}/apartments/ZZ9/9999/notes/open_view`,
+      `/api/projects/${config.lottery}/apartments/ZZ9/9999/notes/view_type`,
       {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -56,10 +56,10 @@ describe.runIf(enabled)('API on MySQL (aa_api user)', () => {
   it('may write apartment_note, and nothing else', async () => {
     const conn = await mysql.createConnection({ ...config.adapters.mysql });
     const probe =
-      "lottery_no = 0 AND building_code = 'ZZ' AND unit_no = 0 AND note_code = 'open_view'";
+      "lottery_no = 0 AND building_code = 'ZZ' AND unit_no = 0 AND note_code = 'view_type'";
     try {
       await conn.query(
-        "INSERT INTO apartment_note (lottery_no, building_code, unit_no, note_code, applies_to_plan_type, plan_type, updated_at) VALUES (0, 'ZZ', 0, 'open_view', false, 'probe', NOW(3))",
+        "INSERT INTO apartment_note (lottery_no, building_code, unit_no, note_code, applies_to_plan_type, plan_type, updated_at) VALUES (0, 'ZZ', 0, 'view_type', false, 'probe', NOW(3))",
       );
       await conn.query(`UPDATE apartment_note SET applies_to_plan_type = true WHERE ${probe}`);
       await conn.query(`DELETE FROM apartment_note WHERE ${probe}`);

@@ -99,6 +99,16 @@ export function createMemoryTarget() {
             ...rows.map((r) => Object.fromEntries(cols.map((c) => [c.name, r[c.name] ?? null]))),
           );
       }
+      if (set.computedNotes) {
+        const { codes, rows } = set.computedNotes;
+        const cols = tableSpec('apartment_note').columns;
+        state.set('apartment_note', [
+          ...(state.get('apartment_note') ?? []).filter(
+            (r) => !(r.lottery_no === lottery && codes.includes(r.note_code)),
+          ),
+          ...rows.map((r) => Object.fromEntries(cols.map((c) => [c.name, r[c.name] ?? null]))),
+        ]);
+      }
       check(state); // throws before the swap, so a failure changes nothing
       tables = state;
       return { buildings: set.buildings.length, apartments: set.apartments.length };

@@ -29,10 +29,20 @@ npm run etl -- --recreate                   # drop and rebuild the ETL tables (n
   warnings). Set `ETL_BALCONIES` to use another file, or to an empty value to skip it.
 - Every run that reaches the database is logged in `etl_run`.
 - The site picks up the new data on the next page load (the API revalidates with an ETag).
-- **Apartment notes are never touched by the ETL**, not even by `--recreate`: they are user data
-  that the workbook cannot restore (see [ADR 0009](../../docs/adr/0009-apartment-notes.md)). Each
-  run creates the notes tables if missing and updates the note catalogue from
+- **The user's apartment notes are never touched by the ETL**, not even by `--recreate`: they are
+  user data that the workbook cannot restore (see [ADR 0009](../../docs/adr/0009-apartment-notes.md)).
+  Each run creates the notes tables if missing and updates the note catalogue from
   `data/layer/noteKinds.mjs`.
+- **Computed note "סוג נוף" (`view_type`).** When the balcony CSV is loaded, each run computes the
+  view type of every apartment (`core/viewType.mjs`) and replaces all the project's `view_type`
+  rows in `apartment_note`, in the same transaction as the apartments: one read-only row per
+  apartment (`is_read_only = 1`) with the view type in `value`:
+  - **נוף לים**: A1 / A7 above floor 6 with a west balcony;
+  - **נוף פתוח**: A1 / A7 above floor 6 with any other balcony, or B2 / C3 / B4 with a south balcony;
+  - **נוף רגיל**: every other apartment.
+
+  An apartment whose missing balcony direction decides its view type gets no row (a warning). A
+  run without the CSV leaves the stored rows as they are.
 
 ## Layout
 

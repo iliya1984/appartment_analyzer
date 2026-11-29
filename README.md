@@ -71,10 +71,13 @@ one adapter to `data/layer/adapters` that passes the shared contract tests; see
   `?apt=A1-3&tab=insights|plans|building|schematic|notes` to any of them opens the apartment sheet,
   so links can be shared and Back closes the sheet.
 - **Apartment notes** (the sheet's **הערות** tab) are yes/no checkboxes such as "פיר אשפה צמוד
-  לדירה" and "נוף פתוח", each with "נכון לכל הדירות מטיפוס זה" to apply it to every apartment of
+  לדירה", each with "נכון לכל הדירות מטיפוס זה" to apply it to every apartment of
   the plan type. Every click is saved to MySQL (`apartment_note`) through the API; ETL reruns keep
   the notes. Both Excel exports get one כן/לא column per note. To add a note, add it to
-  `data/layer/noteKinds.mjs` and run `npm run etl`. See
+  `data/layer/noteKinds.mjs` and run `npm run etl`. "סוג נוף" (נוף פתוח / נוף לים / נוף רגיל) is
+  computed by the ETL from the building, floor and balcony direction, stored as a read-only note
+  with the view type as its value, shown as "סוג נוף: …" and exported as that text
+  ([data/etls/README.md](data/etls/README.md)). See
   [ADR 0009](docs/adr/0009-apartment-notes.md) and [the plan](plans/apartment-notes.md).
 - **The personal list is stored in `localStorage`** under the legacy key `almogim2181.v2`, in the
   legacy shape `{prio:[{id,note}], az:{id:deg}}`, so lists saved by the old site still load.

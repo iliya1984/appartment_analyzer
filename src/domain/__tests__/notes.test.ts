@@ -225,12 +225,12 @@ describe('note values (apartment_note.value)', () => {
 describe('notes payloads', () => {
   it('parses the API answers and keys entries by apartment id', () => {
     const body = {
-      kinds: [{ code: 'open_view', label: 'נוף פתוח' }],
+      kinds: [{ code: 'view_type', label: 'סוג נוף' }],
       notes: [
         {
           building: 'D15',
           unit: 7,
-          code: 'open_view',
+          code: 'view_type',
           appliesToPlanType: true,
           readOnly: false,
           value: 'קומה גבוהה',
@@ -241,7 +241,7 @@ describe('notes payloads', () => {
     expect(parsed.notes.map(toNoteEntry)).toEqual([
       {
         apartmentId: 'D15-7',
-        code: 'open_view',
+        code: 'view_type',
         appliesToPlanType: true,
         readOnly: false,
         value: 'קומה גבוהה',

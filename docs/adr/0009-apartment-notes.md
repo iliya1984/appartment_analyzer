@@ -39,6 +39,12 @@ and everything in it could be rebuilt from the workbook. Plan:
   optional text set in the database and shown read-only under the note in the tab (when not
   empty). It belongs to the apartment's own row: a rewrite of the row (e.g. own → type-wide) keeps
   it, unchecking the note deletes the row and the value with it. The site never writes it.
+- **Computed notes** (2026-11-29): "סוג נוף" (`view_type`) replaces "נוף פתוח" (`open_view`, now
+  inactive). The ETL computes it from the building, floor and balcony direction
+  (`data/etls/core/viewType.mjs`) and passes it as `LoadSet.computedNotes`; `replaceProject()`
+  replaces every row of those note codes for the project in the same transaction, as read-only
+  rows whose `value` is the view type. Other notes are untouched. A locked note with a value is
+  shown as "label: value" without checkboxes, and the exports write the value instead of כן/לא.
 - The SPA loads the notes after the dataset and never waits for them. A failed save is rolled
   back with a toast; an export made without notes leaves out the note columns and says so.
 

@@ -147,17 +147,17 @@ export function defineAdapterContract(name, makeTarget, hooks = {}) {
         const { kinds, notes } = await target.readNotes(lottery);
         expect(kinds.map((k) => [k.code, k.label])).toEqual([
           ['garbage_chute', 'פיר אשפה צמוד לדירה'],
-          ['open_view', 'נוף פתוח'],
+          ['view_type', 'סוג נוף'],
         ]);
         expect(notes).toEqual([]);
       });
 
       it('checks and unchecks a note on one apartment only', async () => {
-        await change(self, 'open_view', true);
-        expect(await states('open_view')).toEqual([`${self.buildingCode}-${self.unitNo}:own`]);
+        await change(self, 'view_type', true);
+        expect(await states('view_type')).toEqual([`${self.buildingCode}-${self.unitNo}:own`]);
         expect(await states('garbage_chute')).toEqual([]);
-        await change(self, 'open_view', false);
-        expect(await states('open_view')).toEqual([]);
+        await change(self, 'view_type', false);
+        expect(await states('view_type')).toEqual([]);
       });
 
       it('applies a type-wide note to every apartment of the type, and returns them', async () => {
@@ -185,18 +185,18 @@ export function defineAdapterContract(name, makeTarget, hooks = {}) {
       it('keeps other plan types and other notes untouched', async () => {
         await change(otherApt, 'garbage_chute', true);
         await change(self, 'garbage_chute', true, true);
-        await change(self, 'open_view', true);
+        await change(self, 'view_type', true);
         await change(self, 'garbage_chute', false);
         expect(await states('garbage_chute')).toEqual([
           `${otherApt.buildingCode}-${otherApt.unitNo}:own`,
         ]);
-        expect(await states('open_view')).toEqual([`${self.buildingCode}-${self.unitNo}:own`]);
+        expect(await states('view_type')).toEqual([`${self.buildingCode}-${self.unitNo}:own`]);
         await change(otherApt, 'garbage_chute', false);
-        await change(self, 'open_view', false);
+        await change(self, 'view_type', false);
       });
 
       it('rejects an unknown apartment or note kind and changes nothing', async () => {
-        await expect(change({ ...self, unitNo: 9999 }, 'open_view', true)).rejects.toMatchObject({
+        await expect(change({ ...self, unitNo: 9999 }, 'view_type', true)).rejects.toMatchObject({
           name: 'NoteNotFoundError',
         });
         await expect(change(self, 'no_such_note', true)).rejects.toMatchObject({
@@ -212,6 +212,56 @@ export function defineAdapterContract(name, makeTarget, hooks = {}) {
         await target.ensureSchema({ recreate: true });
         await target.replaceProject(base);
         expect(await states('garbage_chute')).toEqual(allType('T-T5C'));
+      });
+
+      it('replaces computed notes with the load set, read-only, leaving the other notes', async () => {
+        const before = await states('garbage_chute'); // the type-wide T-T5C note of the test above
+        await change(otherApt, 'garbage_chute', true);
+        const at = new Date('2026-11-29T10:00:00.000Z');
+        const row = (a, value) => ({
+          lottery_no: lottery,
+          building_code: a.building_code,
+          unit_no: a.unit_no,
+          note_code: 'view_type',
+          applies_to_plan_type: false,
+          plan_type: a.plan_type,
+          is_read_only: true,
+          value,
+          updated_at: at,
+        });
+        const computed = (rows) => ({
+          ...base,
+          computedNotes: { codes: ['view_type'], rows },
+        });
+        const views = async () =>
+          (await target.readNotes(lottery)).notes
+            .filter((n) => n.note_code === 'view_type')
+            .map((n) => `${n.building_code}-${n.unit_no}:${n.value}:${n.is_read_only}`)
+            .sort();
+
+        await target.replaceProject(computed([row(t5c, 'נוף לים'), row(other, 'נוף רגיל')]));
+        expect(await views()).toEqual(
+          [
+            `${t5c.building_code}-${t5c.unit_no}:נוף לים:true`,
+            `${other.building_code}-${other.unit_no}:נוף רגיל:true`,
+          ].sort(),
+        );
+        // The site cannot change them.
+        await expect(change(self, 'view_type', false)).rejects.toMatchObject({
+          name: 'NoteReadOnlyError',
+        });
+        // A rerun replaces them all (no leftovers); a load without computedNotes keeps them.
+        await target.replaceProject(computed([row(t5c, 'נוף פתוח')]));
+        await target.replaceProject(base);
+        expect(await views()).toEqual([`${t5c.building_code}-${t5c.unit_no}:נוף פתוח:true`]);
+        expect(await states('garbage_chute')).toEqual(
+          [...before, `${otherApt.buildingCode}-${otherApt.unitNo}:own`].sort(),
+        );
+
+        await target.replaceProject(computed([]));
+        await change(otherApt, 'garbage_chute', false);
+        expect(await views()).toEqual([]);
+        expect(await states('garbage_chute')).toEqual(before);
       });
 
       it('re-applies a type-wide note after a reload changes the type', async () => {

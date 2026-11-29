@@ -42,12 +42,12 @@ describe('buildResultsTable', () => {
 
   it('adds one כן/לא column per note, headed by its description', () => {
     const notes = buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
-      { apartmentId: 'A1-1', code: 'open_view', appliesToPlanType: true, readOnly: false },
+      { apartmentId: 'A1-1', code: 'view_type', appliesToPlanType: true, readOnly: false },
       { apartmentId: 'B2-3', code: 'garbage_chute', appliesToPlanType: false, readOnly: false },
     ]);
     const t = buildResultsTable(list, new Set(['A1-1']), notes);
     expect(t.head).toHaveLength(21);
-    expect(t.head.slice(-3)).toEqual(['ברשימה שלי', 'פיר אשפה צמוד לדירה', 'נוף פתוח']);
+    expect(t.head.slice(-3)).toEqual(['ברשימה שלי', 'פיר אשפה צמוד לדירה', 'סוג נוף']);
     expect(t.rows.map((r) => [r[1], r[2], ...r.slice(-2)])).toEqual([
       ['B2', 3, 'כן', 'לא'],
       ['A1', 1, 'לא', 'כן'],

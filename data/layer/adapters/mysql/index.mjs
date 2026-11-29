@@ -180,6 +180,13 @@ export function createMysqlTarget(config = {}) {
         await conn.query('DELETE FROM project WHERE lottery_no = ?', [set.project.lottery_no]);
         for (const [prop, table] of DATA_TABLES)
           await insertRows(conn, table, prop === 'project' ? [set.project] : set[prop]);
+        if (set.computedNotes?.codes.length) {
+          await conn.query('DELETE FROM apartment_note WHERE lottery_no = ? AND note_code IN (?)', [
+            set.project.lottery_no,
+            set.computedNotes.codes,
+          ]);
+          await insertRows(conn, 'apartment_note', set.computedNotes.rows);
+        }
         await conn.commit();
       } catch (e) {
         await conn.rollback();
