@@ -5,7 +5,11 @@
  * tables hold exactly what the file holds (rows deleted from Excel disappear too). The workbook
  * is validated before the target is touched, and the load itself is atomic, so a failed run
  * leaves the previous data in place.
+ *
+ * The balcony directions CSV (optional) is a second source: it is validated with the workbook and
+ * merged into the apartment rows before anything is written (core/balconies.mjs).
  */
+import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balconies.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
 import { transform } from './transform.mjs';
 
@@ -22,6 +26,8 @@ import { transform } from './transform.mjs';
  * @param {Uint8Array} [options.buffer]
  * @param {string} [options.fileName]
  * @param {import('../../layer/adapters/index.mjs').TargetAdapter} [options.target]  required unless dryRun
+ * @param {string} [options.balconyFile]         balcony directions CSV (core/balconies.mjs); optional
+ * @param {{ text: string, fileName: string }} [options.balconyCsv]  the same, already read
  * @param {boolean} [options.dryRun]             validate only, write nothing
  * @param {boolean} [options.recreate]           drop and recreate the ETL tables first
  * @param {() => Date} [options.now]
@@ -31,6 +37,8 @@ export async function runEtl({
   file,
   buffer,
   fileName,
+  balconyFile,
+  balconyCsv,
   target,
   dryRun = false,
   recreate = false,
@@ -40,6 +48,12 @@ export async function runEtl({
     ? extractWorkbook(buffer, fileName ?? 'workbook.xlsx')
     : await extractFile(/** @type {string} */ (file));
   const set = transform(extracted, { loadedAt: now() }); // throws ValidationError
+  const balconies = balconyCsv
+    ? parseBalconyCsv(balconyCsv.text, balconyCsv.fileName)
+    : balconyFile
+      ? await readBalconyFile(balconyFile)
+      : null;
+  if (balconies) applyBalconyDirections(set, balconies);
   if (dryRun) return { set, dryRun: true, runId: null };
   if (!target) throw new Error('runEtl: a target adapter is required unless dryRun is set');
 

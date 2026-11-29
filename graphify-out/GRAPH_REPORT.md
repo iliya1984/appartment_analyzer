@@ -1,258 +1,353 @@
-# Graph Report - appartment_analyzer  (2026-11-28)
+# Graph Report - appartment_analyzer  (2026-11-29)
 
 ## Corpus Check
-- 216 files · ~112,722 words
+- 232 files · ~133,165 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .example 2)
+- Unclassified: 10 file(s) not represented in the graph (top: (none) 7, .example 2, .csv 1)
 
 ## Summary
-- 1231 nodes · 3573 edges · 44 communities (41 shown, 3 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 40 edges (avg confidence: 0.85)
+- 1355 nodes · 4027 edges · 63 communities (60 shown, 3 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 46 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f35fe6a5`
+- Built from commit: `267f7ab0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- floor-plans/index.tsx
-- PlanBrowser.tsx
-- Workbook import/export (xlsx table, parse, My List)
-- TypeScript config
-- planModelScene.ts
-- Plan-model schema (Zod) & model registry tests
-- selectors.ts
-- Apartment detail navigation & sheet
-- transform.mjs
-- sort.ts
-- model.mjs
-- types.ts
-- vitest
-- CI workflow
-- Runtime dependencies
-- Dev dependencies (tooling, testing, PDF)
-- app.test.mjs
-- selectors.ts
-- package.json metadata, types, lint-staged
-- npm scripts
-- he
-- Vector plan tracing: PDF parse & debug
-- Plan-model extraction from PDF
-- Plan build script
-- Measured plan build & bundle-size check
-- 3D scene: renderer, cameras, viewer component
-- ESLint config & layer rules
-- panZoom.test.ts
-- Legacy golden-fixture generator
-- BuildingTab.tsx
+- debug.mjs
 - SunControls.tsx
-- Automatic furniture placement
-- main.tsx
-- he.ts
-- helpers.mjs
-- run.mjs
-- schematic.ts
-- eslint-import-resolver-typescript@^4.4.5
-- @testing-library/jest-dom
-- capture-screenshots.mjs
-- Prettier config
-- Root tsconfig
-- ChipGroup.tsx
+- Workbook export (xlsx table, results, My List)
+- PlanBrowser.tsx
+- format.ts
+- TypeScript configs
+- renderApp.tsx
+- useUiStore
+- Plan-model schema (Zod) & room checks
+- types.ts
+- Data layer: logical schema & MySQL/memory adapters
+- My List store & persistence
+- format.ts
+- app.test.mjs
+- 3D plan-model scene & furniture meshes
+- npm scripts
+- Dev dependencies (tooling, testing, PDF)
+- sort.ts
+- CI workflow
+- ApartmentSheet.tsx
+- stores.test.ts
+- Read API server (Hono)
 - ref_node_fs
+- Apartment
+- notesStore.ts
+- ETL workbook transform
+- Plan build script & MySQL test runner
+- package.json
+- extract-vector.mjs
+- ui.test.tsx
+- filtersStore.ts
+- Apartments page & building elevation
+- Site map & selectors
+- apartmentModel.ts
+- Runtime dependencies
+- ApartmentViewer.tsx
+- loadDataset.ts
+- ESLint config & layer rules
+- floor-plans/index.tsx
+- SchematicTab.tsx
+- furnish.mjs
+- manifest.ts
+- Playwright e2e
+- build-measured.mjs
+- Prettier config
+- NotesTab.test.tsx
+- Root tsconfig
+- selectors.ts
+- renderApp.tsx
+- Grid
+- panZoom.test.ts
+- pipeline.mjs
+- he.ts
+- filters.ts
+- floorPlans.ts
+- notes.mjs
+- ApartmentSheet.tsx
+- plan-models/index.ts
+- golden.test.ts
+- search.ts
+- filterSummary.ts
+- lint-staged
+- @types/node@^24.19.4
 
 ## God Nodes (most connected - your core abstractions)
-1. `he` - 51 edges
-2. `vitest` - 43 edges
-3. `Apartment` - 40 edges
-4. `react` - 34 edges
+1. `he` - 52 edges
+2. `vitest` - 49 edges
+3. `Apartment` - 44 edges
+4. `react` - 37 edges
 5. `useFiltersStore` - 33 edges
-6. `useDataset()` - 30 edges
+6. `useDataset()` - 32 edges
 7. `cx()` - 29 edges
 8. `scripts` - 26 edges
-9. `m2()` - 25 edges
-10. `useUiStore` - 23 edges
+9. `useUiStore` - 26 edges
+10. `m2()` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `loadedMemory()` --calls--> `runEtl()`  [EXTRACTED]
   server/__tests__/app.test.mjs → data/etls/core/pipeline.mjs
-- `loadedMemory()` --calls--> `createTarget()`  [EXTRACTED]
-  server/__tests__/app.test.mjs → data/layer/adapters/index.mjs
+- `createApp()` --calls--> `validateNoteChange()`  [EXTRACTED]
+  server/app.mjs → data/layer/notes.mjs
+- `parseBalconyCsv()` --indirect_call--> `normLabel()`  [INFERRED]
+  data/etls/core/balconies.mjs → data/etls/core/transform.mjs
 - `createRepository()` --calls--> `toDatasetPayload()`  [EXTRACTED]
   server/repository.mjs → data/layer/rawRows.mjs
-- `ListRow` --references--> `Apartment`  [EXTRACTED]
-  src/data/workbook/exportMyList.ts → src/domain/types.ts
-- `UnitTileProps` --references--> `Apartment`  [EXTRACTED]
-  src/features/elevation/UnitTile.tsx → src/domain/types.ts
+- `loadedMemory()` --calls--> `createTarget()`  [EXTRACTED]
+  server/__tests__/app.test.mjs → data/layer/adapters/index.mjs
 
 ## Import Cycles
 - None detected.
 
-## Communities (44 total, 3 thin omitted)
+## Communities (63 total, 3 thin omitted)
 
-### Community 0 - "floor-plans/index.tsx"
-Cohesion: 0.23
-Nodes (17): BuildingPlansPage(), readPlanParams(), useSetPlanParams(), useSetSheetTab(), PlansTab(), LazyBrowser, PlanBrowser(), Status() (+9 more)
+### Community 0 - "debug.mjs"
+Cohesion: 0.13
+Nodes (27): checkImage(), DEBUG_DIR, extractVector(), HEIGHTS, main(), nb4(), OUT_DIR, regionAt() (+19 more)
 
-### Community 1 - "PlanBrowser.tsx"
-Cohesion: 0.09
-Nodes (45): buildManifest(), floorPlanManifest, generatedSchema, GeneratedSheets, pageSchema, point, SheetMap, sheetMapSchema (+37 more)
+### Community 1 - "SunControls.tsx"
+Cohesion: 0.20
+Nodes (17): dirName(), DIRS, ORIENTATIONS, formatSolarHour(), HAIFA_LAT, SEASON_KEYS, SeasonKey, SEASONS (+9 more)
 
-### Community 2 - "Workbook import/export (xlsx table, parse, My List)"
-Cohesion: 0.08
-Nodes (45): xlsx, buildResultsTable(), buildSummaryTable(), exportApartments(), isoDate(), apartmentColumns(), ApartmentValue, VALUES (+37 more)
+### Community 2 - "Workbook export (xlsx table, results, My List)"
+Cohesion: 0.07
+Nodes (54): xlsx, buildResultsTable(), buildSummaryTable(), exportApartments(), isoDate(), apartmentColumns(), ApartmentValue, balconyColumns() (+46 more)
 
-### Community 3 - "TypeScript config"
+### Community 3 - "PlanBrowser.tsx"
+Cohesion: 0.19
+Nodes (21): PlanPoint, PlanSheet, FloorLabel(), FloorRail(), PlanBrowser(), sheetCaption(), sheetCaptionNode(), SheetThumbGrid() (+13 more)
+
+### Community 4 - "format.ts"
+Cohesion: 0.11
+Nodes (26): kindLabel(), bottomFloorRule(), gaugePosition(), getInsights(), Insight, INSIGHT_RULES, InsightContext, InsightRule (+18 more)
+
+### Community 5 - "TypeScript configs"
 Cohesion: 0.04
 Nodes (43): compilerOptions, composite, lib, tsBuildInfoFile, types, exclude, extends, include (+35 more)
 
-### Community 4 - "planModelScene.ts"
-Cohesion: 0.09
-Nodes (41): three, hitsWall(), PlanFurniture, PlanSide, startPoint(), apt(), addEnvironment(), addNorthMarker() (+33 more)
-
-### Community 5 - "Plan-model schema (Zod) & model registry tests"
-Cohesion: 0.08
-Nodes (34): files, MIRRORED, MODELLED, modelledPlanTypes(), planModelSchema, pt, rect, room (+26 more)
-
-### Community 6 - "selectors.ts"
-Cohesion: 0.14
-Nodes (20): react, AppLayout(), ScrollToTop(), Footer(), Notice(), Toaster(), Header(), SITE_H (+12 more)
-
-### Community 7 - "Apartment detail navigation & sheet"
-Cohesion: 0.14
-Nodes (19): ApartmentSheet(), SheetHeader(), ApartmentLinkProps, APT_PARAM, dropPlanParams(), PLAN_PARAMS, readSheetParams(), SheetExtras (+11 more)
-
-### Community 8 - "transform.mjs"
+### Community 6 - "renderApp.tsx"
 Cohesion: 0.15
-Nodes (25): APARTMENT_COLUMNS, buildBuildings(), findSheet(), integer(), isBlank(), NO, normLabel(), number() (+17 more)
+Nodes (13): @testing-library/react, vitest, switchToUnmodelledApartment(), reset, switchToUnmodelledApartment(), walk, renderWithList(), useMyListStore (+5 more)
 
-### Community 9 - "sort.ts"
-Cohesion: 0.06
-Nodes (74): ExportApartmentsInput, applyFilters(), CATEGORY_FILTERS, CategoryFilter, countByBuilding(), DEFAULT_FILTERS, Filters, FLAG_FILTERS (+66 more)
+### Community 7 - "useUiStore"
+Cohesion: 0.24
+Nodes (12): AppLayout(), ScrollToTop(), Footer(), Notice(), Toaster(), Header(), countTarget(), useMyListCount() (+4 more)
 
-### Community 10 - "model.mjs"
-Cohesion: 0.15
-Nodes (24): createMemoryTarget(), assertIdentifier(), columnType(), createStatements(), createTableSql(), dropStatements(), q(), TYPES (+16 more)
+### Community 8 - "Plan-model schema (Zod) & room checks"
+Cohesion: 0.11
+Nodes (25): modelledPlanTypes(), COUNTED_TYPES, COUNTED, countedRooms(), dimsDeviation(), FurnitureKind, MIRROR_SIDE, ModelIssue (+17 more)
 
-### Community 11 - "types.ts"
-Cohesion: 0.05
-Nodes (65): DATASET_URL, DatasetLoadError, fetchDataset(), LoadOptions, RemoteDataset, APARTMENTS_SHEET, coerceRow(), num() (+57 more)
-
-### Community 12 - "vitest"
-Cohesion: 0.06
-Nodes (49): @testing-library/react, @testing-library/user-event, vitest, zustand, DataGate(), load(), Providers(), startApp() (+41 more)
-
-### Community 13 - "CI workflow"
-Cohesion: 0.08
-Nodes (23): concurrency, cancel-in-progress, group, jobs, verify, name, on, pull_request (+15 more)
-
-### Community 14 - "Runtime dependencies"
-Cohesion: 0.10
-Nodes (20): dependencies, hono@^4.13.23, @radix-ui/react-dialog@^1.3.1, @radix-ui/react-direction@^1.2.0, @radix-ui/react-tabs@^1.2.1, @radix-ui/react-toggle@^1.2.1, @radix-ui/react-toggle-group@^1.2.1, react@^19.3.1 (+12 more)
-
-### Community 15 - "Dev dependencies (tooling, testing, PDF)"
-Cohesion: 0.08
-Nodes (26): devDependencies, eslint@^9.39.5, husky@^9.1.7, jsdom@^31.0.1, lint-staged@^17.6.2, mysql2@^3.24.6, @napi-rs/canvas@^1.2.1, pdfjs-dist@^6.5.438 (+18 more)
-
-### Community 16 - "app.test.mjs"
+### Community 9 - "types.ts"
 Cohesion: 0.12
-Nodes (16): APARTMENTS_SHEET, toDatasetPayload(), @hono/node-server@^2.1.11, @hono/node-server, createApp(), dataset(), etagOf(), message() (+8 more)
+Nodes (26): ParsedWorkbook, ComparableUnit, computePeerComparisons(), MIN_PLAN_GROUP, BaseUnit, buildDataset(), compareBuildingIds(), computeBuildingStats() (+18 more)
 
-### Community 17 - "selectors.ts"
-Cohesion: 0.18
-Nodes (13): react-router, App(), ApartmentsPage(), NotFoundPage(), AppRoutes(), useOpenApartment(), ApartmentList(), ExportButton() (+5 more)
+### Community 10 - "Data layer: logical schema & MySQL/memory adapters"
+Cohesion: 0.11
+Nodes (34): ALL_TABLES, createMemoryTarget(), addColumnSql(), assertIdentifier(), columnSql(), columnType(), createStatements(), createTableSql() (+26 more)
 
-### Community 18 - "package.json metadata, types, lint-staged"
-Cohesion: 0.10
-Nodes (20): description, prettier@^3.10.1, @types/react@^19.3.3, @types/react-dom@^19.3.0, @types/three@^0.187.0, @vitejs/plugin-react@^6.3.0, engines, node (+12 more)
+### Community 11 - "My List store & persistence"
+Cohesion: 0.13
+Nodes (20): zustand, isOrientation(), Orientation, safeStorage, createMyListStore(), MyListState, createDebouncedPersistStorage(), DebouncedPersistStorage (+12 more)
 
-### Community 19 - "npm scripts"
+### Community 12 - "format.ts"
+Cohesion: 0.19
+Nodes (22): floorLabel(), floorName(), fmt(), m2(), mod(), money(), outdoorLabel(), pct() (+14 more)
+
+### Community 13 - "app.test.mjs"
+Cohesion: 0.21
+Nodes (13): expectedRead(), FIXTURE_BALCONIES, FIXTURE_WORKBOOK, realLoadSet(), realSheets(), realWorkbookBuffer(), workbookBuffer(), memory() (+5 more)
+
+### Community 14 - "3D plan-model scene & furniture meshes"
+Cohesion: 0.13
+Nodes (21): PlanFurniture, PlanSide, apt(), addSplit(), boxGeo(), Bucket, buildFurniture(), CLEAR_H (+13 more)
+
+### Community 15 - "npm scripts"
 Cohesion: 0.08
 Nodes (26): scripts, build, dev, e2e, etl, etl:test, etl:test:mysql, fixtures:legacy (+18 more)
 
-### Community 20 - "he"
-Cohesion: 0.18
-Nodes (29): categoryLabel(), floorLabel(), fmt(), kindLabel(), m2(), money(), outdoorLabel(), pct() (+21 more)
+### Community 16 - "Dev dependencies (tooling, testing, PDF)"
+Cohesion: 0.08
+Nodes (25): devDependencies, eslint@^9.39.5, husky@^9.1.7, lint-staged@^17.6.2, mysql2@^3.24.6, pdfjs-dist@^6.5.438, @testing-library/dom@^10.4.2, @testing-library/jest-dom@^8.0.0 (+17 more)
 
-### Community 21 - "Vector plan tracing: PDF parse & debug"
-Cohesion: 0.12
-Nodes (27): checkImage(), DEBUG_DIR, HEIGHTS, main(), nb4(), OUT_DIR, regionAt(), ROOT (+19 more)
+### Community 17 - "sort.ts"
+Cohesion: 0.15
+Nodes (21): BALCONY_ORDER, Comparator, comparatorFor(), compareNullable(), comparePlanType(), compareStrings(), DEFAULT_SORT, isSortField() (+13 more)
 
-### Community 22 - "Plan-model extraction from PDF"
-Cohesion: 0.25
-Nodes (13): @napi-rs/canvas, distance(), extract(), Grid, label(), main(), rectangles(), renderMask() (+5 more)
+### Community 18 - "CI workflow"
+Cohesion: 0.08
+Nodes (23): concurrency, cancel-in-progress, group, jobs, verify, name, on, pull_request (+15 more)
 
-### Community 23 - "Plan build script"
+### Community 19 - "ApartmentSheet.tsx"
+Cohesion: 0.22
+Nodes (10): ApartmentLinkProps, APT_PARAM, dropPlanParams(), PLAN_PARAMS, SheetExtras, sheetSearch(), SheetState, TAB_PARAM (+2 more)
+
+### Community 20 - "stores.test.ts"
+Cohesion: 0.17
+Nodes (15): DataGate(), load(), RemoteDataset, DatabaseSourceInfo, Dataset, WorkbookUpload(), activateDataset(), loadFromDatabase() (+7 more)
+
+### Community 21 - "Read API server (Hono)"
 Cohesion: 0.13
-Nodes (15): pdfjs-dist, CROP, GENERATED, main(), MAP_FILE, OUT_DIR, PDF_DIR, pdfFor() (+7 more)
+Nodes (15): toDatasetPayload(), mysql2, createApp(), dataset(), notes(), etagOf(), message(), ENV_FILE (+7 more)
 
-### Community 24 - "Measured plan build & bundle-size check"
-Cohesion: 0.31
-Nodes (9): area(), buildModel(), checkSpec(), labelPoint(), main(), OUT_DIR, overlap(), ROOT (+1 more)
+### Community 22 - "ref_node_fs"
+Cohesion: 0.05
+Nodes (27): DEFAULT_BALCONIES, DEFAULT_WORKBOOK, ENV_FILE, loadConfig(), config, file, started, { values, positionals } (+19 more)
 
-### Community 25 - "3D scene: renderer, cameras, viewer component"
+### Community 23 - "Apartment"
+Cohesion: 0.16
+Nodes (16): ExportApartmentsInput, ListRow, sameFloorUnits(), samePlanUnits(), Apartment, BuildingTab(), useOpenApartment(), UnitsTable() (+8 more)
+
+### Community 24 - "notesStore.ts"
+Cohesion: 0.09
+Nodes (47): fetchNotes(), NOTES_URL, NotesError, NotesRequestOptions, request(), saveNote(), SaveNoteInput, apartmentsOfType() (+39 more)
+
+### Community 25 - "ETL workbook transform"
+Cohesion: 0.13
+Nodes (26): APARTMENT_COLUMNS, APARTMENTS_SHEET, buildBuildings(), findSheet(), integer(), isBlank(), NO, normLabel() (+18 more)
+
+### Community 26 - "Plan build script & MySQL test runner"
+Cohesion: 0.11
+Nodes (17): { status }, vitest, pdfjs-dist, CROP, GENERATED, main(), MAP_FILE, OUT_DIR (+9 more)
+
+### Community 27 - "package.json"
+Cohesion: 0.11
+Nodes (17): description, eslint-import-resolver-typescript@^4.4.5, jsdom@^31.0.1, prettier@^3.10.1, @vitejs/plugin-react@^6.3.0, @vitest/coverage-v8@^5.1.2, engines, node (+9 more)
+
+### Community 28 - "extract-vector.mjs"
+Cohesion: 0.28
+Nodes (13): @napi-rs/canvas@^1.2.1, @napi-rs/canvas, distance(), extract(), label(), main(), rectangles(), renderMask() (+5 more)
+
+### Community 29 - "ui.test.tsx"
+Cohesion: 0.27
+Nodes (4): downloadBlob(), ErrorBoundary, Props, Single()
+
+### Community 30 - "filtersStore.ts"
+Cohesion: 0.14
+Nodes (23): CategoryFilter, Filters, FlagFilter, parseBudgetInput(), parseFloorInput(), pickSingleBuilding(), RoomsFilter, toggleIn() (+15 more)
+
+### Community 31 - "Apartments page & building elevation"
+Cohesion: 0.22
+Nodes (12): ApartmentsPage(), unitsOnFloor(), ApartmentList(), BuildingElevation(), BuildingElevationProps, UnitTile(), SiteMap(), Legend() (+4 more)
+
+### Community 32 - "Site map & selectors"
 Cohesion: 0.25
-Nodes (12): Orientation, PlanModel, ApartmentViewer(), ApartmentViewerProps, isWebGLAvailable(), SceneHandle, SceneOptions, ViewMode (+4 more)
+Nodes (11): react, SITE_H, SITE_IMAGE, SITE_PTS, SITE_W, BuildingHotspot(), BuildingHotspotProps, SiteImage() (+3 more)
 
-### Community 26 - "ESLint config & layer rules"
+### Community 33 - "apartmentModel.ts"
+Cohesion: 0.19
+Nodes (19): three@^0.187.0, three, hitsWall(), startPoint(), addEnvironment(), addNorthMarker(), applyNeutralLight(), applySun() (+11 more)
+
+### Community 34 - "Runtime dependencies"
+Cohesion: 0.07
+Nodes (27): dependencies, @fontsource/assistant@^5.3.0, @fontsource/frank-ruhl-libre@^5.3.0, hono@^4.13.23, @hono/node-server@^2.1.11, @radix-ui/react-dialog@^1.3.1, @radix-ui/react-direction@^1.2.0, @radix-ui/react-tabs@^1.2.1 (+19 more)
+
+### Community 35 - "ApartmentViewer.tsx"
+Cohesion: 0.23
+Nodes (13): PlanModel, ApartmentModel, ApartmentViewer(), ApartmentViewerProps, isWebGLAvailable(), SceneHandle, SceneOptions, ViewMode (+5 more)
+
+### Community 36 - "loadDataset.ts"
+Cohesion: 0.39
+Nodes (4): DATASET_URL, DatasetLoadError, fetchDataset(), LoadOptions
+
+### Community 37 - "ESLint config & layer rules"
 Cohesion: 0.12
 Nodes (14): @eslint/js@^9.39.5, eslint-plugin-import@^2.32.0, eslint-plugin-jsx-a11y@^6.10.2, eslint-plugin-react-hooks@^7.1.1, eslint-plugin-react-refresh@^0.5.8, globals@^17.14.0, typescript-eslint@^8.74.0, @eslint/js (+6 more)
 
-### Community 27 - "panZoom.test.ts"
-Cohesion: 0.31
-Nodes (15): clampView(), fitScale(), fitView(), focusView(), MAX_ZOOM, panBy(), relativeZoom(), Size (+7 more)
+### Community 38 - "floor-plans/index.tsx"
+Cohesion: 0.25
+Nodes (16): BuildingPlansPage(), readPlanParams(), useSetPlanParams(), useSetSheetTab(), PlansTab(), LazyBrowser, PlanBrowser(), Status() (+8 more)
 
-### Community 28 - "Legacy golden-fixture generator"
-Cohesion: 0.10
-Nodes (13): { status }, vitest, app, bootAt, context, data, dest, elements (+5 more)
+### Community 39 - "SchematicTab.tsx"
+Cohesion: 0.16
+Nodes (16): hasPlanModel(), ModelState, PlanModelStage(), SchematicStage(), SchematicTab(), SourceBadge(), usePlanModel(), VIEW_ITEMS (+8 more)
 
-### Community 29 - "BuildingTab.tsx"
-Cohesion: 0.18
-Nodes (16): gaugePosition(), getInsights(), outdoorName(), sameFloorUnits(), BuildingTab(), InsightsTab(), PriceGauge(), getGaugeLabels() (+8 more)
-
-### Community 30 - "SunControls.tsx"
-Cohesion: 0.14
-Nodes (22): mod(), dirName(), DIRS, ORIENTATIONS, formatSolarHour(), HAIFA_LAT, SEASON_KEYS, SeasonKey (+14 more)
-
-### Community 31 - "Automatic furniture placement"
+### Community 40 - "furnish.mjs"
 Cohesion: 0.27
 Nodes (12): along(), bboxOf(), behind(), furnish(), grow(), insideUnion(), largest(), OPP (+4 more)
 
-### Community 32 - "main.tsx"
-Cohesion: 0.20
-Nodes (7): @fontsource/assistant@^5.3.0, @fontsource/frank-ruhl-libre@^5.3.0, react-dom@^19.3.1, @fontsource/assistant, @fontsource/frank-ruhl-libre, react-dom, root
+### Community 41 - "manifest.ts"
+Cohesion: 0.16
+Nodes (13): buildManifest(), floorPlanManifest, generatedSchema, GeneratedSheets, pageSchema, point, SheetMap, sheetMapSchema (+5 more)
 
-### Community 33 - "he.ts"
-Cohesion: 0.19
-Nodes (12): floorName(), unitsOnFloor(), BuildingElevation(), BuildingElevationProps, UnitTile(), UnitTileProps, APARTMENT_HEAD, Strings (+4 more)
-
-### Community 34 - "helpers.mjs"
-Cohesion: 0.23
-Nodes (13): expectedRead(), FIXTURE_WORKBOOK, LOADED_AT, realLoadSet(), realSheets(), realWorkbookBuffer(), workbookBuffer(), memory() (+5 more)
-
-### Community 35 - "run.mjs"
+### Community 42 - "Playwright e2e"
 Cohesion: 0.18
-Nodes (10): DEFAULT_WORKBOOK, ENV_FILE, loadConfig(), extractFile(), extractWorkbook(), runEtl(), config, file (+2 more)
+Nodes (6): Row, HEADER, @axe-core/playwright@^4.14.1, @playwright/test@^1.65.1, @axe-core/playwright, @playwright/test
 
-### Community 36 - "schematic.ts"
-Cohesion: 0.19
-Nodes (12): r1(), ApartmentLayout, ASPECT, LAYOUT, LayoutCell, layoutFor(), layoutKey(), LayoutRoom (+4 more)
+### Community 43 - "build-measured.mjs"
+Cohesion: 0.31
+Nodes (9): area(), buildModel(), checkSpec(), labelPoint(), main(), OUT_DIR, overlap(), ROOT (+1 more)
 
-### Community 39 - "capture-screenshots.mjs"
-Cohesion: 0.20
-Nodes (5): HEADER, @axe-core/playwright@^4.14.1, @playwright/test@^1.65.1, @axe-core/playwright, @playwright/test
-
-### Community 41 - "Prettier config"
+### Community 44 - "Prettier config"
 Cohesion: 0.40
 Nodes (4): endOfLine, printWidth, singleQuote, trailingComma
 
-### Community 43 - "ChipGroup.tsx"
-Cohesion: 0.11
-Nodes (23): hasPlanModel(), loadPlanModel(), isOrientation(), PlanRoomsTable(), ModelState, PlanModelStage(), SchematicStage(), SchematicTab() (+15 more)
+### Community 45 - "NotesTab.test.tsx"
+Cohesion: 0.28
+Nodes (5): group(), noteBox(), openNotes(), T5C, typeBox()
 
-### Community 44 - "ref_node_fs"
-Cohesion: 0.13
-Nodes (8): outDir, root, viewports, dist, html, initial, sourceFiles(), SRC
+### Community 47 - "selectors.ts"
+Cohesion: 0.22
+Nodes (10): NotFoundPage(), ExportButton(), MyListPage(), BuildingsTable(), loadedAtLabel(), ProjectDataPage(), SourceInfo(), EmptyState() (+2 more)
+
+### Community 48 - "renderApp.tsx"
+Cohesion: 0.17
+Nodes (10): react-router, @testing-library/user-event, App(), Providers(), AppRoutes(), startApp(), HEADER, root (+2 more)
+
+### Community 50 - "panZoom.test.ts"
+Cohesion: 0.31
+Nodes (15): clampView(), fitScale(), fitView(), focusView(), MAX_ZOOM, panBy(), relativeZoom(), Size (+7 more)
+
+### Community 51 - "pipeline.mjs"
+Cohesion: 0.26
+Nodes (10): applyBalconyDirections(), BALCONY_HEADERS, DIRECTIONS, parseBalconyCsv(), readBalconyFile(), splitCsvLine(), extractFile(), extractWorkbook() (+2 more)
+
+### Community 52 - "he.ts"
+Cohesion: 0.16
+Nodes (14): r1(), ApartmentLayout, ASPECT, LAYOUT, LayoutCell, layoutFor(), layoutKey(), LayoutRoom (+6 more)
+
+### Community 53 - "filters.ts"
+Cohesion: 0.18
+Nodes (14): BALCONY_FILTERS, CATEGORY_FILTERS, FLAG_FILTERS, ROOM_FILTERS, STORAGE_FILTERS, BALCONY_DIRECTIONS, BALCONY_ITEMS, CATEGORY_ITEMS (+6 more)
+
+### Community 54 - "floorPlans.ts"
+Cohesion: 0.22
+Nodes (14): adjacentSheet(), apartmentsOnSheet(), AptKey, buildingsWithPlans(), coverageReport(), floorOnSheet(), ResolvedPlan, resolveSheet() (+6 more)
+
+### Community 55 - "notes.mjs"
+Cohesion: 0.26
+Nodes (11): aptKey(), NoteReadOnlyError, planNoteChange(), positiveInt(), validateNoteChange(), APARTMENTS, apply(), locked() (+3 more)
+
+### Community 56 - "ApartmentSheet.tsx"
+Cohesion: 0.21
+Nodes (12): categoryLabel(), ApartmentSheet(), SheetHeader(), readSheetParams(), useCloseSheet(), StarIcon(), StarButton(), StarButtonProps (+4 more)
+
+### Community 57 - "plan-models/index.ts"
+Cohesion: 0.18
+Nodes (10): files, loadPlanModel(), MIRRORED, MODELLED, planModelSchema, pt, rect, room (+2 more)
+
+### Community 58 - "golden.test.ts"
+Cohesion: 0.21
+Nodes (10): applyFilters(), countByBuilding(), matches(), sortApartments(), dataset, legacy, sorted(), LegacyFixture (+2 more)
+
+### Community 59 - "search.ts"
+Cohesion: 0.32
+Nodes (8): matchesTypeQuery(), normalizeCode(), parseTypeQuery(), planCode(), planCodes, typeSuggestions(), TypeSearchInput(), controlClasses
+
+### Community 60 - "filterSummary.ts"
+Cohesion: 0.25
+Nodes (8): DEFAULT_FILTERS, describeFilters(), describeSort(), describeSortLevel(), STORAGE_LABELS, SORT_PRESETS, SortLevel, SortSpec
+
+### Community 61 - "lint-staged"
+Cohesion: 0.67
+Nodes (3): lint-staged, *.{js,mjs,json,css,md,yml,html}, *.{ts,tsx}
 
 ## Knowledge Gaps
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -260,17 +355,17 @@ Nodes (8): outDir, root, viewports, dist, html, initial, sourceFiles(), SRC
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `PlanBrowser.tsx`, `helpers.mjs`, `Workbook import/export (xlsx table, parse, My List)`, `planModelScene.ts`, `Plan-model schema (Zod) & model registry tests`, `transform.mjs`, `sort.ts`, `types.ts`, `ref_node_fs`, `ChipGroup.tsx`, `Dev dependencies (tooling, testing, PDF)`, `app.test.mjs`, `package.json metadata, types, lint-staged`, `he`, `panZoom.test.ts`, `Legacy golden-fixture generator`, `SunControls.tsx`?**
-  _High betweenness centrality (0.234) - this node is a cross-community bridge._
-- **Should `PlanBrowser.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08953418027828192 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `selectors.ts` to `floor-plans/index.tsx`, `he.ts`, `PlanBrowser.tsx`, `main.tsx`, `Workbook import/export (xlsx table, parse, My List)`, `Apartment detail navigation & sheet`, `sort.ts`, `ChipGroup.tsx`, `vitest`, `Runtime dependencies`, `selectors.ts`, `package.json metadata, types, lint-staged`, `he`, `3D scene: renderer, cameras, viewer component`, `panZoom.test.ts`, `SunControls.tsx`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
-- **Should `Workbook import/export (xlsx table, parse, My List)` be split into smaller, more focused modules?**
-  _Cohesion score 0.07740112994350283 - nodes in this community are weakly interconnected._
-- **Why does `scripts` connect `npm scripts` to `package.json metadata, types, lint-staged`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Should `TypeScript config` be split into smaller, more focused modules?**
+- **Why does `vitest` connect `renderApp.tsx` to `SunControls.tsx`, `Workbook export (xlsx table, results, My List)`, `format.ts`, `Plan-model schema (Zod) & room checks`, `types.ts`, `Data layer: logical schema & MySQL/memory adapters`, `My List store & persistence`, `format.ts`, `app.test.mjs`, `3D plan-model scene & furniture meshes`, `Dev dependencies (tooling, testing, PDF)`, `sort.ts`, `stores.test.ts`, `Read API server (Hono)`, `ref_node_fs`, `notesStore.ts`, `ETL workbook transform`, `package.json`, `ui.test.tsx`, `filtersStore.ts`, `apartmentModel.ts`, `loadDataset.ts`, `manifest.ts`, `NotesTab.test.tsx`, `renderApp.tsx`, `panZoom.test.ts`, `pipeline.mjs`, `floorPlans.ts`, `notes.mjs`, `golden.test.ts`, `search.ts`, `filterSummary.ts`?**
+  _High betweenness centrality (0.237) - this node is a cross-community bridge._
+- **Should `debug.mjs` be split into smaller, more focused modules?**
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `Site map & selectors` to `SunControls.tsx`, `Workbook export (xlsx table, results, My List)`, `PlanBrowser.tsx`, `useUiStore`, `format.ts`, `sort.ts`, `ApartmentSheet.tsx`, `stores.test.ts`, `notesStore.ts`, `package.json`, `ui.test.tsx`, `Apartments page & building elevation`, `Runtime dependencies`, `ApartmentViewer.tsx`, `floor-plans/index.tsx`, `SchematicTab.tsx`, `selectors.ts`, `renderApp.tsx`, `panZoom.test.ts`, `filters.ts`, `ApartmentSheet.tsx`, `search.ts`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Should `Workbook export (xlsx table, results, My List)` be split into smaller, more focused modules?**
+  _Cohesion score 0.06533646322378717 - nodes in this community are weakly interconnected._
+- **Why does `@napi-rs/canvas` connect `extract-vector.mjs` to `debug.mjs`, `Plan build script & MySQL test runner`, `package.json`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Should `format.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.11290322580645161 - nodes in this community are weakly interconnected._
+- **Should `TypeScript configs` be split into smaller, more focused modules?**
   _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
-- **Should `planModelScene.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.0946938775510204 - nodes in this community are weakly interconnected._

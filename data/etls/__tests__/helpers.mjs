@@ -12,6 +12,11 @@ export const FIXTURE_WORKBOOK = fileURLToPath(
   new URL('../../../fixtures/Almogim_Prices_rev1.xlsx', import.meta.url),
 );
 
+/** A frozen copy of data/files/balcony_directions.csv (D15 has only 4 of its 18 apartments). */
+export const FIXTURE_BALCONIES = fileURLToPath(
+  new URL('../../../fixtures/balcony_directions.csv', import.meta.url),
+);
+
 export const LOADED_AT = new Date('2026-01-02T03:04:05.678Z');
 
 /** The real workbook's bytes. */

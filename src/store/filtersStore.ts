@@ -11,6 +11,7 @@ import {
   toggleIn,
 } from '@/domain/filters';
 import { parseTypeQuery } from '@/domain/search';
+import type { BalconyDirection } from '@/domain/types';
 import {
   addSortLevel,
   moveSortLevel,
@@ -50,6 +51,7 @@ interface FiltersState {
   setCategory: (category: CategoryFilter) => void;
   toggleFlag: (flag: FlagFilter) => void;
   toggleStorageFloor: (floor: string) => void;
+  toggleBalconyDirection: (direction: BalconyDirection) => void;
   /** Replaces all sort levels with a quick-sort preset. */
   setSortPreset: (key: SortKey) => void;
   addSortLevel: () => void;
@@ -96,6 +98,8 @@ export const useFiltersStore = create<FiltersState>()((set) => {
     toggleFlag: (flag) => update((f) => ({ flags: toggleIn(f.flags, flag) })),
     toggleStorageFloor: (floor) =>
       update((f) => ({ storageFloors: toggleIn(f.storageFloors, floor) })),
+    toggleBalconyDirection: (d) =>
+      update((f) => ({ balconyDirections: toggleIn(f.balconyDirections, d) })),
     setSortPreset: (key) => update(() => ({ sort: SORT_PRESETS[key] })),
     addSortLevel: () => update((f) => ({ sort: addSortLevel(f.sort) })),
     removeSortLevel: (i) => update((f) => ({ sort: removeSortLevel(f.sort, i) })),

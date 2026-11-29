@@ -9,6 +9,10 @@ export const ENV_FILE = fileURLToPath(new URL('./.env', import.meta.url));
 export const DEFAULT_WORKBOOK = fileURLToPath(
   new URL('../files/Almogim_Prices_rev1.xlsx', import.meta.url),
 );
+/** Balcony directions merged into the apartments (core/balconies.mjs); skipped if missing. */
+export const DEFAULT_BALCONIES = fileURLToPath(
+  new URL('../files/balcony_directions.csv', import.meta.url),
+);
 
 /** @param {NodeJS.ProcessEnv} [env] */
 export function loadConfig(env = process.env) {
@@ -16,6 +20,8 @@ export function loadConfig(env = process.env) {
   return {
     target: env.ETL_TARGET ?? 'mysql',
     workbook: env.ETL_WORKBOOK ?? DEFAULT_WORKBOOK,
+    /** Empty ETL_BALCONIES turns the CSV off. */
+    balconies: env.ETL_BALCONIES ?? DEFAULT_BALCONIES,
     /** One block per adapter, passed to its factory as-is. */
     adapters: {
       mysql: {

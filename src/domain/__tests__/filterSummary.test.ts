@@ -14,6 +14,9 @@ describe('describeSort', () => {
       ]),
     ).toBe('חדרים (מהמעט להרבה), ואז קומה (מהגבוהה לנמוכה)');
     expect(describeSort(SORT_PRESETS.ppsqm)).toBe('מחיר למ״ר (מהזול ליקר)');
+    expect(describeSort([{ field: 'balcony', dir: 'asc' }])).toBe(
+      'כיוון מרפסת (צפון, מזרח, דרום, מערב)',
+    );
   });
 });
 
@@ -36,6 +39,7 @@ describe('describeFilters', () => {
         category: 'target',
         flags: ['pent'],
         storageFloors: ['קרקע', '-1'],
+        balconyDirections: ['S', 'W'],
         sort: SORT_PRESETS.priceD,
       }),
     );
@@ -48,6 +52,7 @@ describe('describeFilters', () => {
       ['סוג', 'מחיר מטרה'],
       ['מאפיינים', 'פנטהאוז'],
       ['קומת המחסן', 'קרקע, מינוס 1'],
+      ['כיוון מרפסת', 'דרום, מערב'],
       ['מיון', 'מחיר (מהיקר לזול)'],
     ]);
   });

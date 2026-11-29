@@ -2,7 +2,8 @@
 
 A Hebrew, right-to-left web app for choosing an apartment in the Almogim Haifa project: a clickable
 site map, filters, price comparison with similar apartments, a schematic 3D view with a sun
-simulation, and a personal priority list with Excel export.
+simulation, your own notes per apartment (stored in the database), and a personal priority list
+with Excel export.
 
 Built with React 19, TypeScript (strict), Vite, Zustand, React Router and Radix UI. The apartment
 data lives in a **MySQL** database: an ETL loads the contractor's price workbook into it, and a
@@ -10,6 +11,8 @@ small read API (Node, Hono) serves it to the site.
 
 ```
 data/files/*.xlsx ──npm run etl──▶ MySQL ──server/ (/api/dataset)──▶ the site
+                                   ▲                                  │
+                                   └──── /api/…/notes (PUT) ◀─────────┘  apartment notes
 ```
 
 ## Getting started
@@ -65,8 +68,14 @@ one adapter to `data/layer/adapters` that passes the shared contract tests; see
 [`data/etls/README.md`](data/etls/README.md).
 
 - **The URL holds the navigation state.** The views are `/`, `/my-list` and `/data`. Adding
-  `?apt=A1-3&tab=insights|building|schematic` to any of them opens the apartment sheet, so links
-  can be shared and Back closes the sheet.
+  `?apt=A1-3&tab=insights|plans|building|schematic|notes` to any of them opens the apartment sheet,
+  so links can be shared and Back closes the sheet.
+- **Apartment notes** (the sheet's **הערות** tab) are yes/no checkboxes such as "פיר אשפה צמוד
+  לדירה" and "נוף פתוח", each with "נכון לכל הדירות מטיפוס זה" to apply it to every apartment of
+  the plan type. Every click is saved to MySQL (`apartment_note`) through the API; ETL reruns keep
+  the notes. Both Excel exports get one כן/לא column per note. To add a note, add it to
+  `data/layer/noteKinds.mjs` and run `npm run etl`. See
+  [ADR 0009](docs/adr/0009-apartment-notes.md) and [the plan](plans/apartment-notes.md).
 - **The personal list is stored in `localStorage`** under the legacy key `almogim2181.v2`, in the
   legacy shape `{prio:[{id,note}], az:{id:deg}}`, so lists saved by the old site still load.
   Storage goes through a `MyListRepository` interface (`src/store/persistence`), so a server can
@@ -83,13 +92,16 @@ Decisions are recorded in [`docs/adr`](docs/adr). The migration plans are in
 ## Updating the data
 
 1. Edit `data/files/Almogim_Prices_rev1.xlsx` (or pass another file).
+   Balcony directions are in `data/files/balcony_directions.csv` (building, unit, direction);
+   the same run merges them into the apartments.
 2. `npm run etl`. The run validates the whole file first and lists every problem with its row;
    nothing is written unless the file is valid. A valid run replaces the project's data in one
    transaction (`npm run etl -- --dry-run` only validates).
 3. Reload the site. It shows the new data; nothing needs rebuilding.
 
 Users can also load an updated workbook at runtime from the **נתונים** tab. It is kept in memory
-only, for that session; "back to the database data" reloads from MySQL.
+only, for that session; "back to the database data" reloads from MySQL. An uploaded
+workbook has no balcony directions, so the direction filter is hidden until you go back.
 
 ## Testing strategy
 

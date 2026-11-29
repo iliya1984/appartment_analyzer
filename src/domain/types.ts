@@ -1,7 +1,9 @@
 /**
  * One row of the contractor's price workbook ("דירות" sheet), in column order:
  * [building, plot, unitNo, planType, saleType, floor, rooms, area, outdoorArea, storageArea,
- *  parking, isTargetPrice (1|0), price | null, storageNo, storageFloor]
+ *  parking, isTargetPrice (1|0), price | null, storageNo, storageFloor, balconyDirection?]
+ * balconyDirection comes from the database (the ETL merges data/files/balcony_directions.csv);
+ * rows parsed from an uploaded workbook have none.
  */
 export type RawRow = readonly [
   building: string,
@@ -19,7 +21,13 @@ export type RawRow = readonly [
   price: number | null,
   storageNo: string,
   storageFloor: string,
+  balconyDirection?: BalconyDirection | null | undefined,
 ];
+
+/** The balcony directions, in compass (clockwise) order. */
+export const BALCONY_DIRECTIONS = ['N', 'E', 'S', 'W'] as const;
+/** Compass direction the balcony faces, in clockwise order from north. */
+export type BalconyDirection = (typeof BALCONY_DIRECTIONS)[number];
 
 export interface ProjectMeta {
   /** Developer / contractor name. */
@@ -82,6 +90,8 @@ export interface Apartment {
   price: number | null;
   pricePerSqm: number | null;
   storage: StorageUnit;
+  /** Null when the database has no direction for the apartment. */
+  balconyDirection: BalconyDirection | null;
   isTopFloor: boolean;
   isBottomFloor: boolean;
   comparison: PeerComparison | null;

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { META, RAW } from '../../src/test/fixtures/apartments.fixture';
 import {
+  FIXTURE_BALCONIES,
   FIXTURE_WORKBOOK,
   realSheets,
   workbookBuffer,
@@ -15,6 +16,7 @@ import {
 import { runEtl } from '../../data/etls/core/pipeline.mjs';
 import { APARTMENTS_SHEET } from '../../data/etls/core/transform.mjs';
 import { createTarget } from '../../data/layer/adapters/index.mjs';
+import { NoteReadOnlyError } from '../../data/layer/notes.mjs';
 import { createApp } from '../app.mjs';
 import { loadConfig } from '../config.mjs';
 import { createRepository } from '../repository.mjs';
@@ -23,7 +25,7 @@ const quiet = () => {};
 
 async function loadedMemory() {
   const adapter = await createTarget('memory');
-  await runEtl({ file: FIXTURE_WORKBOOK, target: adapter });
+  await runEtl({ file: FIXTURE_WORKBOOK, balconyFile: FIXTURE_BALCONIES, target: adapter });
   return adapter;
 }
 
@@ -45,7 +47,16 @@ describe('read API (memory adapter)', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/application\/json/);
     const body = await res.json();
-    expect(body.rows).toEqual(RAW);
+    // The workbook columns, plus the balcony direction from the CSV (16th, null when unknown).
+    expect(body.rows.map((r) => r.slice(0, 15))).toEqual(RAW);
+    const dir = new Map(body.rows.map((r) => [`${r[0]}-${r[2]}`, r[15]]));
+    expect([dir.get('A1-1'), dir.get('A1-2'), dir.get('A1-4'), dir.get('D15-1')]).toEqual([
+      'N',
+      'W',
+      'S',
+      null,
+    ]);
+    expect(body.rows.filter((r) => r[15] !== null)).toHaveLength(392);
     expect(body.meta).toEqual({ ...META, file: 'Almogim_Prices_rev1.xlsx' });
     expect(body.source).toMatchObject({
       city: 'חיפה',
@@ -106,6 +117,160 @@ describe('read API (memory adapter)', () => {
   });
 });
 
+describe('notes API (memory adapter)', () => {
+  /** @type {import('hono').Hono} */
+  let app;
+  // D15 has the T-T5C apartments (12 in the fixture).
+  const t5c = RAW.filter((r) => r[3] === 'T-T5C');
+  const [first, second] = t5c;
+  if (!first || !second) throw new Error('fixture has no T-T5C apartments');
+  const url = (r, code = 'garbage_chute') =>
+    `/api/projects/2181/apartments/${r[0]}/${r[2]}/notes/${code}`;
+  const put = (path, body, headers = { 'Content-Type': 'application/json' }) =>
+    app.request(path, { method: 'PUT', headers, body: JSON.stringify(body) });
+
+  beforeAll(async () => {
+    app = createApp({
+      repository: createRepository(await loadedMemory(), { defaultLottery: 2181 }),
+      log: quiet,
+    });
+  });
+
+  it('lists the note kinds and starts with no notes, uncached', async () => {
+    const res = await app.request('/api/notes');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({
+      kinds: [
+        { code: 'garbage_chute', label: 'פיר אשפה צמוד לדירה' },
+        { code: 'open_view', label: 'נוף פתוח' },
+      ],
+      notes: [],
+    });
+    expect((await app.request('/api/projects/2181/notes')).status).toBe(200);
+    expect((await app.request('/api/projects/abc/notes')).status).toBe(400);
+  });
+
+  it('saves a note on one apartment and serves it back', async () => {
+    const res = await put(url(first, 'open_view'), { checked: true, appliesToPlanType: false });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      planType: 'T-T5C',
+      notes: [
+        {
+          building: first[0],
+          unit: first[2],
+          code: 'open_view',
+          appliesToPlanType: false,
+          readOnly: false,
+          value: null,
+        },
+      ],
+    });
+    const { notes } = await (await app.request('/api/notes')).json();
+    expect(notes).toEqual([
+      {
+        building: first[0],
+        unit: first[2],
+        code: 'open_view',
+        appliesToPlanType: false,
+        readOnly: false,
+        value: null,
+      },
+    ]);
+    await put(url(first, 'open_view'), { checked: false, appliesToPlanType: false });
+    expect((await (await app.request('/api/notes')).json()).notes).toEqual([]);
+  });
+
+  it('a type-wide change answers with every apartment of the type', async () => {
+    const on = await (await put(url(second), { checked: true, appliesToPlanType: true })).json();
+    expect(on.planType).toBe('T-T5C');
+    expect(on.notes).toHaveLength(t5c.length);
+    expect(on.notes.every((n) => n.appliesToPlanType)).toBe(true);
+    const { notes } = await (await app.request('/api/notes')).json();
+    expect(notes).toHaveLength(t5c.length);
+
+    // Unchecking the type box on `first` keeps the note there only.
+    const own = await (await put(url(first), { checked: true, appliesToPlanType: false })).json();
+    expect(own.notes).toEqual([
+      {
+        building: first[0],
+        unit: first[2],
+        code: 'garbage_chute',
+        appliesToPlanType: false,
+        readOnly: false,
+        value: null,
+      },
+    ]);
+    await put(url(first), { checked: false, appliesToPlanType: false });
+  });
+
+  it('rejects bad input', async () => {
+    const ok = { checked: true, appliesToPlanType: false };
+    expect((await put(url(first), ok, { 'Content-Type': 'text/plain' })).status).toBe(415);
+    expect((await put(url(first), ok, {})).status).toBe(415);
+    expect(
+      (
+        await app.request(url(first), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{not json',
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await app.request(url(first), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...ok, pad: 'x'.repeat(2000) }),
+        })
+      ).status,
+    ).toBe(413);
+    expect((await put(url(first), { checked: false, appliesToPlanType: true })).status).toBe(400);
+    expect((await put(url(first), { checked: 1, appliesToPlanType: false })).status).toBe(400);
+    expect((await put(url(first, 'Bad-Code'), ok)).status).toBe(400);
+    expect((await put('/api/projects/2181/apartments/D15/0/notes/open_view', ok)).status).toBe(400);
+    expect((await put('/api/projects/2181/apartments/D15/999/notes/open_view', ok)).status).toBe(
+      404,
+    );
+    expect((await put(url(first, 'no_such_note'), ok)).status).toBe(404);
+    expect((await put('/api/projects/999/apartments/D15/1/notes/open_view', ok)).status).toBe(404);
+    expect((await (await app.request('/api/notes')).json()).notes).toEqual([]);
+  });
+
+  it('answers 409 when the change would touch a read-only note', async () => {
+    const repository = createRepository(await loadedMemory(), { defaultLottery: 2181 });
+    repository.changeNote = async () => {
+      throw new NoteReadOnlyError('Note "open_view" is read-only on D15-1');
+    };
+    const locked = createApp({ repository, log: quiet });
+    const res = await locked.request(url(first, 'open_view'), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ checked: false, appliesToPlanType: false }),
+    });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'Note "open_view" is read-only on D15-1' });
+  });
+
+  it('keeps the notes over an ETL rerun', async () => {
+    const adapter = await loadedMemory();
+    const own = createApp({
+      repository: createRepository(adapter, { defaultLottery: 2181 }),
+      log: quiet,
+    });
+    await own.request(url(first), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ checked: true, appliesToPlanType: true }),
+    });
+    await runEtl({ file: FIXTURE_WORKBOOK, target: adapter });
+    const { notes } = await (await own.request('/api/notes')).json();
+    expect(notes).toHaveLength(t5c.length);
+  });
+});
+
 describe('read API when the database is down', () => {
   const failing = () => {
     let up = false;
@@ -129,6 +294,16 @@ describe('read API when the database is down', () => {
       log,
     });
     expect((await app.request('/api/dataset')).status).toBe(503);
+    expect((await app.request('/api/notes')).status).toBe(503);
+    expect(
+      (
+        await app.request('/api/projects/2181/apartments/D15/1/notes/open_view', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ checked: true, appliesToPlanType: false }),
+        })
+      ).status,
+    ).toBe(503);
     const health = await app.request('/api/health');
     expect(health.status).toBe(503);
     expect((await health.json()).error).toMatch(/ECONNREFUSED/);
@@ -137,7 +312,7 @@ describe('read API when the database is down', () => {
     bringUp();
     expect((await app.request('/api/health')).status).toBe(200);
     expect((await app.request('/api/dataset')).status).toBe(404); // reachable, no such project
-    expect(adapter.open).toHaveBeenCalledTimes(3); // retried after each failure, then kept
+    expect(adapter.open).toHaveBeenCalledTimes(5); // retried after each failure, then kept
   });
 });
 
@@ -173,6 +348,6 @@ describe('server config', () => {
     const c = loadConfig({ MYSQL_USER: 'from_env' }, file);
     expect(c).toMatchObject({ port: 9000, source: 'mysql', lottery: 2181 });
     expect(c.adapters.mysql).toMatchObject({ user: 'from_env', password: 'secret' });
-    expect(loadConfig({}, join(tmpdir(), 'missing.env')).adapters.mysql.user).toBe('aa_reader');
+    expect(loadConfig({}, join(tmpdir(), 'missing.env')).adapters.mysql.user).toBe('aa_api');
   });
 });

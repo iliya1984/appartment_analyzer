@@ -16,15 +16,23 @@
  *   Connects for reading only: no DDL, nothing is created. Throws if the database or the ETL
  *   schema is missing or has another SCHEMA_VERSION. The read API calls it instead of ensureSchema.
  * @property {(options: { recreate?: boolean }) => Promise<void>} ensureSchema
- *   Creates the database (if the engine has one) and every table of model.mjs if missing.
- *   With recreate, drops the ETL tables first. Throws if an existing schema has another
- *   SCHEMA_VERSION.
+ *   Creates the database (if the engine has one) and every table of model.mjs if missing
+ *   (TABLES and USER_TABLES), and upserts the note catalogue (noteKinds.mjs). With recreate,
+ *   drops the ETL tables (TABLES) first; USER_TABLES are never dropped. Throws if an existing
+ *   schema has another SCHEMA_VERSION or USER_SCHEMA_VERSION.
  * @property {(set: import('../model.mjs').LoadSet) => Promise<{ buildings: number, apartments: number }>} replaceProject
  *   Atomically replaces everything stored for set.project.lottery_no with the load set: on any
  *   error nothing changes.
  * @property {(lotteryNo: number) => Promise<{ project: object, buildings: object[], apartments: object[] } | null>} readProject
  *   Reads a project back in canonical form (see recordFromDb), buildings by display_order and
  *   apartments by source_row. The read API serves it.
+ * @property {(lotteryNo: number) => Promise<{ kinds: import('../noteKinds.mjs').NoteKind[], notes: import('../notes.mjs').EffectiveNote[] }>} readNotes
+ *   The note catalogue by display_order (active kinds only) and the project's notes as the site
+ *   sees them (notes.mjs effectiveNotes over the current apartments).
+ * @property {(change: import('../notes.mjs').NoteChange) => Promise<{ planType: string, notes: import('../notes.mjs').EffectiveNote[] }>} changeNote
+ *   Applies one checkbox change atomically (notes.mjs planNoteChange) and returns the effective
+ *   notes of that kind for every apartment of the apartment's plan type. Throws
+ *   NoteNotFoundError for an unknown apartment or an unknown / inactive kind.
  * @property {(run: { started_at: Date, source_file: string, source_sha256: string, target: string }) => Promise<number>} startRun
  * @property {(id: number, result: object) => Promise<void>} finishRun
  * @property {(limit?: number) => Promise<object[]>} listRuns  newest first

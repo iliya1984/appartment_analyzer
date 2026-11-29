@@ -69,7 +69,9 @@ describe('transform: the real workbook', () => {
 
   it('round-trips to the rows the site used to ship (frozen fixture), row for row', () => {
     const payload = toDatasetPayload(set);
-    expect(payload.rows).toEqual(RAW);
+    // The 16th element (balcony direction) comes from the CSV, not the workbook.
+    expect(payload.rows.map((r) => r.slice(0, 15))).toEqual(RAW);
+    expect(payload.rows.every((r) => r[15] === null)).toBe(true);
     expect(payload.meta).toEqual({ ...META, file: 'real.xlsx' });
     expect(payload.source).toMatchObject({ city: 'חיפה', compoundNo: 73438 });
   });

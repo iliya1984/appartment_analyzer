@@ -7,7 +7,9 @@ import {
   toXlsxBlob,
   XLSX_MIME,
 } from '@/data/workbook/exportMyList';
+import { buildNotesSnapshot } from '@/domain/notes';
 import { dataset, row } from '@/test/factories';
+import { FIXTURE_NOTE_KINDS } from '@/test/fixtures/dataset';
 
 const d = dataset([
   row({ building: 'A1', unit: 1, price: 1_200_000, area: 100 }),
@@ -30,6 +32,33 @@ describe('buildExportTable', () => {
     expect(t.rows[0]?.[10]).toBe('לא פורסם');
     expect(t.rows[0]?.[11]).toBe('');
     expect(t.rows[1]?.[11]).toBe(12000);
+  });
+});
+
+describe('buildExportTable with notes', () => {
+  it('adds the note columns after הערות only when notes are given', () => {
+    const notes = buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
+      { apartmentId: 'A1-1', code: 'garbage_chute', appliesToPlanType: false, readOnly: false },
+    ]);
+    const t = buildExportTable(entries, d, notes);
+    expect(t.head.slice(-3)).toEqual(['הערות', 'פיר אשפה צמוד לדירה', 'נוף פתוח']);
+    expect(t.rows.map((r) => r.slice(-2))).toEqual([
+      ['לא', 'לא'],
+      ['כן', 'לא'],
+    ]);
+    expect(buildExportTable(entries, d)).toEqual(buildExportTable(entries, d, null));
+  });
+
+  it('writes the columns into the xlsx file', async () => {
+    const notes = buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
+      { apartmentId: 'A1-2', code: 'open_view', appliesToPlanType: true, readOnly: false },
+    ]);
+    const f = await exportMyList(entries, d, () => Promise.resolve(XLSX), notes);
+    const wb = XLSX.read(await f?.blob.arrayBuffer());
+    const ws = wb.Sheets[wb.SheetNames[0] ?? ''];
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(ws ?? {}, { header: 1 });
+    expect(rows[0]?.slice(-2)).toEqual(['פיר אשפה צמוד לדירה', 'נוף פתוח']);
+    expect(rows[1]?.slice(-2)).toEqual(['לא', 'כן']);
   });
 });
 
@@ -75,5 +104,19 @@ describe('exportMyList', () => {
     expect(f?.name).toBe('almogim-priorities.csv');
     expect(f?.blob.type).toBe('text/csv;charset=utf-8');
     expect(await f?.blob.text()).toContain('"עדיפות"');
+  });
+});
+
+describe('buildExportTable with balcony directions', () => {
+  it('adds "כיוון מרפסת" after the apartment columns only when the dataset has directions', () => {
+    const withDirs = dataset([
+      row({ building: 'A1', unit: 1, balcony: 'E' }),
+      row({ building: 'A1', unit: 2, balcony: null }),
+    ]);
+    const t = buildExportTable(entries, withDirs);
+    expect(t.head).toHaveLength(20);
+    expect(t.head.slice(-2)).toEqual(['כיוון מרפסת', 'הערות']);
+    expect(t.rows.map((r) => r.at(-2))).toEqual(['', 'מזרח']);
+    expect(buildExportTable(entries, d).head).not.toContain('כיוון מרפסת');
   });
 });

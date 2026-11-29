@@ -7,8 +7,12 @@
  *   npm run etl -- --recreate           drop and rebuild the ETL tables first
  *   npm run etl -- --target memory      any registered adapter
  *
+ * The balcony directions CSV (ETL_BALCONIES, default data/files/balcony_directions.csv) is merged
+ * into the apartments when the file exists.
+ *
  * Exit code 0 on success, 1 on a validation or load error (the database is left unchanged).
  */
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { adapterNames, createTarget } from '../layer/adapters/index.mjs';
@@ -36,6 +40,8 @@ if (values.help) {
 const config = loadConfig();
 const file = resolve(positionals[0] ?? config.workbook);
 const targetName = values.target ?? config.target;
+const balconyFile =
+  config.balconies && existsSync(config.balconies) ? resolve(config.balconies) : undefined;
 const started = performance.now();
 let target;
 
@@ -43,6 +49,7 @@ try {
   if (!values['dry-run']) target = await createTarget(targetName, config.adapters[targetName]);
   const { set, runId } = await runEtl({
     file,
+    balconyFile,
     target,
     dryRun: values['dry-run'],
     recreate: values.recreate,
@@ -54,6 +61,10 @@ try {
   console.log(
     `Rows      ${set.buildings.length} buildings, ${set.apartments.length} apartments (${targets} target-price)`,
   );
+  if (balconyFile) {
+    const known = set.apartments.filter((a) => a.balcony_direction).length;
+    console.log(`Balconies ${balconyFile}: ${known} of ${set.apartments.length} apartments`);
+  }
   for (const w of set.warnings) console.log(`Warning   ${w}`);
   const where =
     targetName === 'mysql' ? `${targetName}:${config.adapters.mysql.database}` : targetName;

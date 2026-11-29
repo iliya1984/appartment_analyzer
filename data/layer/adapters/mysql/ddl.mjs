@@ -2,7 +2,7 @@
  * MySQL DDL generated from the logical schema in data/layer/model.mjs.
  * This file and ./index.mjs are the only MySQL-specific code in the ETL.
  */
-import { TABLES } from '../../model.mjs';
+import { TABLES, USER_TABLES } from '../../model.mjs';
 
 /** Database and table names are interpolated into SQL, so only plain identifiers are allowed. */
 export function assertIdentifier(name) {
@@ -29,11 +29,31 @@ export function columnType(c) {
   return map(c);
 }
 
-export function createTableSql(t) {
-  const lines = t.columns.map(
-    (c) =>
-      `  ${q(c.name)} ${columnType(c)} ${c.nullable ? 'NULL' : 'NOT NULL'}${c.autoIncrement ? ' AUTO_INCREMENT' : ''}`,
+/** A column default as a SQL literal (only booleans and numbers are used). */
+function defaultSql(value) {
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  throw new Error(`Unsupported column default ${JSON.stringify(value)}`);
+}
+
+/** The column definition, as in CREATE TABLE and ALTER TABLE … ADD COLUMN. */
+export function columnSql(c) {
+  return (
+    `${q(c.name)} ${columnType(c)} ${c.nullable ? 'NULL' : 'NOT NULL'}` +
+    (c.default !== undefined ? ` DEFAULT ${defaultSql(c.default)}` : '') +
+    (c.autoIncrement ? ' AUTO_INCREMENT' : '')
   );
+}
+
+/** @param {{ name: string, columns: object[] }} t @param {string} column */
+export function addColumnSql(t, column) {
+  const c = t.columns.find((x) => x.name === column);
+  if (!c) throw new Error(`Unknown column ${t.name}.${column}`);
+  return `ALTER TABLE ${q(t.name)} ADD COLUMN ${columnSql(c)}`;
+}
+
+export function createTableSql(t) {
+  const lines = t.columns.map((c) => `  ${columnSql(c)}`);
   lines.push(`  PRIMARY KEY (${t.primaryKey.map(q).join(', ')})`);
   for (const ix of t.indexes ?? [])
     lines.push(`  KEY ${q(ix.name)} (${ix.columns.map(q).join(', ')})`);
@@ -86,9 +106,21 @@ GROUP BY b.lottery_no, b.code, b.plot, b.units, b.declared_units, b.declared_tar
   b.declared_avg_area, b.display_order
 ORDER BY b.lottery_no, b.display_order`,
   },
+  {
+    // The notes with their description (the label is stored once, in note_kind).
+    name: 'v_apartment_note',
+    sql: `CREATE OR REPLACE VIEW \`v_apartment_note\` AS
+SELECT
+  CONCAT(n.building_code, '-', n.unit_no) AS apartment_id,
+  n.lottery_no, n.building_code, n.unit_no, n.note_code, k.label, n.applies_to_plan_type,
+  n.plan_type, n.is_read_only, n.value, n.updated_at
+FROM apartment_note n
+JOIN note_kind k ON k.code = n.note_code`,
+  },
 ];
 
-export const createStatements = () => TABLES.map(createTableSql);
+export const createStatements = () => [...TABLES, ...USER_TABLES].map(createTableSql);
+/** What --recreate drops: the views and the ETL tables. USER_TABLES are never dropped. */
 export const dropStatements = () => [
   ...VIEWS.map((v) => `DROP VIEW IF EXISTS ${q(v.name)}`),
   ...[...TABLES].reverse().map((t) => `DROP TABLE IF EXISTS ${q(t.name)}`),

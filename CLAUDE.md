@@ -3,8 +3,9 @@
 Hebrew, right-to-left single-page app for choosing an apartment in the **Almogim Haifa** project
 (lottery 2181, 406 apartments, 15 buildings). React 19 + TypeScript (strict), Vite 8, Zustand,
 React Router, Radix UI, three.js (3D), SheetJS (xlsx). The apartment data lives in **MySQL**: the ETL
-(`data/etls`) loads the contractor's workbook into it, and a small read API (`server/`, Hono) serves
-it to the SPA. `apartments.data.ts` is retired (see [ADR 0008](docs/adr/0008-mysql-data-source.md)
+(`data/etls`) loads the contractor's workbook into it, and a small API (`server/`, Hono) serves
+it to the SPA. The API also stores the user's apartment notes (its only write; see
+[ADR 0009](docs/adr/0009-apartment-notes.md)). `apartments.data.ts` is retired (see [ADR 0008](docs/adr/0008-mysql-data-source.md)
 and [plans/mysql-migration.md](plans/mysql-migration.md)). User-facing
 docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); feature plans are in
 [plans/](plans).
@@ -15,7 +16,8 @@ docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); featu
   `export PATH="/c/Users/pc/AppData/Local/nodejs-portable:$PATH";` (Git Bash), then use `npm` / `npx`.
 - There is no Python. Write files with the editor tools instead of Python scripts.
 - MySQL 8.4 runs as the Windows service `MySQL84` on `127.0.0.1:3306`. The ETL's (write) credentials
-  are in `data/etls/.env`; the API's read-only user `aa_reader` is in `server/.env`. Both files are
+  are in `data/etls/.env`; the API's user `aa_api` (SELECT on everything, writes on
+  `apartment_note` only) is in `server/.env`. Both files are
   git-ignored; never print or commit them.
 - The user writes in Hebrew. Answer in the language they use, and keep code, comments and commits
   in English.
@@ -60,14 +62,32 @@ Outside `src/` (plain Node ESM, JSDoc):
 ```
 data/etls/   ETL: workbook → validate/normalize → data layer (npm run etl)
 data/layer/  shared data layer: logical schema (model.mjs), adapters (mysql, memory), rawRows.mjs
-server/      read API + static site (Hono): /api/health, /api/dataset, /api/projects/:lottery/dataset
+server/      API + static site (Hono): /api/health, /api/dataset, /api/projects/:lottery/dataset,
+             GET /api/notes, PUT /api/projects/:lottery/apartments/:building/:unit/notes/:code
 ```
 
 Data flow: Excel → `npm run etl` → MySQL → `server/` → `fetchDataset()` → `datasetStore`. The store
 starts `idle`; `app/DataGate` loads on start and renders the routes only when `ready`, so components
-always get a loaded `Dataset`. The API returns `{ meta, rows: RawRow[], source }` (the old
+always get a loaded `Dataset`. Then `notesStore` loads the apartment notes in the background
+(`/api/notes`; never blocks the app); the `הערות` tab saves each click with an optimistic update. The API returns `{ meta, rows: RawRow[], source }` (the old
 `apartments.data.ts` shape), validated by `domain/datasetPayload.ts`. Another database = one adapter
 in `data/layer/adapters` passing the contract suite; nothing else changes.
+
+Apartment notes: `USER_TABLES` in `data/layer/model.mjs` (`note_kind`, `apartment_note`) are user
+data. `--recreate` never drops them, `apartment_note` has no FK to `apartment` (ETL reruns delete and
+reinsert apartments), and schema changes to them must be additive migrations
+(`USER_SCHEMA_VERSION`). The type-wide rules live in `data/layer/notes.mjs` and are mirrored in
+`src/domain/notes.ts`; change both together. `apartment_note.is_read_only` (set by hand in
+MySQL) locks a note: the API refuses (409) any change that would touch it, and the tab disables
+those checkboxes. `apartment_note.value` (optional text, set in MySQL) is shown under the note in the tab.
+
+Balcony directions: the ETL merges `data/files/balcony_directions.csv` into
+`apartment.balcony_direction` (N / E / S / W, null when unknown; `data/etls/core/balconies.mjs`).
+The API sends it as an optional 16th `RawRow` element, so 15-element rows (the frozen fixture, an
+uploaded workbook) still load with no direction. The site uses it in the filter (hidden when no
+apartment has one), the sort (`balcony`, compass order), card tags, the insights facts and the
+exports (a column only when known). `fixtures/balcony_directions.csv` is the frozen copy used by
+tests and the e2e server; `fixtureDatasetWithBalconies` is the fixture with directions.
 
 Rules that bite:
 
@@ -159,7 +179,11 @@ Use it before grepping:
   read API's fetch). App code may never import `@/test/*` (`app/__tests__/dataSource.test.ts`).
   Editing the live workbook in `data/files` never breaks tests.
 - MySQL tests run only with `ETL_TEST_MYSQL=1` (`npm run etl:test:mysql`); they use throwaway
-  `<db>_test` databases, and the API tests only read, as `aa_reader`.
+  `<db>_test` databases. The API tests run on the real database as `aa_api`; they write only a
+  probe note for a lottery that does not exist, and remove it.
+- `renderApp()` starts the notes store as loaded with no notes; `stubApi()` answers `/api/notes`
+  too. Run Prettier from the repo root: from `src/` it misses `.prettierignore` and reformats the
+  frozen fixture.
 - **Golden master:** `fixtures/legacy-derived.json` holds the legacy site's derived numbers and
   sort orders. `domain/__tests__/golden.test.ts` must keep passing, so do not change preset sort
   semantics.

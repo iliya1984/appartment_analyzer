@@ -6,8 +6,9 @@ import { Providers } from '@/app/providers';
 import { AppRoutes } from '@/app/routes';
 import { activateDataset } from '@/store/actions';
 import { useMyListStore } from '@/store/myListStore';
+import { useNotesStore } from '@/store/notesStore';
 import { useUiStore } from '@/store/uiStore';
-import { FIXTURE_SOURCE, fixtureDataset } from './fixtures/dataset';
+import { emptyNotes, FIXTURE_SOURCE, fixtureDataset } from './fixtures/dataset';
 
 /** Exposes the current URL to tests. */
 export const currentLocation = { pathname: '', search: '' };
@@ -18,11 +19,17 @@ function LocationProbe() {
   return null;
 }
 
-/** Resets every store to a clean state, with the fixture as the loaded database data. */
+/** Resets every store to a clean state, with the fixture as the loaded database data (no notes). */
 export function resetStores() {
   activateDataset(fixtureDataset, { kind: 'database', ...FIXTURE_SOURCE });
   useMyListStore.setState({ entries: [], orientation: {} });
   useUiStore.setState({ lastSheetTab: 'insights', noticeDismissed: false, toast: null });
+  useNotesStore.setState({
+    status: 'ready',
+    error: null,
+    snapshot: emptyNotes(),
+    pending: new Set(),
+  });
 }
 
 /** Renders the full app at `url` (routes, layout, sheet). */

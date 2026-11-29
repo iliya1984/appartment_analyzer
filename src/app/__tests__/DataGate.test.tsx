@@ -6,7 +6,7 @@ import { Providers } from '@/app/providers';
 import { AppRoutes } from '@/app/routes';
 import { EMPTY_DATASET, useDatasetStore } from '@/store/datasetStore';
 import { useMyListStore } from '@/store/myListStore';
-import { fixturePayload, stubApi } from '@/test/fixtures/dataset';
+import { fixturePayload, requestUrl, stubApi } from '@/test/fixtures/dataset';
 
 /** The app as it starts in the browser: nothing loaded yet. */
 function startApp(url = '/') {
@@ -30,7 +30,8 @@ describe('loading the apartments from the database (DataGate)', () => {
     startApp();
     expect(screen.getByRole('status')).toHaveTextContent('טוען את נתוני הדירות…');
     expect(await screen.findByText(/הגרלה 2181 · 406 דירות · 15 בניינים/)).toBeInTheDocument();
-    expect(api).toHaveBeenCalledTimes(1);
+    // The apartments, then the notes in the background.
+    expect(api.mock.calls.map(([url]) => requestUrl(url))).toEqual(['/api/dataset', '/api/notes']);
     expect(useDatasetStore.getState().source).toMatchObject({
       kind: 'database',
       sourceFile: fixturePayload.source.sourceFile,

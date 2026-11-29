@@ -7,9 +7,10 @@
  */
 
 /**
- * @typedef {[string, number, number, string, string, number, number, number, number, number, number, 0 | 1, number | null, string, string]} RawRow
+ * @typedef {[string, number, number, string, string, number, number, number, number, number, number, 0 | 1, number | null, string, string, ('N' | 'E' | 'S' | 'W' | null)?]} RawRow
  *   [building, plot, unit, planType, saleType, floor, rooms, area, outdoor, storageArea, parking,
- *    target, price, storageNo, storageFloor]
+ *    target, price, storageNo, storageFloor, balconyDirection]
+ *   balconyDirection was added later and is optional, so 15-element rows (the old shape) still load.
  *
  * @typedef {object} DatasetPayload
  * @property {{ dev: string, lottery: number, base: number, file: string }} meta
@@ -43,6 +44,7 @@ export function toDatasetPayload({ project, buildings, apartments }) {
       a.price ?? null,
       a.storage_no ?? '',
       a.storage_floor ?? '',
+      a.balcony_direction ?? null,
     ]);
   });
   return {

@@ -7,7 +7,9 @@ import {
   isoDate,
 } from '@/data/workbook/exportApartments';
 import { applyFilters, DEFAULT_FILTERS, type Filters } from '@/domain/filters';
+import { buildNotesSnapshot } from '@/domain/notes';
 import { dataset, row } from '@/test/factories';
+import { FIXTURE_NOTE_KINDS } from '@/test/fixtures/dataset';
 
 const d = dataset([
   row({ building: 'A1', unit: 1, rooms: 5, floor: 1, plan: 'T-T5A', price: 1_800_000 }),
@@ -36,6 +38,21 @@ describe('buildResultsTable', () => {
       [2, 'A1', 1, '✓'],
     ]);
     expect(t.autofilter).toBe(true);
+  });
+
+  it('adds one כן/לא column per note, headed by its description', () => {
+    const notes = buildNotesSnapshot(FIXTURE_NOTE_KINDS, [
+      { apartmentId: 'A1-1', code: 'open_view', appliesToPlanType: true, readOnly: false },
+      { apartmentId: 'B2-3', code: 'garbage_chute', appliesToPlanType: false, readOnly: false },
+    ]);
+    const t = buildResultsTable(list, new Set(['A1-1']), notes);
+    expect(t.head).toHaveLength(21);
+    expect(t.head.slice(-3)).toEqual(['ברשימה שלי', 'פיר אשפה צמוד לדירה', 'נוף פתוח']);
+    expect(t.rows.map((r) => [r[1], r[2], ...r.slice(-2)])).toEqual([
+      ['B2', 3, 'כן', 'לא'],
+      ['A1', 1, 'לא', 'כן'],
+    ]);
+    expect(buildResultsTable(list, new Set(), null).head).toHaveLength(19);
   });
 
   it('writes "not published" for missing prices', () => {

@@ -24,6 +24,8 @@ export function loadConfig(env = process.env, envFile = ENV_FILE) {
     lottery: Number(get('API_LOTTERY') ?? 2181),
     /** The memory source loads this workbook through the ETL at start-up. */
     seedWorkbook: resolve(ROOT, get('API_SEED_WORKBOOK') ?? 'fixtures/Almogim_Prices_rev1.xlsx'),
+    /** …and merges these balcony directions into it (frozen copy of data/files/balcony_directions.csv). */
+    seedBalconies: resolve(ROOT, get('API_SEED_BALCONIES') ?? 'fixtures/balcony_directions.csv'),
     /** The built SPA, served next to the API. */
     staticDir: resolve(ROOT, get('API_STATIC_DIR') ?? 'dist'),
     /** One block per adapter, passed to its factory as-is. */
@@ -31,7 +33,8 @@ export function loadConfig(env = process.env, envFile = ENV_FILE) {
       mysql: {
         host: get('MYSQL_HOST') ?? '127.0.0.1',
         port: Number(get('MYSQL_PORT') ?? 3306),
-        user: get('MYSQL_USER') ?? 'aa_reader',
+        // aa_api: SELECT on everything, INSERT/UPDATE/DELETE on apartment_note only.
+        user: get('MYSQL_USER') ?? 'aa_api',
         password: get('MYSQL_PASSWORD') ?? '',
         database: get('MYSQL_DATABASE') ?? 'appartment_analyzer',
       },

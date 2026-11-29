@@ -4,6 +4,7 @@ import type { Apartment, Dataset } from '@/domain/types';
 import { useDatasetStore } from './datasetStore';
 import { useFiltersStore } from './filtersStore';
 import { useMyListStore } from './myListStore';
+import { useNotesStore } from './notesStore';
 
 export const useDataset = (): Dataset => useDatasetStore((s) => s.dataset);
 
@@ -35,3 +36,7 @@ export function useMyListIds(): ReadonlySet<string> {
 }
 
 export const useMyListCount = (): number => useMyListStore((s) => s.entries.length);
+
+/** The notes of one apartment: code → state ('own' | 'type'); missing codes are 'off'. */
+export const useApartmentNotes = (id: string): ReadonlyMap<string, 'own' | 'type'> | undefined =>
+  useNotesStore((s) => s.snapshot.byApartment.get(id));

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ProjectMeta, RawRow } from './types';
+import { BALCONY_DIRECTIONS, type ProjectMeta, type RawRow } from './types';
 
 /** Zod 4 numbers already reject NaN and ±Infinity. */
 const finite = z.number();
@@ -21,6 +21,8 @@ export const rawRowSchema = z.tuple([
   finite.nullable(),
   z.string(),
   z.string(),
+  // balconyDirection: optional, so rows of the old 15-element shape still parse.
+  z.enum(BALCONY_DIRECTIONS).nullable().optional(),
 ]);
 
 const projectMetaSchema = z.object({

@@ -80,6 +80,16 @@ test.describe('search, multi-level sort and results export', () => {
     await expect(heading(page)).toContainText('(406)');
   });
 
+  test('filters and sorts by balcony direction (the API merges the CSV)', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'דרום', exact: true }).click();
+    await expect(heading(page)).toContainText('(116)');
+    await page.getByRole('combobox', { name: 'שדה מיון 1' }).selectOption('balcony');
+    await expect(page.locator('article').first()).toContainText('מרפסת לכיוון דרום');
+    await page.getByRole('button', { name: 'דרום', exact: true }).click();
+    await expect(page.locator('article').first()).toContainText('מרפסת לכיוון צפון');
+  });
+
   test('sorts by rooms, then floor from high to low', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('combobox', { name: 'שדה מיון 1' }).selectOption('rooms');
@@ -331,6 +341,7 @@ test.describe('layout and accessibility', () => {
     '/?apt=A1-1&tab=plans&pmode=building',
     '/buildings/A1/plans?floor=9',
     '/?apt=D15-5&tab=schematic',
+    '/?apt=A1-1&tab=notes',
   ]) {
     test(`no serious axe violations on ${path}`, async ({ page }) => {
       test.setTimeout(60_000); // WebGL pages render slowly on software GL in CI
@@ -353,5 +364,66 @@ test.describe('layout and accessibility', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('apartment notes', () => {
+  type Row = [string, number, number, string];
+
+  test('a type-wide note shows on every apartment of the type, after a reload and in the export', async ({
+    page,
+    request,
+  }, testInfo) => {
+    // Desktop and mobile share one server (and its in-memory notes): each uses its own plan type.
+    const { rows } = (await (await request.get('/api/dataset')).json()) as { rows: Row[] };
+    const counts = new Map<string, number>();
+    for (const r of rows) counts.set(r[3], (counts.get(r[3]) ?? 0) + 1);
+    const types = [...counts]
+      .filter(([, n]) => n >= 2)
+      .map(([t]) => t)
+      .sort();
+    const planType = types[testInfo.project.name === 'mobile' ? 1 : 0] ?? '';
+    const ofType = rows.filter((r) => r[3] === planType);
+    const [a, b] = ofType;
+    if (!a || !b) throw new Error(`no two apartments of ${planType}`);
+    const id = (r: Row) => `${r[0]}-${r[2]}`;
+    const group = () => page.getByRole('dialog').getByRole('group', { name: 'הערה: נוף פתוח' });
+    const note = () => group().getByRole('checkbox', { name: 'נוף פתוח' });
+    const typeWide = () => group().getByRole('checkbox', { name: /נכון לכל הדירות מטיפוס/ });
+
+    await page.goto(`/?apt=${id(a)}&tab=notes`);
+    await expect(typeWide()).toHaveAccessibleName(
+      `נכון לכל הדירות מטיפוס ${planType} (${ofType.length} דירות)`,
+    );
+    await typeWide().check();
+    await expect(note()).toBeChecked();
+    await expect(
+      page.getByText(`ההערה סומנה ב־${ofType.length} דירות מטיפוס ${planType}`),
+    ).toBeVisible();
+
+    try {
+      // Another apartment of the type, after a full reload: the note comes from the server.
+      await page.goto(`/?apt=${id(b)}&tab=notes`);
+      await expect(note()).toBeChecked();
+      await expect(typeWide()).toBeChecked();
+
+      // The results export has a כן/לא column per note.
+      await page.keyboard.press('Escape');
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', { name: /^ייצוא \d+ דירות לאקסל$/ }).click();
+      const wb = XLSX.read(readFileSync(await (await download).path()), { type: 'buffer' });
+      const sheet = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['דירות'] ?? {});
+      const mine = sheet.filter((r) => r['תוכנית'] === planType);
+      expect(mine.length).toBe(ofType.length);
+      expect(new Set(mine.map((r) => r['נוף פתוח']))).toEqual(new Set(['כן']));
+      expect(new Set(mine.map((r) => r['פיר אשפה צמוד לדירה']))).toEqual(new Set(['לא']));
+    } finally {
+      // Unchecking the note of a type-wide group clears the whole type (leaves the server clean).
+      await page.goto(`/?apt=${id(b)}&tab=notes`);
+      await note().uncheck();
+      await expect(page.getByText('נשמר', { exact: true })).toBeVisible();
+      await page.reload();
+      await expect(note()).not.toBeChecked();
+    }
   });
 });

@@ -360,7 +360,8 @@ export function transform(extracted, { loadedAt }) {
   const apartments = parsed.map((a) => {
     const { plot, ...rest } = a;
     void plot;
-    return { lottery_no: lotteryNo, ...rest };
+    // balcony_direction comes from a second source (core/balconies.mjs), applied by the pipeline.
+    return { lottery_no: lotteryNo, ...rest, balcony_direction: null };
   });
   return {
     project: {

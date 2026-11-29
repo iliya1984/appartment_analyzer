@@ -9,9 +9,28 @@ import { toDatasetPayload } from '../data/layer/rawRows.mjs';
  * @property {string} source            adapter name
  * @property {number} defaultLottery
  * @property {(lotteryNo: number) => Promise<import('../data/layer/rawRows.mjs').DatasetPayload | null>} getDataset
+ * @property {(lotteryNo: number) => Promise<NotesPayload>} getNotes
+ * @property {(change: import('../data/layer/notes.mjs').NoteChange) => Promise<{ planType: string, notes: NotePayloadEntry[] }>} changeNote
+ *   Throws NoteNotFoundError for an unknown apartment or note kind, NoteReadOnlyError for a change
+ *   that would touch a locked note.
  * @property {() => Promise<{ lastRun: object | null }>} health
  * @property {() => Promise<void>} close
  */
+
+/**
+ * @typedef {{ building: string, unit: number, code: string, appliesToPlanType: boolean, readOnly: boolean, value: string | null }} NotePayloadEntry
+ * @typedef {{ kinds: { code: string, label: string }[], notes: NotePayloadEntry[] }} NotesPayload
+ */
+
+/** @param {import('../data/layer/notes.mjs').EffectiveNote} n @returns {NotePayloadEntry} */
+const toEntry = (n) => ({
+  building: n.building_code,
+  unit: n.unit_no,
+  code: n.note_code,
+  appliesToPlanType: n.applies_to_plan_type,
+  readOnly: n.is_read_only,
+  value: n.value,
+});
 
 /**
  * @param {import('../data/layer/adapters/index.mjs').TargetAdapter} adapter
@@ -36,6 +55,19 @@ export function createRepository(adapter, { defaultLottery }) {
       await ready();
       const records = await adapter.readProject(lotteryNo);
       return records ? toDatasetPayload(records) : null;
+    },
+    async getNotes(lotteryNo) {
+      await ready();
+      const { kinds, notes } = await adapter.readNotes(lotteryNo);
+      return {
+        kinds: kinds.map((k) => ({ code: k.code, label: k.label })),
+        notes: notes.map(toEntry),
+      };
+    },
+    async changeNote(change) {
+      await ready();
+      const { planType, notes } = await adapter.changeNote(change);
+      return { planType, notes: notes.map(toEntry) };
     },
     async health() {
       await ready();

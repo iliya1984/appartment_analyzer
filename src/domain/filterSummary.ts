@@ -37,6 +37,8 @@ export function describeFilters(f: Filters): [string, string][] {
   if (f.flags.length) out.push([R.flags, f.flags.map((x) => T.flagOptions[x]).join(', ')]);
   if (f.storageFloors.length)
     out.push([R.storage, f.storageFloors.map((s) => STORAGE_LABELS[s] ?? s).join(', ')]);
+  if (f.balconyDirections.length)
+    out.push([R.balcony, f.balconyDirections.map((d) => he.balconyDirections[d]).join(', ')]);
   if (!out.length) out.push([R.noFilters, '']);
   out.push([R.sort, describeSort(f.sort)]);
   return out;

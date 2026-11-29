@@ -10,3 +10,4 @@
 | 0006 | [SheetJS from the vendor CDN, lazy-loaded](0006-sheetjs-source.md)                   | Accepted           |
 | 0007 | [Toolchain version pins](0007-toolchain-pins.md)                                     | Accepted           |
 | 0008 | [The apartment data lives in MySQL, served by a read API](0008-mysql-data-source.md) | Accepted           |
+| 0009 | [User data in MySQL: the API writes apartment notes](0009-apartment-notes.md)        | Accepted           |

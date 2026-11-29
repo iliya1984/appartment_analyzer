@@ -1,6 +1,7 @@
 /**
- * The read API on the real MySQL database, as the read-only user from server/.env.
- * Runs only with ETL_TEST_MYSQL=1 (`npm run etl:test:mysql`). It only reads.
+ * The API on the real MySQL database, as the user from server/.env (aa_api: reads everything,
+ * writes apartment_note only). Runs only with ETL_TEST_MYSQL=1 (`npm run etl:test:mysql`).
+ * It reads, and writes only a probe note for a lottery that does not exist (removed again).
  */
 import mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,7 +14,7 @@ const enabled = process.env.ETL_TEST_MYSQL === '1';
 // {} instead of process.env: the ETL tests may have loaded the ETL's (write) user into process.env.
 const config = loadConfig({});
 
-describe.runIf(enabled)('read API on MySQL (read-only user)', () => {
+describe.runIf(enabled)('API on MySQL (aa_api user)', () => {
   let repository;
   let app;
 
@@ -30,11 +31,51 @@ describe.runIf(enabled)('read API on MySQL (read-only user)', () => {
     const body = await res.json();
     expect(body.meta.lottery).toBe(config.lottery);
     expect(body.rows.length).toBeGreaterThan(0);
-    expect(body.rows[0]).toHaveLength(15);
+    expect(body.rows[0]).toHaveLength(16); // the workbook columns + balcony direction
+    expect(body.rows.some((r) => ['N', 'E', 'S', 'W'].includes(r[15]))).toBe(true);
     expect((await app.request('/api/health')).status).toBe(200);
   });
 
-  it('connects as a user that cannot change data', async () => {
+  it('serves the notes, and answers 404 for a note on an unknown apartment', async () => {
+    const res = await app.request('/api/notes');
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'open_view']);
+    expect(Array.isArray(body.notes)).toBe(true);
+    const put = await app.request(
+      `/api/projects/${config.lottery}/apartments/ZZ9/9999/notes/open_view`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checked: true, appliesToPlanType: false }),
+      },
+    );
+    expect(put.status).toBe(404);
+  });
+
+  it('may write apartment_note, and nothing else', async () => {
+    const conn = await mysql.createConnection({ ...config.adapters.mysql });
+    const probe =
+      "lottery_no = 0 AND building_code = 'ZZ' AND unit_no = 0 AND note_code = 'open_view'";
+    try {
+      await conn.query(
+        "INSERT INTO apartment_note (lottery_no, building_code, unit_no, note_code, applies_to_plan_type, plan_type, updated_at) VALUES (0, 'ZZ', 0, 'open_view', false, 'probe', NOW(3))",
+      );
+      await conn.query(`UPDATE apartment_note SET applies_to_plan_type = true WHERE ${probe}`);
+      await conn.query(`DELETE FROM apartment_note WHERE ${probe}`);
+      await expect(
+        conn.query("UPDATE note_kind SET label = 'x' WHERE code = 'none'"),
+      ).rejects.toMatchObject({ code: 'ER_TABLEACCESS_DENIED_ERROR' });
+      await expect(conn.query('DELETE FROM apartment WHERE lottery_no = 0')).rejects.toMatchObject({
+        code: 'ER_TABLEACCESS_DENIED_ERROR',
+      });
+    } finally {
+      await conn.query(`DELETE FROM apartment_note WHERE ${probe}`).catch(() => {});
+      await conn.end();
+    }
+  });
+
+  it('cannot change the ETL data', async () => {
     const conn = await mysql.createConnection({
       ...config.adapters.mysql,
     });

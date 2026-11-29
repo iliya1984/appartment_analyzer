@@ -1,5 +1,12 @@
 import { type ReactNode, useId } from 'react';
-import { CATEGORY_FILTERS, FLAG_FILTERS, ROOM_FILTERS, type RoomsFilter } from '@/domain/filters';
+import {
+  BALCONY_FILTERS,
+  CATEGORY_FILTERS,
+  FLAG_FILTERS,
+  hasBalconyDirections,
+  ROOM_FILTERS,
+  type RoomsFilter,
+} from '@/domain/filters';
 import { he } from '@/i18n/he';
 import { Button, controlClasses } from '@/shared/ui/Button';
 import { ChipGroup, type ChipItem } from '@/shared/ui/ChipGroup';
@@ -20,6 +27,7 @@ const CATEGORY_ITEMS = CATEGORY_FILTERS.map((c) => ({
   label: c === 'all' ? T.categoryAll : c === 'target' ? he.common.target : he.common.free,
 }));
 const FLAG_ITEMS = FLAG_FILTERS.map((f) => ({ value: f, label: T.flagOptions[f] }));
+const BALCONY_ITEMS = BALCONY_FILTERS.map((d) => ({ value: d, label: he.balconyDirections[d] }));
 const STORAGE_ITEMS: ChipItem<string>[] = [
   { value: 'קרקע', label: T.storageOptions.ground },
   { value: '-1', label: T.storageOptions.minus1 },
@@ -79,6 +87,8 @@ export function FiltersPanel() {
   const f = useFiltersStore((s) => s.filters);
   const actions = useFiltersStore.getState();
   const buildingItems = dataset.buildings.map((b) => ({ value: b, label: b }));
+  // Shown only when the database has balcony directions (an uploaded workbook has none).
+  const showBalcony = hasBalconyDirections(dataset.apartments);
   const chipLabel = (text: string) => (id: string) => (
     <span className={styles.label} id={id}>
       {text}
@@ -174,6 +184,19 @@ export function FiltersPanel() {
             />
           )}
         </Field>
+        {showBalcony && (
+          <Field label={chipLabel(T.balcony)}>
+            {(id) => (
+              <ChipGroup
+                mode="multi"
+                labelledBy={id}
+                items={BALCONY_ITEMS}
+                selected={f.balconyDirections}
+                onToggle={actions.toggleBalconyDirection}
+              />
+            )}
+          </Field>
+        )}
         <SortBuilder />
       </div>
       <div className={styles.actions}>

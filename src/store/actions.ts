@@ -4,6 +4,7 @@ import type { Dataset, RawRow } from '@/domain/types';
 import { type DataSource, useDatasetStore } from './datasetStore';
 import { useFiltersStore } from './filtersStore';
 import { useMyListStore } from './myListStore';
+import { useNotesStore } from './notesStore';
 
 /** Shows `dataset`: resets filters and drops list entries whose apartment no longer exists. */
 export function activateDataset(dataset: Dataset, source: DataSource): void {
@@ -18,7 +19,8 @@ let inflight: Promise<void> | null = null;
  * Loads the apartments from the database (through the read API) and shows them.
  *
  * On the first load the store goes idle → loading → ready | error, and the app shows a loading or
- * error screen meanwhile. Later calls ("back to the database data") keep the current data on
+ * error screen meanwhile. Once the apartments are shown, the notes load in the background
+ * (notesStore; the app does not wait for them). Later calls ("back to the database data") keep the current data on
  * screen and reject on failure, so the caller can report it. Concurrent calls share one request.
  */
 export function loadFromDatabase(load: () => Promise<RemoteDataset> = fetchDataset): Promise<void> {
@@ -28,6 +30,7 @@ export function loadFromDatabase(load: () => Promise<RemoteDataset> = fetchDatas
     try {
       const { dataset, source } = await load();
       activateDataset(dataset, { kind: 'database', ...source });
+      void useNotesStore.getState().load();
     } catch (e) {
       if (initial)
         useDatasetStore.getState().setStatus('error', e instanceof Error ? e.message : String(e));

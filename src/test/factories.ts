@@ -1,5 +1,5 @@
 import { buildDataset } from '@/domain/dataset';
-import type { Dataset, ProjectMeta, RawRow } from '@/domain/types';
+import type { BalconyDirection, Dataset, ProjectMeta, RawRow } from '@/domain/types';
 
 export const testMeta: ProjectMeta = {
   dev: 'יזם בדיקה',
@@ -24,11 +24,13 @@ export interface RowInput {
   price?: number | null;
   storageNo?: string;
   storageFloor?: string;
+  /** Left out of the row (the 15-element workbook shape) when undefined. */
+  balcony?: BalconyDirection | null;
 }
 
 /** A RawRow with sensible defaults (a 4-room regular apartment in A1). */
 export function row(r: RowInput = {}): RawRow {
-  return [
+  const base = [
     r.building ?? 'A1',
     r.plot ?? 211,
     r.unit ?? 1,
@@ -44,7 +46,8 @@ export function row(r: RowInput = {}): RawRow {
     r.price === undefined ? 1_500_000 : r.price,
     r.storageNo ?? '1',
     r.storageFloor ?? '-1',
-  ];
+  ] as const;
+  return r.balcony === undefined ? base : [...base, r.balcony];
 }
 
 export const dataset = (rows: RawRow[]): Dataset => buildDataset(rows, testMeta);

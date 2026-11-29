@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyFilters,
   countByBuilding,
+  hasBalconyDirections,
   DEFAULT_FILTERS,
   type Filters,
   matches,
@@ -138,5 +139,26 @@ describe('list helpers', () => {
     expect(pickSingleBuilding(['A1', 'B2'], 'A1')).toEqual(['A1']);
     expect(pickSingleBuilding(['A1'], 'A1')).toEqual([]);
     expect(pickSingleBuilding(['B2'], 'A1')).toEqual(['A1']);
+  });
+});
+
+describe('balcony direction', () => {
+  const b = dataset([
+    row({ unit: 1, balcony: 'N' }),
+    row({ unit: 2, balcony: 'S' }),
+    row({ unit: 3, balcony: null }),
+  ]);
+  const ids = (p: Partial<Filters>) => applyFilters(b, f(p)).map((a) => a.id);
+
+  it('keeps the chosen directions; unknown directions never match an active filter', () => {
+    expect(ids({})).toHaveLength(3);
+    expect(ids({ balconyDirections: ['S'] })).toEqual(['A1-2']);
+    expect(ids({ balconyDirections: ['N', 'S'] }).sort()).toEqual(['A1-1', 'A1-2']);
+    expect(ids({ balconyDirections: ['E'] })).toEqual([]);
+  });
+
+  it('knows whether the dataset has directions at all', () => {
+    expect(hasBalconyDirections(b.apartments)).toBe(true);
+    expect(hasBalconyDirections(d.apartments)).toBe(false);
   });
 });

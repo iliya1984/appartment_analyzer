@@ -1,10 +1,15 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import * as XLSX from 'xlsx';
 import { describe, expect, it, vi } from 'vitest';
-import { fixtureDataset } from '@/test/fixtures/dataset';
+import {
+  FIXTURE_SOURCE,
+  fixtureDataset,
+  fixtureDatasetWithBalconies,
+} from '@/test/fixtures/dataset';
 import { applyFilters } from '@/domain/filters';
 import { sortApartments } from '@/domain/sort';
 import * as download from '@/shared/lib/download';
+import { activateDataset } from '@/store/actions';
 import { useFiltersStore } from '@/store/filtersStore';
 import { useMyListStore } from '@/store/myListStore';
 import { useUiStore } from '@/store/uiStore';
@@ -190,5 +195,57 @@ describe('apartments view', () => {
       }),
     );
     expect(within(cards()[0]!).getByText('מחיר טרם פורסם')).toBeInTheDocument();
+  });
+});
+
+describe('balcony direction (from the database)', () => {
+  const withBalconies = () => {
+    const utils = renderApp();
+    act(() =>
+      activateDataset(fixtureDatasetWithBalconies, { kind: 'database', ...FIXTURE_SOURCE }),
+    );
+    return utils;
+  };
+  const chip = (name: string) => screen.getByRole('button', { name });
+
+  it('has no filter when the data has no directions (e.g. an uploaded workbook)', () => {
+    renderApp();
+    expect(screen.queryByText('כיוון מרפסת', { selector: 'span' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'דרום' })).toBeNull();
+  });
+
+  it('filters by direction and shows it on the cards', async () => {
+    const { user } = withBalconies();
+    await user.click(chip('דרום'));
+    expect(listHeading()).toHaveTextContent('(116)');
+    await user.click(chip('מזרח'));
+    expect(listHeading()).toHaveTextContent(`(${116 + 81})`);
+    expect(useFiltersStore.getState().filters.balconyDirections).toEqual(['S', 'E']);
+    for (const card of cards().slice(0, 10))
+      expect(within(card).getByText(/^מרפסת לכיוון (דרום|מזרח)$/)).toBeInTheDocument();
+  });
+
+  it('sorts by direction in compass order, unknown directions last', async () => {
+    const { user } = withBalconies();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'שדה מיון 1' }), 'balcony');
+    expect(screen.getByTestId('sort-summary')).toHaveTextContent(
+      'מיון: כיוון מרפסת (צפון, מזרח, דרום, מערב)',
+    );
+    expect(within(cards()[0]!).getByText('מרפסת לכיוון צפון')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^כיוון מיון 1:/ }));
+    expect(within(cards()[0]!).getByText('מרפסת לכיוון מערב')).toBeInTheDocument();
+  });
+
+  it('exports the direction column and the filter', async () => {
+    const spy = vi.spyOn(download, 'downloadBlob').mockImplementation(() => undefined);
+    const { user } = withBalconies();
+    await user.click(chip('צפון'));
+    await user.click(screen.getByRole('button', { name: 'ייצוא 59 דירות לאקסל' }));
+    await waitFor(() => expect(spy).toHaveBeenCalledOnce());
+    const wb = XLSX.read(await spy.mock.calls[0]![0].arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['דירות']!);
+    expect(new Set(rows.map((r) => r['כיוון מרפסת']))).toEqual(new Set(['צפון']));
+    const summary = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets['סינון']!, { header: 1 });
+    expect(summary).toContainEqual(['כיוון מרפסת', 'צפון']);
   });
 });
