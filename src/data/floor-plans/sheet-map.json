@@ -171,7 +171,14 @@
     "D15": {
       "plot": 215,
       "pages": [
+        { "page": 1, "kind": "roof", "floors": [], "label": "גג", "level": 7 },
+        { "page": 2, "kind": "penthouse", "floors": [6], "label": "6" },
+        { "page": 5, "kind": "floor", "floors": [2, 3, 4, 5], "label": "2–5" },
+        { "page": 4, "kind": "floor", "floors": [1], "label": "1" },
+        { "page": 3, "kind": "ground", "floors": [0], "label": "קרקע" },
         {
+          "id": "D15-u1",
+          "file": "Shmurat-Almogim-637-ALL_M215_מכר-637-215-D15-2-3-4-5-T-T5C-50.pdf",
           "page": 1,
           "kind": "unit",
           "floors": [2, 3, 4, 5],

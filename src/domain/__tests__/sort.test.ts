@@ -217,3 +217,26 @@ describe('sort builder edits', () => {
     expect(moveSortLevel(two, 1, 1)).toBe(two);
   });
 });
+
+describe('balcony direction sort', () => {
+  const b = dataset([
+    row({ unit: 1, balcony: 'W' }),
+    row({ unit: 2, balcony: null }),
+    row({ unit: 3, balcony: 'N' }),
+    row({ unit: 4, balcony: 'S' }),
+    row({ unit: 5, balcony: 'E' }),
+  ]);
+  const order = (dir: 'asc' | 'desc') =>
+    sortApartments(b.apartments, [{ field: 'balcony', dir }], b.buildings).map(
+      (a) => a.balconyDirection,
+    );
+
+  it('sorts in compass order, unknown directions always last', () => {
+    expect(order('asc')).toEqual(['N', 'E', 'S', 'W', null]);
+    expect(order('desc')).toEqual(['W', 'S', 'E', 'N', null]);
+  });
+
+  it('is the last field, so adding sort levels picks it last', () => {
+    expect(SORT_FIELDS.at(-1)).toBe('balcony');
+  });
+});

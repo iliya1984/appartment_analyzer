@@ -1,6 +1,11 @@
 import { act, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import {
+  FIXTURE_SOURCE,
+  fixtureDataset,
+  fixtureDatasetWithBalconies,
+} from '@/test/fixtures/dataset';
+import { activateDataset } from '@/store/actions';
 import { getKpis, getGaugeLabels } from '@/features/apartment-detail/kpis';
 import { useMyListStore } from '@/store/myListStore';
 import { useUiStore } from '@/store/uiStore';
@@ -51,6 +56,17 @@ describe('apartment sheet', () => {
     );
     expect(within(dialog).getByText('מחיר למ״ר נמוך מדירות דומות')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'סגירה' })).toHaveFocus();
+  });
+
+  it('lists the balcony direction with the apartment details when the database has it', async () => {
+    renderApp('/?apt=A1-1&tab=insights');
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByText('כיוון מרפסת')).toBeNull(); // the fixture has no directions
+    act(() =>
+      activateDataset(fixtureDatasetWithBalconies, { kind: 'database', ...FIXTURE_SOURCE }),
+    );
+    const fact = within(dialog).getByText('כיוון מרפסת');
+    expect(fact.parentElement).toHaveTextContent('כיוון מרפסתצפון');
   });
 
   it('opens from a card link and closes with Escape (back to the list)', async () => {
@@ -149,7 +165,7 @@ describe('apartment sheet', () => {
 describe('KPIs (golden master)', () => {
   it('match the legacy KPI and gauge strings for every apartment', () => {
     const legacy = legacyFixture();
-    for (const a of builtInDataset.apartments) {
+    for (const a of fixtureDataset.apartments) {
       const l = legacy.insights[a.id]!;
       expect(getKpis(a), a.id).toEqual(l.kpis);
       expect(getGaugeLabels(a), a.id).toEqual(l.gaugeLabels);

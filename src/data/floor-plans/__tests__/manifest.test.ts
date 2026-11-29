@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import {
   buildManifest,
   floorPlanManifest,
@@ -8,17 +8,22 @@ import {
 } from '@/data/floor-plans/manifest';
 import generated from '@/data/floor-plans/sheets.generated.json';
 import sheetMap from '@/data/floor-plans/sheet-map.json';
-import { coverageReport, sheetPlanType, sheetsForBuilding } from '@/domain/floorPlans';
+import {
+  coverageReport,
+  resolveSheet,
+  sheetPlanType,
+  sheetsForBuilding,
+} from '@/domain/floorPlans';
 import { renderedSheetIds, sheetImage } from '@/features/floor-plans/sheetImages';
 
 const m = floorPlanManifest;
-const apartments = builtInDataset.apartments;
+const apartments = fixtureDataset.apartments;
 
 describe('floor-plan manifest (real data)', () => {
   it('validates and every mapped sheet was rendered', () => {
     const built = buildManifest(sheetMapSchema.parse(sheetMap), generatedSchema.parse(generated));
     expect(built.notRendered).toEqual([]);
-    expect(m.sheets).toHaveLength(93);
+    expect(m.sheets).toHaveLength(98);
   });
 
   it('has both image resolutions for every sheet and no stray images', () => {
@@ -31,9 +36,8 @@ describe('floor-plan manifest (real data)', () => {
     expect(sheetImage('nope')).toBeNull();
   });
 
-  it('covers every dataset floor exactly once per building (except D15)', () => {
-    for (const b of builtInDataset.buildings) {
-      if (b === 'D15') continue;
+  it('covers every dataset floor exactly once per building', () => {
+    for (const b of fixtureDataset.buildings) {
       const floors = new Set(apartments.filter((a) => a.building === b).map((a) => a.floor));
       const sheets = sheetsForBuilding(m, b).filter((s) => s.kind !== 'unit');
       for (const f of floors) {
@@ -66,18 +70,29 @@ describe('floor-plan manifest (real data)', () => {
       expect(Object.keys(s.anchors), s.id).toEqual([]);
   });
 
-  it('has a plan for every apartment except the D15 types without sheets', () => {
-    const report = coverageReport(m, apartments);
-    expect(report.unlabelled).toEqual([]);
-    const missing = report.missing.map((id) => builtInDataset.byId.get(id)!);
-    expect(missing.every((a) => a.building === 'D15' && a.planType !== 'T-T5C')).toBe(true);
-    // D15 has no building set: only the T-T5C unit sheet (floors 2–5) was delivered.
-    expect(
-      apartments
-        .filter((a) => a.building === 'D15' && a.planType === 'T-T5C')
-        .every((a) => !report.missing.includes(a.id)),
-    ).toBe(true);
-    expect(apartments.length - missing.length).toBeGreaterThan(380);
+  it('has a labelled plan for every apartment', () => {
+    expect(coverageReport(m, apartments)).toEqual({ missing: [], unlabelled: [] });
+  });
+
+  it('keeps the D15 1:50 unit sheet (its own PDF) beside the building set', () => {
+    const d15 = sheetsForBuilding(m, 'D15');
+    expect(d15.map((s) => s.id)).toEqual([
+      'D15-p1',
+      'D15-p2',
+      'D15-u1',
+      'D15-p5',
+      'D15-p4',
+      'D15-p3',
+    ]);
+    expect(d15.find((s) => s.id === 'D15-u1')).toMatchObject({
+      kind: 'unit',
+      scale: 50,
+      planType: 'T-T5C',
+      floors: [2, 3, 4, 5],
+    });
+    // The building sheet (it labels the unit) wins over the unit sheet.
+    const t5c = apartments.find((a) => a.id === 'D15-5');
+    expect(t5c && resolveSheet(m, t5c)?.sheet.id).toBe('D15-p5');
   });
 
   it('anchors are inside the drawing, away from the cropped title block', () => {

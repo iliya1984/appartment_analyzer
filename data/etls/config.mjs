@@ -1,0 +1,37 @@
+/**
+ * ETL settings from environment variables, optionally loaded from data/etls/.env (git-ignored;
+ * copy .env.example). Variables already set in the environment win over the file.
+ */
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export const ENV_FILE = fileURLToPath(new URL('./.env', import.meta.url));
+export const DEFAULT_WORKBOOK = fileURLToPath(
+  new URL('../files/Almogim_Prices_rev1.xlsx', import.meta.url),
+);
+/** Balcony directions merged into the apartments (core/balconies.mjs); skipped if missing. */
+export const DEFAULT_BALCONIES = fileURLToPath(
+  new URL('../files/balcony_directions.csv', import.meta.url),
+);
+
+/** @param {NodeJS.ProcessEnv} [env] */
+export function loadConfig(env = process.env) {
+  if (env === process.env && existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+  return {
+    target: env.ETL_TARGET ?? 'mysql',
+    workbook: env.ETL_WORKBOOK ?? DEFAULT_WORKBOOK,
+    /** Empty ETL_BALCONIES turns the CSV off. */
+    balconies: env.ETL_BALCONIES ?? DEFAULT_BALCONIES,
+    /** One block per adapter, passed to its factory as-is. */
+    adapters: {
+      mysql: {
+        host: env.MYSQL_HOST ?? '127.0.0.1',
+        port: Number(env.MYSQL_PORT ?? 3306),
+        user: env.MYSQL_USER ?? 'root',
+        password: env.MYSQL_PASSWORD ?? '',
+        database: env.MYSQL_DATABASE ?? 'appartment_analyzer',
+      },
+      memory: {},
+    },
+  };
+}

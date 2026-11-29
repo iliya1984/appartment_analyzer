@@ -1,8 +1,12 @@
 # CLAUDE.md
 
 Hebrew, right-to-left single-page app for choosing an apartment in the **Almogim Haifa** project
-(lottery 2181, 406 apartments, 15 buildings). Static site with no backend: React 19 + TypeScript
-(strict), Vite 8, Zustand, React Router, Radix UI, three.js (3D), SheetJS (xlsx). User-facing
+(lottery 2181, 406 apartments, 15 buildings). React 19 + TypeScript (strict), Vite 8, Zustand,
+React Router, Radix UI, three.js (3D), SheetJS (xlsx). The apartment data lives in **MySQL**: the ETL
+(`data/etls`) loads the contractor's workbook into it, and a small API (`server/`, Hono) serves
+it to the SPA. The API also stores the user's apartment notes (its only write; see
+[ADR 0009](docs/adr/0009-apartment-notes.md)). `apartments.data.ts` is retired (see [ADR 0008](docs/adr/0008-mysql-data-source.md)
+and [plans/mysql-migration.md](plans/mysql-migration.md)). User-facing
 docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); feature plans are in
 [plans/](plans).
 
@@ -10,25 +14,30 @@ docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); featu
 
 - Node is portable and **not on PATH**: prefix commands with
   `export PATH="/c/Users/pc/AppData/Local/nodejs-portable:$PATH";` (Git Bash), then use `npm` / `npx`.
-- There is no Python, so `npm run data:export` does not work here. Write files with the editor tools
-  instead of Python scripts.
+- There is no Python. Write files with the editor tools instead of Python scripts.
+- MySQL 8.4 runs as the Windows service `MySQL84` on `127.0.0.1:3306`. The ETL's (write) credentials
+  are in `data/etls/.env`; the API's user `aa_api` (SELECT on everything, writes on
+  `apartment_note` only) is in `server/.env`. Both files are
+  git-ignored; never print or commit them.
 - The user writes in Hebrew. Answer in the language they use, and keep code, comments and commits
   in English.
 
 ## Commands
 
-| Task                                 | Command                                                      |
-| ------------------------------------ | ------------------------------------------------------------ |
-| Dev server (hot reload)              | `npm run dev` → http://localhost:5173                        |
-| Build + serve the production build   | `npm run build && npx vite preview --port 4173 --strictPort` |
-| Typecheck                            | `npm run typecheck`                                          |
-| Lint / format                        | `npm run lint`, `npx prettier --check .`                     |
-| Unit and component tests             | `npx vitest run` (or `npx vitest run path/to/file`)          |
-| E2E (desktop + mobile Chromium, axe) | `npx playwright test` (reuses a server already on 4173)      |
-| Bundle budget (after a build)        | `npm run size` (≤ 200 kB gzip initial JS)                    |
-| Plan-model extraction from a PDF     | `npm run plans:model -- <planType>`                          |
-| Build hand-measured plan models      | `npm run plans:measured [-- <planType>]`                     |
-| Build plan models from 1:100 sheets  | `npm run plans:vector [-- <planType>]` (`--debug <type>`)    |
+| Task                                 | Command                                                       |
+| ------------------------------------ | ------------------------------------------------------------- |
+| Dev server (hot reload)              | `npm run serve` (API) + `npm run dev` → http://localhost:5173 |
+| Build + serve the site (SPA + API)   | `npm run build && npm run serve` → http://localhost:8787      |
+| Typecheck                            | `npm run typecheck`                                           |
+| Lint / format                        | `npm run lint`, `npx prettier --check .`                      |
+| Unit and component tests             | `npx vitest run` (or `npx vitest run path/to/file`)           |
+| E2E (desktop + mobile Chromium, axe) | `npx playwright test` (own server on 4180, memory data)       |
+| Bundle budget (after a build)        | `npm run size` (≤ 200 kB gzip initial JS)                     |
+| Plan-model extraction from a PDF     | `npm run plans:model -- <planType>`                           |
+| Build hand-measured plan models      | `npm run plans:measured [-- <planType>]`                      |
+| Build plan models from 1:100 sheets  | `npm run plans:vector [-- <planType>]` (`--debug <type>`)     |
+| Load the workbook into MySQL (ETL)   | `npm run etl [-- file.xlsx] [--dry-run] [--recreate]`         |
+| Server-side tests (ETL, layer, API)  | `npm run etl:test` (`npm run etl:test:mysql` adds MySQL)      |
 
 Before calling work done, run typecheck, lint, prettier, vitest and build, plus the relevant
 Playwright specs. The full vitest run takes about 30 s (it is slower when the machine is loaded).
@@ -42,11 +51,46 @@ app/        routing, layout, pages (ApartmentsPage, BuildingPlansPage)
 features/   one folder per feature; other features import it only via its index.ts(x)
 store/      Zustand: datasetStore, filtersStore, myListStore, uiStore; selectors.ts
 domain/     pure TS, no React/DOM/three/xlsx and no imports from upper layers
-data/       built-in data (apartments.data.ts, generated, do not edit by hand), workbook
-            import/export (data/workbook), floor-plan manifest, plan models (data/plan-models)
+data/       data/remote (loads the dataset from the read API), workbook import/export
+            (data/workbook), floor-plan manifest, plan models (data/plan-models)
 shared/     UI primitives (Button, ExportButton, ChipGroup…), small libs (download, storage)
 i18n/he.ts  ALL Hebrew text; it imports nothing
 ```
+
+Outside `src/` (plain Node ESM, JSDoc):
+
+```
+data/etls/   ETL: workbook → validate/normalize → data layer (npm run etl)
+data/layer/  shared data layer: logical schema (model.mjs), adapters (mysql, memory), rawRows.mjs
+server/      API + static site (Hono): /api/health, /api/dataset, /api/projects/:lottery/dataset,
+             GET /api/notes, PUT /api/projects/:lottery/apartments/:building/:unit/notes/:code
+```
+
+Data flow: Excel → `npm run etl` → MySQL → `server/` → `fetchDataset()` → `datasetStore`. The store
+starts `idle`; `app/DataGate` loads on start and renders the routes only when `ready`, so components
+always get a loaded `Dataset`. Then `notesStore` loads the apartment notes in the background
+(`/api/notes`; never blocks the app); the `הערות` tab saves each click with an optimistic update. The API returns `{ meta, rows: RawRow[], source }` (the old
+`apartments.data.ts` shape), validated by `domain/datasetPayload.ts`. Another database = one adapter
+in `data/layer/adapters` passing the contract suite; nothing else changes.
+
+Apartment notes: `USER_TABLES` in `data/layer/model.mjs` (`note_kind`, `apartment_note`) are user
+data. `--recreate` never drops them, `apartment_note` has no FK to `apartment` (ETL reruns delete and
+reinsert apartments), and schema changes to them must be additive migrations
+(`USER_SCHEMA_VERSION`). The type-wide rules live in `data/layer/notes.mjs` and are mirrored in
+`src/domain/notes.ts`; change both together. `apartment_note.is_read_only` (set by hand in
+MySQL) locks a note: the API refuses (409) any change that would touch it, and the tab disables
+those checkboxes. The ETL also writes one computed note, `view_type` ("סוג נוף",
+`data/etls/core/viewType.mjs`): read-only rows with the view type in `value`, replaced on every run
+with the balcony CSV via `LoadSet.computedNotes`; the tab shows a locked note with a value as
+"label: value" without checkboxes. `apartment_note.value` (optional text, set in MySQL) is shown under the note in the tab.
+
+Balcony directions: the ETL merges `data/files/balcony_directions.csv` into
+`apartment.balcony_direction` (N / E / S / W, null when unknown; `data/etls/core/balconies.mjs`).
+The API sends it as an optional 16th `RawRow` element, so 15-element rows (the frozen fixture, an
+uploaded workbook) still load with no direction. The site uses it in the filter (hidden when no
+apartment has one), the sort (`balcony`, compass order), card tags, the insights facts and the
+exports (a column only when known). `fixtures/balcony_directions.csv` is the frozen copy used by
+tests and the e2e server; `fixtureDatasetWithBalconies` is the fixture with directions.
 
 Rules that bite:
 
@@ -82,7 +126,9 @@ Rules that bite:
   - The tab UI is `features/apartment-detail/SchematicTab.tsx`.
 - **Floor-plan sheets:** `resources/plans_rendered/<building>/*.webp` (rendered PDFs),
   `src/data/floor-plans/manifest.ts`. The source PDFs are in `resources/building_plans/`. Only
-  `T-T5C` has a 1:50 unit sheet (D15); the others are 1:100 floor sheets.
+  `T-T5C` has a 1:50 unit sheet (D15); the others are 1:100 floor sheets. A sheet-map page may
+  name its own `file` (another PDF) and then its own `id`: D15's 1:50 sheet is `D15-u1` beside the
+  building set `D15-p1…p5` (`-D15-סופי.pdf`). Render with `npm run plans:build`.
 - **Plan models:** every plan type of the dataset has one (a test enforces it).
   - `T-T5C` is hand-measured from its 1:50 sheet: `scripts/plans/measured/T-T5C.json` →
     `npm run plans:measured` (rooms carry the sheet's `dims` labels, ±3 cm).
@@ -96,6 +142,11 @@ Rules that bite:
     region map with a pt grid and a table of regions (area, centre, box) to
     `node_modules/.cache/plans-debug/`; write the seeds; build; check `<type>-model.png` there.
     Identical layouts on other sheets are the same seeds shifted (or flipped).
+  - Per-building models: D15 is drawn as a mirror of D13, so its types have their own models,
+    `<type>@D15.json` (specs `<type>@D15` with `planType`, traced from the D15 sheets with the
+    D13 seeds mirrored: x′ = S − x, y′ = y + dy). `loadPlanModel(type, building)` prefers them
+    (`planModelKey`). The D15 PDF has CAD layers and another plot style on its floor-1 and ground
+    sheets; `vector/parse.mjs` classifies `00-walls` / `00-windoors` paths by layer there.
   - Room sizes are calibrated: `T-T5C@D13` (a fixture, not shipped) traces the 1:50 plan on its
     1:100 sheet, and `models.test.ts` checks it against the 1:50 labels (±5 cm).
   - Furniture is placed automatically (`scripts/plans/vector/furnish.mjs`), for illustration.
@@ -130,12 +181,25 @@ Use it before grepping:
 ## Testing conventions
 
 - Tests sit next to the code in `__tests__/`. Factories are in `src/test/factories.ts` (`row`,
-  `dataset`); `src/test/renderApp.tsx` renders the whole app with a memory router.
+  `dataset`); `src/test/renderApp.tsx` renders the whole app with a memory router, with the
+  fixture as the loaded database data.
+- **Fixtures (frozen, never regenerated):** `src/test/fixtures/apartments.fixture.ts` (the 406 rows
+  the site used to ship) and `fixtures/Almogim_Prices_rev1.xlsx` (the workbook they came from).
+  `src/test/fixtures/dataset.ts` has `fixtureDataset`, `fixturePayload` and `stubApi()` (fakes the
+  read API's fetch). App code may never import `@/test/*` (`app/__tests__/dataSource.test.ts`).
+  Editing the live workbook in `data/files` never breaks tests.
+- MySQL tests run only with `ETL_TEST_MYSQL=1` (`npm run etl:test:mysql`); they use throwaway
+  `<db>_test` databases. The API tests run on the real database as `aa_api`; they write only a
+  probe note for a lottery that does not exist, and remove it.
+- `renderApp()` starts the notes store as loaded with no notes; `stubApi()` answers `/api/notes`
+  too. Run Prettier from the repo root: from `src/` it misses `.prettierignore` and reformats the
+  frozen fixture.
 - **Golden master:** `fixtures/legacy-derived.json` holds the legacy site's derived numbers and
   sort orders. `domain/__tests__/golden.test.ts` must keep passing, so do not change preset sort
   semantics.
 - In jsdom an `<input list>` has the role `combobox`, and `Blob.text()` drops a UTF-8 BOM.
-- E2E specs are in `e2e/app.spec.ts`. The Playwright webServer builds and serves on port 4173.
+- E2E specs are in `e2e/app.spec.ts`. The Playwright webServer builds and runs `server/` on port
+  4180 with `API_SOURCE=memory` (the frozen workbook loaded through the ETL), so it needs no MySQL.
 
 ## Git
 

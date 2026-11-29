@@ -36,6 +36,10 @@ export const he = {
     notice:
       'המחירים והשטחים לקוחים מקובץ המחירים של הקבלן. בקובץ אין מחיר לדירות השוק החופשי. מיקום הדירה בקומה מוצג לפי תוכניות המכר של הקבלן. ההדמיה התלת־ממדית מבוססת על התוכנית רק בטיפוסים שכבר נמדדו, ובשאר היא סכמטית.',
     noticeClose: 'סגירת ההודעה',
+    loadingData: 'טוען את נתוני הדירות…',
+    loadError: 'לא ניתן לטעון את נתוני הדירות מהשרת.',
+    loadErrorHint: 'ודאו שהשרת ומסד הנתונים פועלים, ונסו שוב.',
+    retry: 'נסו שוב',
     footer:
       'האתר הוא כלי עזר פרטי להמחשה בלבד, ללא אחריות. יש לוודא כל נתון מול המסמכים הרשמיים של הקבלן. מחיר למ״ר מחושב כמחיר הדירה חלקי שטח הדירה, ללא המרפסת או הגינה. "דירות דומות" הן דירות מאותה תוכנית (טיפוס תשריט), ואם יש פחות מארבע כאלה, דירות עם אותו מספר חדרים ואותו סוג. התמונה היא הדמיית הפרויקט.',
     notFound: 'העמוד לא נמצא.',
@@ -59,6 +63,10 @@ export const he = {
 
   /** Compass points, index = round(deg / 45). */
   directions: ['צפון', 'צפון־מזרח', 'מזרח', 'דרום־מזרח', 'דרום', 'דרום־מערב', 'מערב', 'צפון־מערב'],
+
+  /** Balcony directions (Apartment.balconyDirection). */
+  balconyDirections: { N: 'צפון', E: 'מזרח', S: 'דרום', W: 'מערב' },
+  balconyDirection: 'כיוון מרפסת',
 
   seasons: { winter: 'חורף', equinox: 'אביב/סתיו', summer: 'קיץ' },
 
@@ -114,6 +122,7 @@ export const he = {
     flagOptions: { garden: 'דירת גן', pent: 'פנטהאוז', top: 'קומה אחרונה בבניין' },
     storage: 'קומת המחסן',
     storageOptions: { ground: 'קרקע', minus1: 'מינוס 1', minus2: 'מינוס 2' },
+    balcony: 'כיוון מרפסת',
     sort: 'מיון',
     sortOptions: {
       ppsqm: 'מחיר למ״ר: מהזול ליקר',
@@ -139,6 +148,7 @@ export const he = {
       building: 'בניין',
       number: 'מספר דירה',
       planType: 'תוכנית (טיפוס)',
+      balcony: 'כיוון מרפסת',
     },
     sortDirs: {
       pricePerSqm: { asc: 'מהזול ליקר', desc: 'מהיקר לזול' },
@@ -152,6 +162,7 @@ export const he = {
       building: { asc: 'לפי הסדר', desc: 'בסדר הפוך' },
       number: { asc: 'מהנמוך לגבוה', desc: 'מהגבוה לנמוך' },
       planType: { asc: 'לפי הסדר', desc: 'בסדר הפוך' },
+      balcony: { asc: 'צפון, מזרח, דרום, מערב', desc: 'מערב, דרום, מזרח, צפון' },
     },
     sortFieldLabel: (level: number) => `שדה מיון ${level}`,
     sortDirLabel: (level: number, dir: string) => `כיוון מיון ${level}: ${dir}. לחצו להיפוך`,
@@ -190,6 +201,7 @@ export const he = {
     balcony: (area: string) => `מרפסת ${area} מ״ר`,
     storageGround: 'מחסן בקרקע',
     storageLevel: (level: string) => `מחסן במפלס ${level}`,
+    balconyDirection: (dir: string) => `מרפסת לכיוון ${dir}`,
     vsPeers: (pct: string) => `${pct} מדירות דומות`,
     priceNotPublished: 'מחיר טרם פורסם',
   },
@@ -206,7 +218,33 @@ export const he = {
       plans: 'תוכנית',
       building: 'הבניין והקומה',
       schematic: 'הדמיה תלת־ממדית',
+      notes: 'הערות',
     },
+  },
+
+  notes: {
+    intro:
+      'ההערות הן ההתרשמות שלכם מהתוכנית וממיקום הדירה. הן נשמרות במסד הנתונים, ומופיעות כעמודות בקובצי האקסל.',
+    groupLabel: (label: string) => `הערה: ${label}`,
+    allOfType: (planType: string, count: number) =>
+      `נכון לכל הדירות מטיפוס ${planType} (${count} דירות)`,
+    loading: 'טוען הערות…',
+    saving: 'שומר…',
+    saved: 'נשמר',
+    checkedAll: (count: number, planType: string) =>
+      `ההערה סומנה ב־${count} דירות מטיפוס ${planType}`,
+    removedFrom: (count: number) => `ההערה הוסרה מ־${count} דירות`,
+    saveFailed: 'ההערה לא נשמרה. נסו שוב.',
+    readOnly: 'נעול לעריכה',
+    valueLabel: 'ערך:',
+    readOnlyHint: 'הערה זו נעולה במסד הנתונים ואינה ניתנת לשינוי מכאן.',
+    typeReadOnlyHint: 'לחלק מהדירות מטיפוס זה ההערה נעולה, ולכן אי אפשר לשנות אותה לכל הטיפוס.',
+    loadError: 'לא ניתן לטעון את ההערות מהשרת.',
+    retry: 'נסו שוב',
+    empty: 'אין הערות מוגדרות.',
+    yes: 'כן',
+    no: 'לא',
+    exportWithoutNotes: 'ההערות לא נטענו, ולכן הקובץ נשמר בלי עמודות ההערות.',
   },
 
   plans: {
@@ -284,6 +322,7 @@ export const he = {
     factKind: 'סוג',
     factArea: 'שטח דירה',
     factStorage: 'מחסן',
+    factBalconyDirection: 'כיוון מרפסת',
   },
 
   insights: {
@@ -490,6 +529,7 @@ export const he = {
     category: 'סוג',
     flags: 'מאפיינים',
     storage: 'קומת המחסן',
+    balcony: 'כיוון מרפסת',
     sort: 'מיון',
     noFilters: 'ללא סינון (כל הדירות)',
   },
@@ -497,11 +537,13 @@ export const he = {
   data: {
     title: 'נתוני הפרויקט',
     source: 'מקור הנתונים',
-    builtIn: (file: string, dev: string, lottery: number, base: string) =>
-      `קובץ מובנה: ${file}. יזם: ${dev}. הגרלה ${lottery}. מחיר בסיס למ״ר כולל מע״מ, ללא הנחה: ${base} ₪.`,
+    database: (file: string, loadedAt: string, dev: string, lottery: number, base: string) =>
+      `מסד הנתונים, נטען מהקובץ ${file} ב־${loadedAt}. יזם: ${dev}. הגרלה ${lottery}. מחיר בסיס למ״ר כולל מע״מ, ללא הנחה: ${base} ₪.`,
+    place: (city: string, compoundNo: string) => `יישוב: ${city}. מתחם ${compoundNo}.`,
     loaded: (file: string, units: number) => `נטען קובץ: ${file}. ${units} דירות.`,
     upload: 'טעינת קובץ מחירים מעודכן',
-    reset: 'חזרה לקובץ המובנה',
+    reset: 'חזרה לנתונים ממסד הנתונים',
+    resetError: 'לא ניתן לטעון מחדש ממסד הנתונים. הנתונים הנוכחיים נשארו.',
     loadedMsg: (n: number) => `נטענו ${n} דירות.`,
     skippedMsg: (n: number, first: number) => ` דולגו ${n} שורות לא תקינות (למשל שורה ${first}).`,
     error: (msg: string) => 'שגיאה: ' + msg,

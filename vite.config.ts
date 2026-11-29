@@ -15,5 +15,7 @@ export default defineConfig({
     // three and xlsx are large but lazy-loaded; the initial budget is enforced by `npm run size`.
     chunkSizeWarningLimit: 600,
   },
-  preview: { port: 4173, strictPort: true },
+  // The apartments come from the read API (server/, `npm run serve`, port 8787).
+  server: { proxy: { '/api': 'http://localhost:8787' } },
+  preview: { port: 4173, strictPort: true, proxy: { '/api': 'http://localhost:8787' } },
 });

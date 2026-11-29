@@ -1,0 +1,93 @@
+.notes {
+  display: grid;
+  gap: 12px;
+}
+.intro {
+  margin: 0;
+  font-size: 14px;
+}
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+}
+.note,
+.type {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.note {
+  font-weight: 600;
+}
+.type {
+  font-size: 14px;
+  color: var(--muted);
+}
+.note input,
+.type input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--sea);
+}
+.status {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 13px;
+}
+.error {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.error p {
+  margin: 0;
+}
+.locked {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+.value {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.computed {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.computed .note {
+  cursor: default;
+}
+.computedValue {
+  font-weight: 600;
+  color: var(--sea);
+}
+.valueLabel {
+  color: var(--muted);
+}

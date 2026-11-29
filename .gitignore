@@ -6,6 +6,9 @@ test-results/
 blob-report/
 *.tsbuildinfo
 *.local
+# ETL database credentials (see data/etls/.env.example)
+data/etls/.env
+server/.env
 .DS_Store
 .vscode/*
 !.vscode/extensions.json

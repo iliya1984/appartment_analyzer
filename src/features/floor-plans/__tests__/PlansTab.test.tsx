@@ -115,10 +115,13 @@ describe('plans tab (apartment sheet)', () => {
     await user.click(screen.getByRole('button', { name: 'מסך מלא' }));
   });
 
-  it('shows a notice (never a wrong sheet) for apartments without a plan', async () => {
+  it('shows D15 apartments on the D15 building sheets, with the 1:50 unit sheet beside them', async () => {
     const { user } = renderApp('/?apt=D15-1&tab=plans');
-    expect(await screen.findByText('תוכנית לדירה זו טרם נוספה')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'הצגת גיליונות הבניין' }));
+    const dialog = await screen.findByRole('dialog');
+    const img = await within(dialog).findByRole('img', { name: /בניין D15. הדירה מסומנת: T-G3B/ });
+    expect(img.getAttribute('src')).toMatch(/D15-p3@[12]x.webp$/);
+    expect(within(dialog).queryByText('תוכנית לדירה זו טרם נוספה')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('radio', { name: 'כל הבניין' }));
     expect(params().get('pmode')).toBe('building');
     expect(await screen.findAllByRole('button', { name: /תוכנית דירה 1:50/ })).not.toHaveLength(0);
   });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildDataset, compareBuildingIds, countTarget, parseStorage } from '@/domain/dataset';
+import { rawRowSchema } from '@/domain/datasetPayload';
 import { dataset, row, testMeta } from '@/test/factories';
 
 describe('parseStorage', () => {
@@ -111,5 +112,25 @@ describe('buildDataset', () => {
     expect(rows).toEqual(copy);
     expect(a.apartments).toEqual(b.apartments);
     expect(a.meta).toBe(testMeta);
+  });
+});
+
+describe('balcony direction', () => {
+  it('reads the optional 16th element; rows without it (the workbook shape) have none', () => {
+    const d = dataset([
+      row({ unit: 1, balcony: 'S' }),
+      row({ unit: 2, balcony: null }),
+      row({ unit: 3 }),
+    ]);
+    expect(d.apartments.map((a) => a.balconyDirection)).toEqual(['S', null, null]);
+  });
+
+  it('is accepted by the payload schema, which still takes 15-element rows', () => {
+    const [withDir, without] = [row({ balcony: 'W' }), row()];
+    expect(rawRowSchema.safeParse(withDir).success).toBe(true);
+    expect(rawRowSchema.safeParse(without).success).toBe(true);
+    expect(rawRowSchema.safeParse([...without, null]).success).toBe(true);
+    expect(rawRowSchema.safeParse([...without, 'NE']).success).toBe(false);
+    expect(rawRowSchema.safeParse([...without, 'צפון']).success).toBe(false);
   });
 });

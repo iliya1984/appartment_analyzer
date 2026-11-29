@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import * as download from '@/shared/lib/download';
 import { useMyListStore } from '@/store/myListStore';
+import { useNotesStore } from '@/store/notesStore';
 import { useUiStore } from '@/store/uiStore';
 import { currentLocation, renderApp } from '@/test/renderApp';
 
@@ -57,6 +58,22 @@ describe('my list page', () => {
     expect(name).toBe('almogim-priorities.xlsx');
     expect(blob.size).toBeGreaterThan(1000);
     expect(useUiStore.getState().toast?.message).toBe('הקובץ נשמר');
+  });
+
+  it('still exports when the notes cannot be loaded, and says the note columns are missing', async () => {
+    const spy = vi.spyOn(download, 'downloadBlob').mockImplementation(() => undefined);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => Promise.resolve(new Response('', { status: 503 }))),
+    );
+    const { user } = renderWithList(['A1-1']);
+    act(() => useNotesStore.setState({ status: 'error', error: 'down' }));
+    await user.click(screen.getByRole('button', { name: 'ייצוא לאקסל' }));
+    await waitFor(() => expect(spy).toHaveBeenCalledOnce());
+    expect(useUiStore.getState().toast?.message).toBe(
+      'הקובץ נשמר. ההערות לא נטענו, ולכן הקובץ נשמר בלי עמודות ההערות.',
+    );
+    vi.unstubAllGlobals();
   });
 
   it('warns instead of exporting an empty list', async () => {

@@ -68,11 +68,14 @@ export function createMyListStore(repo: MyListRepository = new LocalStorageMyLis
         storage,
         partialize: (s): MyListSnapshot => ({ entries: s.entries, orientation: s.orientation }),
         // Like the legacy site: forget entries whose apartment is not in the current dataset.
+        // While the dataset is still loading from the database, keep them all: activateDataset()
+        // prunes once it arrives.
         merge: (persisted, current) => {
           const p = persisted as MyListSnapshot | undefined;
           if (!p) return current;
-          const { byId } = useDatasetStore.getState().dataset;
-          const entries: MyListEntry[] = p.entries.filter((e) => byId.has(e.id));
+          const { status, dataset } = useDatasetStore.getState();
+          const entries: MyListEntry[] =
+            status === 'ready' ? p.entries.filter((e) => dataset.byId.has(e.id)) : p.entries;
           return { ...current, entries, orientation: p.orientation };
         },
       },

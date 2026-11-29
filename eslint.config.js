@@ -22,7 +22,7 @@ export default tseslint.config(
       'fixtures',
       'playwright-report',
       'test-results',
-      'src/data/apartments.data.ts',
+      'src/test/fixtures/apartments.fixture.ts',
     ],
   },
   {

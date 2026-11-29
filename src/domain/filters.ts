@@ -1,6 +1,6 @@
 import { matchesTypeQuery } from './search';
 import { DEFAULT_SORT, type SortSpec, sortApartments } from './sort';
-import type { Apartment, Dataset } from './types';
+import { type Apartment, BALCONY_DIRECTIONS, type BalconyDirection, type Dataset } from './types';
 
 export type CategoryFilter = 'all' | 'target' | 'free';
 export type FlagFilter = 'garden' | 'pent' | 'top';
@@ -11,6 +11,8 @@ export const FLAG_FILTERS: readonly FlagFilter[] = ['garden', 'pent', 'top'];
 export const CATEGORY_FILTERS: readonly CategoryFilter[] = ['all', 'target', 'free'];
 /** Storage levels offered in the filter (values match `StorageUnit.floor`). */
 export const STORAGE_FILTERS = ['קרקע', '-1', '-2'] as const;
+/** Balcony directions offered in the filter, in compass order. */
+export const BALCONY_FILTERS: readonly BalconyDirection[] = BALCONY_DIRECTIONS;
 
 export interface Filters {
   /** Thousands of ₪; 0 = no limit. */
@@ -24,6 +26,8 @@ export interface Filters {
   category: CategoryFilter;
   flags: readonly FlagFilter[];
   storageFloors: readonly string[];
+  /** Balcony directions; apartments without a known direction never match a non-empty list. */
+  balconyDirections: readonly BalconyDirection[];
   /** Normalised apartment-type tokens (see `parseTypeQuery`); empty = no restriction. */
   typeQuery: readonly string[];
   /** Sort levels, most significant first. */
@@ -40,6 +44,7 @@ export const DEFAULT_FILTERS: Filters = Object.freeze({
   category: 'all',
   flags: [],
   storageFloors: [],
+  balconyDirections: [],
   typeQuery: [],
   sort: DEFAULT_SORT,
 });
@@ -57,6 +62,11 @@ export function matches(a: Apartment, f: Filters): boolean {
   if (f.flags.includes('pent') && a.kind !== 'P') return false;
   if (f.flags.includes('top') && !a.isTopFloor) return false;
   if (f.storageFloors.length && !f.storageFloors.includes(a.storage.floor)) return false;
+  if (
+    f.balconyDirections.length &&
+    (a.balconyDirection == null || !f.balconyDirections.includes(a.balconyDirection))
+  )
+    return false;
   if (f.typeQuery.length && !matchesTypeQuery(a, f.typeQuery)) return false;
   return true;
 }
@@ -95,6 +105,10 @@ export function toggleIn<T>(list: readonly T[], value: T): T[] {
 export function pickSingleBuilding(current: readonly string[], building: string): string[] {
   return current.length === 1 && current[0] === building ? [] : [building];
 }
+
+/** True when at least one apartment has a balcony direction (the database had the data). */
+export const hasBalconyDirections = (apartments: readonly Apartment[]): boolean =>
+  apartments.some((a) => a.balconyDirection != null);
 
 /** Number of matching apartments per building. */
 export function countByBuilding(apartments: readonly Apartment[], f: Filters): Map<string, number> {

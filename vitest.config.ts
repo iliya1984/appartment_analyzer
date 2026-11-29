@@ -5,10 +5,29 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      environment: 'jsdom',
-      setupFiles: ['./src/test/setup.ts'],
-      include: ['src/**/*.test.{ts,tsx}'],
       restoreMocks: true,
+      unstubGlobals: true,
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'app',
+            environment: 'jsdom',
+            setupFiles: ['./src/test/setup.ts'],
+            include: ['src/**/*.test.{ts,tsx}'],
+          },
+        },
+        {
+          // Server side, plain Node (no DOM): the ETL (data/etls), the shared data layer
+          // (data/layer) and the read API (server/).
+          extends: true,
+          test: {
+            name: 'node',
+            environment: 'node',
+            include: ['data/**/*.test.mjs', 'server/**/*.test.mjs'],
+          },
+        },
+      ],
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],
@@ -16,7 +35,6 @@ export default mergeConfig(
           'src/**/*.test.{ts,tsx}',
           'src/test/**',
           'src/main.tsx',
-          'src/data/apartments.data.ts',
           'src/**/index.ts',
           'src/vite-env.d.ts',
         ],

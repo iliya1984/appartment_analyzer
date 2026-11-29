@@ -1,5 +1,6 @@
-// Generated from the contractor's price workbook by scripts/export_data.py. Do not edit by hand.
-// Row layout: see RawRow in src/domain/types.ts.
+// Frozen test fixture: the apartment data as the site shipped it before the MySQL migration
+// (generated from fixtures/Almogim_Prices_rev1.xlsx). Never regenerated; the site reads the
+// database. Row layout: see RawRow in src/domain/types.ts.
 import type { ProjectMeta, RawRow } from '@/domain/types';
 
 export const META: ProjectMeta = {"dev":"אלמוג ב.ז בנייה והשקעות בע\"מ","lottery":2181,"base":15460.36,"file":"Almogim_Prices_rev1_1.xlsx"};

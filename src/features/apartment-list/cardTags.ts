@@ -23,6 +23,12 @@ export function cardTags(a: Apartment): CardTag[] {
         ? he.card.storageGround
         : he.card.storageLevel(storageLevelLabel(a.storage.floor)),
   });
+  if (a.balconyDirection)
+    tags.push({
+      key: 'dir',
+      tone: 'default',
+      text: he.card.balconyDirection(he.balconyDirections[a.balconyDirection]),
+    });
   const delta = a.comparison?.delta;
   if (delta != null) {
     tags.push({

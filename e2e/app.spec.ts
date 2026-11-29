@@ -23,6 +23,28 @@ test.describe('navigation and views', () => {
     expect(external).toEqual([]);
   });
 
+  test('loads the apartments from the read API (database), not from the bundle', async ({
+    page,
+  }) => {
+    const api = page.waitForResponse((r) => r.url().endsWith('/api/dataset') && r.ok());
+    await page.goto('/data');
+    expect(((await (await api).json()) as { rows: unknown[] }).rows).toHaveLength(406);
+    await expect(page.getByText(/מסד הנתונים, נטען מהקובץ Almogim_Prices_rev1.xlsx/)).toBeVisible();
+    await expect(page.getByText(/יישוב: חיפה. מתחם 73438./)).toBeVisible();
+  });
+
+  test('shows an error with a retry when the API is down', async ({ page }) => {
+    let fail = true;
+    await page.route('**/api/dataset', (route) =>
+      fail ? route.fulfill({ status: 503, body: '{}' }) : route.continue(),
+    );
+    await page.goto('/');
+    await expect(page.getByRole('alert')).toContainText('לא ניתן לטעון את נתוני הדירות מהשרת.');
+    fail = false;
+    await page.getByRole('button', { name: 'נסו שוב' }).click();
+    await expect(page.getByRole('heading', { name: /^דירות/ })).toContainText('(406)');
+  });
+
   test('switches views through the header and deep links work', async ({ page }) => {
     await page.goto('/data');
     await expect(page.getByRole('heading', { name: 'נתוני הפרויקט' })).toBeVisible();
@@ -56,6 +78,16 @@ test.describe('search, multi-level sort and results export', () => {
     await expect(heading(page)).toContainText('(46)');
     await page.getByRole('button', { name: 'ניקוי החיפוש' }).click();
     await expect(heading(page)).toContainText('(406)');
+  });
+
+  test('filters and sorts by balcony direction (the API merges the CSV)', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'דרום', exact: true }).click();
+    await expect(heading(page)).toContainText('(116)');
+    await page.getByRole('combobox', { name: 'שדה מיון 1' }).selectOption('balcony');
+    await expect(page.locator('article').first()).toContainText('מרפסת לכיוון דרום');
+    await page.getByRole('button', { name: 'דרום', exact: true }).click();
+    await expect(page.locator('article').first()).toContainText('מרפסת לכיוון צפון');
   });
 
   test('sorts by rooms, then floor from high to low', async ({ page }) => {
@@ -309,6 +341,7 @@ test.describe('layout and accessibility', () => {
     '/?apt=A1-1&tab=plans&pmode=building',
     '/buildings/A1/plans?floor=9',
     '/?apt=D15-5&tab=schematic',
+    '/?apt=A1-1&tab=notes',
   ]) {
     test(`no serious axe violations on ${path}`, async ({ page }) => {
       test.setTimeout(60_000); // WebGL pages render slowly on software GL in CI
@@ -331,5 +364,71 @@ test.describe('layout and accessibility', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('apartment notes', () => {
+  type Row = [string, number, number, string];
+
+  test('a type-wide note shows on every apartment of the type, after a reload and in the export', async ({
+    page,
+    request,
+  }, testInfo) => {
+    // Desktop and mobile share one server (and its in-memory notes): each uses its own plan type.
+    const { rows } = (await (await request.get('/api/dataset')).json()) as { rows: Row[] };
+    const counts = new Map<string, number>();
+    for (const r of rows) counts.set(r[3], (counts.get(r[3]) ?? 0) + 1);
+    const types = [...counts]
+      .filter(([, n]) => n >= 2)
+      .map(([t]) => t)
+      .sort();
+    const planType = types[testInfo.project.name === 'mobile' ? 1 : 0] ?? '';
+    const ofType = rows.filter((r) => r[3] === planType);
+    const [a, b] = ofType;
+    if (!a || !b) throw new Error(`no two apartments of ${planType}`);
+    const id = (r: Row) => `${r[0]}-${r[2]}`;
+    const group = () =>
+      page.getByRole('dialog').getByRole('group', { name: 'הערה: פיר אשפה צמוד לדירה' });
+    const note = () => group().getByRole('checkbox', { name: 'פיר אשפה צמוד לדירה' });
+    const typeWide = () => group().getByRole('checkbox', { name: /נכון לכל הדירות מטיפוס/ });
+
+    await page.goto(`/?apt=${id(a)}&tab=notes`);
+    await expect(typeWide()).toHaveAccessibleName(
+      `נכון לכל הדירות מטיפוס ${planType} (${ofType.length} דירות)`,
+    );
+    // The view type is computed by the ETL: shown as "label: value", locked, without checkboxes.
+    const view = page.getByRole('dialog').getByRole('group', { name: 'הערה: סוג נוף' });
+    await expect(view).toContainText(/סוג נוף: נוף (פתוח|לים|רגיל)/);
+    await expect(view).toContainText('נעול לעריכה');
+    await expect(view.getByRole('checkbox')).toHaveCount(0);
+    await typeWide().check();
+    await expect(note()).toBeChecked();
+    await expect(
+      page.getByText(`ההערה סומנה ב־${ofType.length} דירות מטיפוס ${planType}`),
+    ).toBeVisible();
+
+    try {
+      // Another apartment of the type, after a full reload: the note comes from the server.
+      await page.goto(`/?apt=${id(b)}&tab=notes`);
+      await expect(note()).toBeChecked();
+      await expect(typeWide()).toBeChecked();
+
+      // The results export has a כן/לא column per note.
+      await page.keyboard.press('Escape');
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', { name: /^ייצוא \d+ דירות לאקסל$/ }).click();
+      const wb = XLSX.read(readFileSync(await (await download).path()), { type: 'buffer' });
+      const sheet = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['דירות'] ?? {});
+      const mine = sheet.filter((r) => r['תוכנית'] === planType);
+      expect(mine.length).toBe(ofType.length);
+      expect(new Set(mine.map((r) => r['פיר אשפה צמוד לדירה']))).toEqual(new Set(['כן'])); // The computed view type exports its value, not כן / לא.      const views = new Set(sheet.map((r) => r['סוג נוף']));      expect(views).toEqual(new Set(['נוף פתוח', 'נוף לים', 'נוף רגיל']));
+    } finally {
+      // Unchecking the note of a type-wide group clears the whole type (leaves the server clean).
+      await page.goto(`/?apt=${id(b)}&tab=notes`);
+      await note().uncheck();
+      await expect(page.getByText('נשמר', { exact: true })).toBeVisible();
+      await page.reload();
+      await expect(note()).not.toBeChecked();
+    }
   });
 });

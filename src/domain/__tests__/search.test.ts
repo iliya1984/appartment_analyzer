@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import { matchesTypeQuery, normalizeCode, parseTypeQuery, typeSuggestions } from '@/domain/search';
 import { dataset, row } from '@/test/factories';
 
@@ -76,7 +76,7 @@ describe('matchesTypeQuery', () => {
 
 describe('typeSuggestions', () => {
   it('lists the distinct plan and sale types of the built-in data', () => {
-    const s = typeSuggestions(builtInDataset.apartments);
+    const s = typeSuggestions(fixtureDataset.apartments);
     expect(s.planTypes).toHaveLength(32);
     expect(s.saleTypes).toHaveLength(13);
     expect(s.planTypes[0]).toBe('T-T3B');

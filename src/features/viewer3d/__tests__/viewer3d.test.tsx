@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import * as THREE from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { builtInDataset } from '@/data/builtIn';
+import { fixtureDataset } from '@/test/fixtures/dataset';
 import {
   applySun,
   buildApartmentModel,
@@ -138,7 +138,7 @@ describe('createApartmentScene', () => {
 });
 
 describe('ApartmentViewer', () => {
-  const a = builtInDataset.apartments[0]!;
+  const a = fixtureDataset.apartments[0]!;
 
   it('shows a message when WebGL is not available', () => {
     render(<ApartmentViewer apartment={a} orientation={null} sun={null} autoRotate labels />);

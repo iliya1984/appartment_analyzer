@@ -1,4 +1,4 @@
-import type { Apartment } from './types';
+import { type Apartment, BALCONY_DIRECTIONS } from './types';
 
 /** Fields the apartments list can be sorted by. */
 export const SORT_FIELDS = [
@@ -13,6 +13,7 @@ export const SORT_FIELDS = [
   'building',
   'number',
   'planType',
+  'balcony',
 ] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
 export type SortDir = 'asc' | 'desc';
@@ -75,6 +76,9 @@ function compareNullable<T extends number | string>(
   return dir === 'asc' ? c : -c;
 }
 
+const BALCONY_ORDER: ReadonlyMap<string, number> = new Map(
+  BALCONY_DIRECTIONS.map((d, i) => [d, i]),
+);
 const KIND_ORDER: Readonly<Record<string, number>> = { T: 0, G: 1, P: 2 };
 const PLAN_RE = /^T-(?<kind>[TGP])(?<rooms>\d+(?:\.\d+)?)(?<rest>.*)$/;
 
@@ -145,6 +149,9 @@ function levelComparator(level: SortLevel, buildingOrder: ReadonlyMap<string, nu
         const c = comparePlanType(a.planType, b.planType);
         return dir === 'asc' ? c : -c;
       };
+    case 'balcony':
+      // Compass order (N, E, S, W); apartments without a direction go last.
+      return by((a) => (a.balconyDirection ? BALCONY_ORDER.get(a.balconyDirection) : null));
   }
 }
 

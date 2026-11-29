@@ -3,7 +3,7 @@
  * legacy template.html computed. Fixture: fixtures/legacy-derived.json.
  */
 import { describe, expect, it } from 'vitest';
-import { META, RAW } from '@/data/apartments.data';
+import { META, RAW } from '@/test/fixtures/apartments.fixture';
 import { buildExportTable } from '@/data/workbook/exportMyList';
 import { buildDataset } from '@/domain/dataset';
 import { applyFilters, countByBuilding, DEFAULT_FILTERS, type Filters } from '@/domain/filters';

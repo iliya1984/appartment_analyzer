@@ -64,6 +64,9 @@ export function InsightsTab({ apartment: a }: { apartment: Apartment }) {
           <Fact label={T.factKind} value={kindLabel(a.kind)} />
           <Fact label={T.factArea} value={`${m2(a.area)} מ״ר`} />
           <Fact label={outdoorName(a)} value={`${m2(a.outdoor)} מ״ר`} />
+          {a.balconyDirection && (
+            <Fact label={T.factBalconyDirection} value={he.balconyDirections[a.balconyDirection]} />
+          )}
           <Fact label={T.factStorage} value={`${m2(a.storage.area)} מ״ר`} />
         </Facts>
       </Section>
