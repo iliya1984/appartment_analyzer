@@ -31,8 +31,10 @@ describe.runIf(enabled)('API on MySQL (aa_api user)', () => {
     const body = await res.json();
     expect(body.meta.lottery).toBe(config.lottery);
     expect(body.rows.length).toBeGreaterThan(0);
-    expect(body.rows[0]).toHaveLength(16); // the workbook columns + balcony direction
+    // The workbook columns + balcony direction + number of air directions.
+    expect(body.rows[0]).toHaveLength(17);
     expect(body.rows.some((r) => ['N', 'E', 'S', 'W'].includes(r[15]))).toBe(true);
+    expect(body.rows.some((r) => typeof r[16] === 'number')).toBe(true);
     expect((await app.request('/api/health')).status).toBe(200);
   });
 
@@ -40,7 +42,7 @@ describe.runIf(enabled)('API on MySQL (aa_api user)', () => {
     const res = await app.request('/api/notes');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'view_type']);
+    expect(body.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'view_type', 'air_directions']);
     expect(Array.isArray(body.notes)).toBe(true);
     const put = await app.request(
       `/api/projects/${config.lottery}/apartments/ZZ9/9999/notes/view_type`,

@@ -1,9 +1,11 @@
 /**
  * One row of the contractor's price workbook ("דירות" sheet), in column order:
  * [building, plot, unitNo, planType, saleType, floor, rooms, area, outdoorArea, storageArea,
- *  parking, isTargetPrice (1|0), price | null, storageNo, storageFloor, balconyDirection?]
- * balconyDirection comes from the database (the ETL merges data/files/balcony_directions.csv);
- * rows parsed from an uploaded workbook have none.
+ *  parking, isTargetPrice (1|0), price | null, storageNo, storageFloor, balconyDirection?,
+ *  airDirections?]
+ * balconyDirection and airDirections come from the database (the ETL merges
+ * data/files/balcony_directions.csv and almogim_2181_air_directions_v.csv); rows parsed from an
+ * uploaded workbook have neither.
  */
 export type RawRow = readonly [
   building: string,
@@ -22,6 +24,7 @@ export type RawRow = readonly [
   storageNo: string,
   storageFloor: string,
   balconyDirection?: BalconyDirection | null | undefined,
+  airDirections?: number | null | undefined,
 ];
 
 /** The balcony directions, in compass (clockwise) order. */
@@ -92,6 +95,8 @@ export interface Apartment {
   storage: StorageUnit;
   /** Null when the database has no direction for the apartment. */
   balconyDirection: BalconyDirection | null;
+  /** How many directions the apartment is open to (0–4); null when the database has none. */
+  airDirections: number | null;
   isTopFloor: boolean;
   isBottomFloor: boolean;
   comparison: PeerComparison | null;

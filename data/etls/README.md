@@ -27,6 +27,13 @@ npm run etl -- --recreate                   # drop and rebuild the ETL tables (n
   validates it together with the workbook and stores `apartment.balcony_direction` as N / E / S / W
   (null when the CSV has no row for the apartment; missing and unmatched rows are reported as
   warnings). Set `ETL_BALCONIES` to use another file, or to an empty value to skip it.
+- **Air directions** come from a third file, `data/files/almogim_2181_air_directions_v.csv`
+  (`בניין,קומה,מס' דירה,טיפוס דירה,כיוון אוויר מזרח,כיוון אוויר מערב,כיוון אוויר צפון,כיוון אוויר דרום,מספר כיווני אוויר`;
+  כן / לא per direction, the count 0–4). The key is building + unit; the count must equal the
+  number of כן. Each run stores `apartment.air_east / air_west / air_north / air_south`
+  (boolean) and `apartment.air_directions` (the count), null when the CSV has no row. Missing
+  and unmatched rows, and rows whose floor or plan type differ from the workbook, are warnings.
+  Set `ETL_AIR_DIRECTIONS` to use another file, or to an empty value to skip it.
 - Every run that reaches the database is logged in `etl_run`.
 - The site picks up the new data on the next page load (the API revalidates with an ETag).
 - **The user's apartment notes are never touched by the ETL**, not even by `--recreate`: they are
@@ -43,6 +50,13 @@ npm run etl -- --recreate                   # drop and rebuild the ETL tables (n
 
   An apartment whose missing balcony direction decides its view type gets no row (a warning). A
   run without the CSV leaves the stored rows as they are.
+
+- **Computed note "מספר כיווני אוויר" (`air_directions`).** When the air directions CSV is
+  loaded, each run replaces all the project's `air_directions` rows (`core/airDirections.mjs`):
+  one read-only row per apartment with the count in `value`. When every apartment of a plan type
+  has the same count, that type's rows are written with `applies_to_plan_type = 1` (the site
+  shows "זהה בכל הדירות מטיפוס …"); otherwise `0`. A run without the CSV leaves the rows as they
+  are.
 
 ## Layout
 

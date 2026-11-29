@@ -15,7 +15,7 @@ const csv = (...lines) => [HEADER, ...lines].join('\r\n');
 describe('parseBalconyCsv', () => {
   it('reads a BOM, CRLF, Hebrew directions and blank lines into compass codes', () => {
     const { directions } = parseBalconyCsv(
-      `FEFF${csv('A1,1,צפון', 'A1,2, מערב ', '', 'b2,3,דרום', 'B2,4,מזרח', '')}`,
+      `${String.fromCharCode(0xfeff)}${csv('A1,1,צפון', 'A1,2, מערב ', '', 'b2,3,דרום', 'B2,4,מזרח', '')}`,
       'x.csv',
     );
     expect(Object.fromEntries(directions)).toEqual({

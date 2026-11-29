@@ -10,6 +10,7 @@
  * Every run replaces all the rows of this note for the project (they are not the user's data), so
  * a change of these rules, the floor or the direction shows up after `npm run etl`.
  */
+import { setComputedNotes } from './computedNotes.mjs';
 
 export const VIEW_TYPE_CODE = 'view_type';
 
@@ -78,11 +79,7 @@ export function applyViewTypeNotes(set, now) {
       updated_at: now,
     });
   }
-  const prev = set.computedNotes;
-  set.computedNotes = {
-    codes: [...(prev?.codes ?? []).filter((c) => c !== VIEW_TYPE_CODE), VIEW_TYPE_CODE],
-    rows: [...(prev?.rows ?? []).filter((r) => r.note_code !== VIEW_TYPE_CODE), ...rows],
-  };
+  setComputedNotes(set, VIEW_TYPE_CODE, rows);
   if (unknown.length)
     set.warnings.push(
       `view type: no balcony direction, so no "${VIEW_TYPE_CODE}" note for ${unknown.length} apartment(s): ${unknown.slice(0, 10).join(', ')}${unknown.length > 10 ? ', …' : ''}`,

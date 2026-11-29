@@ -17,7 +17,12 @@ import { createRepository } from './repository.mjs';
 const config = loadConfig();
 const adapter = await createTarget(config.source, config.adapters[config.source]);
 if (config.source === 'memory')
-  await runEtl({ file: config.seedWorkbook, balconyFile: config.seedBalconies, target: adapter });
+  await runEtl({
+    file: config.seedWorkbook,
+    balconyFile: config.seedBalconies,
+    airFile: config.seedAirDirections,
+    target: adapter,
+  });
 
 const repository = createRepository(adapter, { defaultLottery: config.lottery });
 const staticDir = existsSync(config.staticDir) ? config.staticDir : null;

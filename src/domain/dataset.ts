@@ -48,6 +48,7 @@ function toBaseUnit(row: RawRow): BaseUnit {
     sNo,
     sFloor,
     balconyDirection = null,
+    airDirections = null,
   ] = row;
   return {
     id: `${b}-${n}`,
@@ -68,6 +69,7 @@ function toBaseUnit(row: RawRow): BaseUnit {
     pricePerSqm: price != null ? price / area : null,
     storage: parseStorage(sNo, sArea, sFloor),
     balconyDirection,
+    airDirections,
   };
 }
 

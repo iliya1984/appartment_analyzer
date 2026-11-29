@@ -14,4 +14,7 @@ export const NOTE_KINDS = [
   { code: 'view_type', label: 'סוג נוף', display_order: 2, active: true },
   // Replaced by view_type; kept (inactive) because kinds are never deleted.
   { code: 'open_view', label: 'נוף פתוח', display_order: 3, active: false },
+  // Computed by the ETL (data/etls/core/airDirections.mjs): read-only, value = the count;
+  // type-wide when every apartment of the plan type has the same count.
+  { code: 'air_directions', label: 'מספר כיווני אוויר', display_order: 4, active: true },
 ];

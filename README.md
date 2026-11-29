@@ -77,7 +77,9 @@ one adapter to `data/layer/adapters` that passes the shared contract tests; see
   `data/layer/noteKinds.mjs` and run `npm run etl`. "סוג נוף" (נוף פתוח / נוף לים / נוף רגיל) is
   computed by the ETL from the building, floor and balcony direction, stored as a read-only note
   with the view type as its value, shown as "סוג נוף: …" and exported as that text
-  ([data/etls/README.md](data/etls/README.md)). See
+  ([data/etls/README.md](data/etls/README.md)). "מספר כיווני אוויר" is loaded the same way from
+  the air directions CSV, marked for the whole plan type when all its apartments share the count;
+  the list can also be sorted by it. See
   [ADR 0009](docs/adr/0009-apartment-notes.md) and [the plan](plans/apartment-notes.md).
 - **The personal list is stored in `localStorage`** under the legacy key `almogim2181.v2`, in the
   legacy shape `{prio:[{id,note}], az:{id:deg}}`, so lists saved by the old site still load.
@@ -96,7 +98,8 @@ Decisions are recorded in [`docs/adr`](docs/adr). The migration plans are in
 
 1. Edit `data/files/Almogim_Prices_rev1.xlsx` (or pass another file).
    Balcony directions are in `data/files/balcony_directions.csv` (building, unit, direction);
-   the same run merges them into the apartments.
+   the same run merges them into the apartments. So are the air directions,
+   `data/files/almogim_2181_air_directions_v.csv` (east / west / north / south and their count).
 2. `npm run etl`. The run validates the whole file first and lists every problem with its row;
    nothing is written unless the file is valid. A valid run replaces the project's data in one
    transaction (`npm run etl -- --dry-run` only validates).

@@ -14,6 +14,7 @@ export const SORT_FIELDS = [
   'number',
   'planType',
   'balcony',
+  'airDirections',
 ] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
 export type SortDir = 'asc' | 'desc';
@@ -152,6 +153,9 @@ function levelComparator(level: SortLevel, buildingOrder: ReadonlyMap<string, nu
     case 'balcony':
       // Compass order (N, E, S, W); apartments without a direction go last.
       return by((a) => (a.balconyDirection ? BALCONY_ORDER.get(a.balconyDirection) : null));
+    case 'airDirections':
+      // Apartments without a count (an uploaded workbook) go last.
+      return by((a) => a.airDirections);
   }
 }
 

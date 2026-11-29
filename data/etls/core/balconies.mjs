@@ -30,8 +30,11 @@ const DIRECTIONS = new Map([
 /** The header labels, in column order. */
 export const BALCONY_HEADERS = ['שם בניין', 'מספר דירה', 'כיוון מרפסת'];
 
+/** Drops a leading UTF-8 byte-order mark (U+FEFF), as Excel writes one. */
+export const stripBom = (text) => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+
 /** Splits one CSV line (quoted fields with "" escapes are supported). */
-function splitCsvLine(line) {
+export function splitCsvLine(line) {
   const out = [];
   let cur = '';
   let quoted = false;
@@ -66,7 +69,7 @@ function splitCsvLine(line) {
  */
 export function parseBalconyCsv(text, fileName) {
   const errors = [];
-  const lines = text.replace(/^FEFF/, '').split(/\r?\n/);
+  const lines = stripBom(text).split(/\r?\n/);
   const header = splitCsvLine(lines[0] ?? '').map(normLabel);
   if (header.length < 3 || BALCONY_HEADERS.some((h, i) => header[i] !== h))
     errors.push(

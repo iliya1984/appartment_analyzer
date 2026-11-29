@@ -236,7 +236,27 @@ describe('balcony direction sort', () => {
     expect(order('desc')).toEqual(['W', 'S', 'E', 'N', null]);
   });
 
-  it('is the last field, so adding sort levels picks it last', () => {
-    expect(SORT_FIELDS.at(-1)).toBe('balcony');
+  it('comes after the workbook fields, so adding sort levels picks it late', () => {
+    expect(SORT_FIELDS.slice(-2)).toEqual(['balcony', 'airDirections']);
+  });
+});
+
+describe('air directions sort', () => {
+  const d = dataset([
+    row({ unit: 1, air: 3 }),
+    row({ unit: 2, air: null }),
+    row({ unit: 3, air: 1 }),
+    row({ unit: 4, air: 4 }),
+    row({ unit: 5, air: 2 }),
+    row({ unit: 6 }),
+  ]);
+  const order = (dir: 'asc' | 'desc') =>
+    sortApartments(d.apartments, [{ field: 'airDirections', dir }], d.buildings).map(
+      (a) => a.airDirections,
+    );
+
+  it('sorts by the count, unknown counts always last', () => {
+    expect(order('asc')).toEqual([1, 2, 3, 4, null, null]);
+    expect(order('desc')).toEqual([4, 3, 2, 1, null, null]);
   });
 });

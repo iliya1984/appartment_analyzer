@@ -10,7 +10,17 @@
  * merged into the apartment rows before anything is written (core/balconies.mjs). With it, the
  * run also computes the read-only "סוג נוף" note of every apartment (core/viewType.mjs) and
  * replaces those rows in apartment_note in the same transaction.
+ *
+ * The air directions CSV (optional) is a third source, merged the same way (five apartment
+ * columns, core/airDirections.mjs); with it the run also replaces the read-only
+ * "מספר כיווני אוויר" notes.
  */
+import {
+  applyAirDirectionNotes,
+  applyAirDirections,
+  parseAirDirectionsCsv,
+  readAirDirectionsFile,
+} from './airDirections.mjs';
 import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balconies.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
 import { transform } from './transform.mjs';
@@ -31,6 +41,8 @@ import { applyViewTypeNotes } from './viewType.mjs';
  * @param {import('../../layer/adapters/index.mjs').TargetAdapter} [options.target]  required unless dryRun
  * @param {string} [options.balconyFile]         balcony directions CSV (core/balconies.mjs); optional
  * @param {{ text: string, fileName: string }} [options.balconyCsv]  the same, already read
+ * @param {string} [options.airFile]             air directions CSV (core/airDirections.mjs); optional
+ * @param {{ text: string, fileName: string }} [options.airCsv]  the same, already read
  * @param {boolean} [options.dryRun]             validate only, write nothing
  * @param {boolean} [options.recreate]           drop and recreate the ETL tables first
  * @param {() => Date} [options.now]
@@ -42,6 +54,8 @@ export async function runEtl({
   fileName,
   balconyFile,
   balconyCsv,
+  airFile,
+  airCsv,
   target,
   dryRun = false,
   recreate = false,
@@ -56,6 +70,15 @@ export async function runEtl({
     : balconyFile
       ? await readBalconyFile(balconyFile)
       : null;
+  const air = airCsv
+    ? parseAirDirectionsCsv(airCsv.text, airCsv.fileName)
+    : airFile
+      ? await readAirDirectionsFile(airFile)
+      : null;
+  if (air) {
+    applyAirDirections(set, air);
+    applyAirDirectionNotes(set, now());
+  }
   if (balconies) {
     applyBalconyDirections(set, balconies);
     // The view type needs the balcony directions; without them the stored notes are kept.

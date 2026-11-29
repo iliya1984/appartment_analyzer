@@ -67,6 +67,10 @@ function NoteRow({
         <span className={styles.locked} title={T.readOnlyHint}>
           {T.readOnly}
         </span>
+        {/* Written type-wide (e.g. "מספר כיווני אוויר" when the whole type has the same count). */}
+        {state === 'type' && (
+          <p className={`muted ${styles.hint}`}>{T.sameForType(planType, typeSize)}</p>
+        )}
       </div>
     );
   const hint = locked ? T.readOnlyHint : noteBlocked || typeBlocked ? T.typeReadOnlyHint : null;

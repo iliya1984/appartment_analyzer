@@ -92,6 +92,15 @@ apartment has one), the sort (`balcony`, compass order), card tags, the insights
 exports (a column only when known). `fixtures/balcony_directions.csv` is the frozen copy used by
 tests and the e2e server; `fixtureDatasetWithBalconies` is the fixture with directions.
 
+Air directions: the ETL merges `data/files/almogim_2181_air_directions_v.csv` (key building +
+unit; כן/לא per direction + the count, which must match) into `apartment.air_east / air_west /
+air_north / air_south` and `air_directions` (0–4; `data/etls/core/airDirections.mjs`; ETL schema
+v3). The API sends only the count, as an optional 17th `RawRow` element (`Apartment.airDirections`);
+the site sorts by it (`airDirections`), with no filter. The ETL also writes the computed read-only
+note `air_directions` ("מספר כיווני אוויר", value = the count), type-wide where every apartment
+of the plan type has the same count; the tab then says "זהה בכל הדירות מטיפוס …".
+`fixtures/air_directions.csv` is the frozen copy used by tests and the e2e server.
+
 Rules that bite:
 
 - No `!` non-null assertions outside tests. Use `?.` / `??`, regex named groups, or guards.
