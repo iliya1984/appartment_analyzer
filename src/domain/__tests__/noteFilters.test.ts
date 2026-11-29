@@ -202,6 +202,8 @@ describe('note sort fields', () => {
     );
     expect(noteValueCode('view_type', 'נוף לים')).toBe(2);
     expect(noteValueCode('building_height', 'בניין נמוך')).toBe(1);
+    expect(noteValueCode('garden_apartment', 'כן')).toBe(1);
+    expect(noteValueCode('garden_apartment', 'לא')).toBe(0);
     expect(noteValueCode('view', 'נוף לים')).toBeUndefined();
     const by = (spec: SortSpec) =>
       ids(sortApartments(dataset.apartments, spec, dataset.buildings, coded));

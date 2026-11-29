@@ -15,8 +15,8 @@
  * columns, core/airDirections.mjs); with it the run also replaces the read-only
  * "מספר כיווני אוויר" notes.
  *
- * Every run also replaces the read-only "גובה בניין" notes (core/buildingHeight.mjs), which need
- * only the workbook.
+ * Every run also replaces the read-only "גובה בניין" and "דירת גן" notes (core/buildingHeight.mjs,
+ * core/gardenApartment.mjs), which need only the workbook.
  */
 import {
   applyAirDirectionNotes,
@@ -27,6 +27,7 @@ import {
 import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balconies.mjs';
 import { applyBuildingHeightNotes } from './buildingHeight.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
+import { applyGardenApartmentNotes } from './gardenApartment.mjs';
 import { transform } from './transform.mjs';
 import { applyViewTypeNotes } from './viewType.mjs';
 
@@ -70,6 +71,7 @@ export async function runEtl({
     : await extractFile(/** @type {string} */ (file));
   const set = transform(extracted, { loadedAt: now() }); // throws ValidationError
   applyBuildingHeightNotes(set, now());
+  applyGardenApartmentNotes(set, now());
   const balconies = balconyCsv
     ? parseBalconyCsv(balconyCsv.text, balconyCsv.fileName)
     : balconyFile

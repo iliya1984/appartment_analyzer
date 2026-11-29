@@ -6,6 +6,7 @@
 import mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTarget } from '../../data/layer/adapters/index.mjs';
+import { NOTE_KINDS } from '../../data/layer/noteKinds.mjs';
 import { createApp } from '../app.mjs';
 import { loadConfig } from '../config.mjs';
 import { createRepository } from '../repository.mjs';
@@ -42,7 +43,10 @@ describe.runIf(enabled)('API on MySQL (aa_api user)', () => {
     const res = await app.request('/api/notes');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.kinds.map((k) => k.code)).toEqual(['garbage_chute', 'view_type', 'air_directions']);
+    // The catalogue as the last ETL run upserted it (run `npm run etl` after adding a kind).
+    expect(body.kinds.map((k) => k.code)).toEqual(
+      NOTE_KINDS.filter((k) => k.active).map((k) => k.code),
+    );
     expect(Array.isArray(body.notes)).toBe(true);
     const put = await app.request(
       `/api/projects/${config.lottery}/apartments/ZZ9/9999/notes/view_type`,

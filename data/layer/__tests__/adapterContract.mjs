@@ -150,6 +150,7 @@ export function defineAdapterContract(name, makeTarget, hooks = {}) {
           ['view_type', 'סוג נוף'],
           ['air_directions', 'מספר כיווני אוויר'],
           ['building_height', 'גובה בניין'],
+          ['garden_apartment', 'דירת גן'],
         ]);
         expect(notes).toEqual([]);
       });

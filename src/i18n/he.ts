@@ -258,12 +258,14 @@ export const he = {
 
   notes: {
     /**
-     * Values the ETL stores in read-only notes (data/etls/core/viewType.mjs, buildingHeight.mjs);
+     * Values the ETL stores in read-only notes (data/etls/core/viewType.mjs, buildingHeight.mjs,
+     * gardenApartment.mjs);
      * they must match the database. src/domain/notes.ts ranks them for sorting.
      */
     computedValues: {
       viewType: { sea: 'נוף לים', open: 'נוף פתוח', regular: 'נוף רגיל' },
       buildingHeight: { low: 'בניין נמוך', high: 'בניין גבוה' },
+      gardenApartment: { yes: 'כן', no: 'לא' },
     },
     intro:
       'ההערות הן ההתרשמות שלכם מהתוכנית וממיקום הדירה. הן נשמרות במסד הנתונים, ומופיעות כעמודות בקובצי האקסל.',

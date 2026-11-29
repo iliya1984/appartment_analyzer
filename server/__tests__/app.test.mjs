@@ -133,8 +133,9 @@ describe('notes API (memory adapter)', () => {
     `/api/projects/2181/apartments/${r[0]}/${r[2]}/notes/${code}`;
   const put = (path, body, headers = { 'Content-Type': 'application/json' }) =>
     app.request(path, { method: 'PUT', headers, body: JSON.stringify(body) });
-  /** Every load computes the read-only building height notes; these tests look at the others. */
-  const userNotes = (notes) => notes.filter((n) => n.code !== 'building_height');
+  /** Every load computes the read-only building height and garden notes; these tests look at the others. */
+  const COMPUTED = ['building_height', 'garden_apartment'];
+  const userNotes = (notes) => notes.filter((n) => !COMPUTED.includes(n.code));
   const getNotes = async (a = app) =>
     userNotes((await (await a.request('/api/notes')).json()).notes);
 
@@ -157,6 +158,7 @@ describe('notes API (memory adapter)', () => {
       { code: 'view_type', label: 'סוג נוף' },
       { code: 'air_directions', label: 'מספר כיווני אוויר' },
       { code: 'building_height', label: 'גובה בניין' },
+      { code: 'garden_apartment', label: 'דירת גן' },
     ]);
     expect(userNotes(body.notes)).toEqual([]);
     expect((await app.request('/api/projects/2181/notes')).status).toBe(200);

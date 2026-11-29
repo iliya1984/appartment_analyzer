@@ -22,6 +22,7 @@ import { runEtl } from './core/pipeline.mjs';
 import { ValidationError } from './core/transform.mjs';
 import { AIR_DIRECTIONS_CODE } from './core/airDirections.mjs';
 import { BUILDING_HEIGHT_CODE } from './core/buildingHeight.mjs';
+import { GARDEN_APARTMENT_CODE, GARDEN_APARTMENT_VALUES } from './core/gardenApartment.mjs';
 import { VIEW_TYPE_CODE } from './core/viewType.mjs';
 
 const { values, positionals } = parseArgs({
@@ -76,6 +77,10 @@ try {
   console.log(
     `Height    ${[...heights].map(([v, n]) => `${n} ${v}`).join(', ')} (read-only notes)`,
   );
+  const gardens = (set.computedNotes?.rows ?? []).filter(
+    (r) => r.note_code === GARDEN_APARTMENT_CODE && r.value === GARDEN_APARTMENT_VALUES.yes,
+  ).length;
+  console.log(`Garden    ${gardens} garden apartments (read-only notes)`);
   if (balconyFile) {
     const known = set.apartments.filter((a) => a.balcony_direction).length;
     console.log(`Balconies ${balconyFile}: ${known} of ${set.apartments.length} apartments`);

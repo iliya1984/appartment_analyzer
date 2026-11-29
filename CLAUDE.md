@@ -102,9 +102,11 @@ of the plan type has the same count; the tab then says "זהה בכל הדירו
 `fixtures/air_directions.csv` is the frozen copy used by tests and the e2e server.
 
 Building height: every ETL run writes the computed read-only note `building_height` ("גובה בניין",
-`data/etls/core/buildingHeight.mjs`): "בניין גבוה" in A1 / A7, "בניין נמוך" elsewhere. Notes whose
+`data/etls/core/buildingHeight.mjs`): "בניין גבוה" in A1 / A7, "בניין נמוך" elsewhere. It also
+writes the read-only, type-wide note `garden_apartment` ("דירת גן", `data/etls/core/gardenApartment.mjs`):
+"כן" when the plan type's third character is G (the site's kind `G`), "לא" otherwise. Notes whose
 values have numeric codes (`NOTE_VALUE_CODES` in `src/domain/notes.ts`: view type sea 2 / open 1 /
-regular 0, building height low 1 / high 0) sort by the code. The value texts live in
+regular 0, building height low 1 / high 0, garden yes 1 / no 0) sort by the code. The value texts live in
 `he.notes.computedValues` and must match the ETL's.
 
 Rules that bite:

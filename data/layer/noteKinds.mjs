@@ -19,4 +19,6 @@ export const NOTE_KINDS = [
   { code: 'air_directions', label: 'מספר כיווני אוויר', display_order: 4, active: true },
   // Computed by the ETL (data/etls/core/buildingHeight.mjs): read-only, value = high / low rise.
   { code: 'building_height', label: 'גובה בניין', display_order: 5, active: true },
+  // Computed by the ETL (data/etls/core/gardenApartment.mjs): read-only, type-wide, value = כן / לא.
+  { code: 'garden_apartment', label: 'דירת גן', display_order: 6, active: true },
 ];
