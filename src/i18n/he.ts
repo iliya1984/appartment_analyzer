@@ -185,6 +185,7 @@ export const he = {
     searchClear: 'ניקוי החיפוש',
     reset: 'ניקוי סינון',
     preferred: 'תצוגת דירות מועדפות',
+    preferredOptions: { rank1: 'דירוג 1', rank2: 'דירוג 2' },
   },
 
   list: {

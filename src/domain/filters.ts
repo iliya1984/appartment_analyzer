@@ -1,4 +1,5 @@
 import { EMPTY_NOTES, NOTE_NO, noteFilterValue, type NotesSnapshot } from './notes';
+import { he } from '@/i18n/he';
 import { matchesTypeQuery } from './search';
 import { DEFAULT_SORT, type SortSpec, sortApartments } from './sort';
 import { type Apartment, BALCONY_DIRECTIONS, type BalconyDirection, type Dataset } from './types';
@@ -64,23 +65,49 @@ export const DEFAULT_FILTERS: Filters = Object.freeze({
   sort: DEFAULT_SORT,
 });
 
+/** The preferred-apartments views ("תצוגת דירות מועדפות" dropdown), in menu order. */
+export const PREFERRED_VIEW_KEYS = ['rank1', 'rank2'] as const;
+export type PreferredViewKey = (typeof PREFERRED_VIEW_KEYS)[number];
+
+export const isPreferredViewKey = (v: string): v is PreferredViewKey =>
+  (PREFERRED_VIEW_KEYS as readonly string[]).includes(v);
+
+/** Rooms, view type, building height (the notes' numeric codes, best first), floor; all descending. */
+const PREFERRED_SORT: SortSpec = [
+  { field: 'rooms', dir: 'desc' },
+  { field: 'note:view_type', dir: 'desc' },
+  { field: 'note:building_height', dir: 'desc' },
+  { field: 'floor', dir: 'desc' },
+];
+
 /**
- * "תצוגת דירות מועדפות": target-price apartments of 4–5.5 rooms without a garbage chute, sorted by
- * rooms, view type, building height (the notes' numeric codes, best first) and floor, all
- * descending.
+ * Each view replaces every filter and the sort.
+ * - rank1 ("דירוג 1") / rank2 ("דירוג 2"): target price, 5 / 5.5 rooms, no garbage chute, open
+ *   view, and 3 or 4 (rank1) / 2 (rank2) air directions.
  */
-export const PREFERRED_FILTERS: Filters = Object.freeze<Filters>({
-  ...DEFAULT_FILTERS,
-  category: 'target',
-  rooms: [4, 4.5, 5, 5.5],
-  notes: { garbage_chute: [NOTE_NO] },
-  sort: [
-    { field: 'rooms', dir: 'desc' },
-    { field: 'note:view_type', dir: 'desc' },
-    { field: 'note:building_height', dir: 'desc' },
-    { field: 'floor', dir: 'desc' },
-  ],
+export const PREFERRED_VIEWS: Readonly<Record<PreferredViewKey, Filters>> = Object.freeze({
+  rank1: openViewTarget(['3', '4']),
+  rank2: openViewTarget(['2']),
 });
+
+/** Target price, 5 / 5.5 rooms, no garbage chute, open view, with these air-direction counts. */
+function openViewTarget(airDirections: readonly string[]): Filters {
+  return Object.freeze<Filters>({
+    ...DEFAULT_FILTERS,
+    category: 'target',
+    rooms: [5, 5.5],
+    notes: {
+      garbage_chute: [NOTE_NO],
+      view_type: [he.notes.computedValues.viewType.open],
+      air_directions: airDirections,
+    },
+    sort: PREFERRED_SORT,
+  });
+}
+
+/** The preferred view the filters are exactly (still unchanged), or null. */
+export const preferredViewOf = (f: Filters): PreferredViewKey | null =>
+  PREFERRED_VIEW_KEYS.find((k) => PREFERRED_VIEWS[k] === f) ?? null;
 
 /**
  * True when the apartment passes every active filter (sort is ignored). `notes` is needed only

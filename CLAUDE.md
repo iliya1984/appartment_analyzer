@@ -126,9 +126,13 @@ Rules that bite:
   `domain/search.ts` (apartment-type search), `store/filtersStore.ts`.
   `useFilteredApartments()` in `store/selectors.ts` gives the matching apartments in display order.
   The site map's building click sets `filters.buildings`.
-- **Preferred view:** `PREFERRED_FILTERS` (`domain/filters.ts`, the "תצוגת דירות מועדפות" button,
-  `filtersStore.applyPreferred`): target price, 4–5.5 rooms, no garbage chute; sorted by rooms,
-  view type, building height, floor (all descending).
+- **Preferred views:** `PREFERRED_VIEWS` / `PREFERRED_VIEW_KEYS` (`domain/filters.ts`; labels in
+  `he.filters.preferredOptions`), the "תצוגת דירות מועדפות" dropdown, `filtersStore.applyPreferred(key)`.
+  Each view replaces every filter and the sort; the dropdown shows the view while the filters are
+  still that exact object (`preferredViewOf`). `rank1` ("דירוג 1"): target price, 5 / 5.5 rooms,
+  no garbage chute, open view, 3–4 air directions; `rank2` ("דירוג 2"): the same with 2 air
+  directions; both sorted by rooms, view type, building height,
+  floor (all descending).
 - **Notes in filters, sort and results:** `filters.notes` (code → accepted values: the note text,
   or `NOTE_YES` / `NOTE_NO`) and the sort fields `note:<code>` (`NOTE_SORT_ALIASES` maps a note to a
   built-in field, e.g. `air_directions` → `airDirections`). `applyFilters` / `sortApartments` take

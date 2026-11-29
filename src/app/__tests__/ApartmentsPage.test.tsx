@@ -6,7 +6,7 @@ import {
   fixtureDataset,
   fixtureDatasetWithBalconies,
 } from '@/test/fixtures/dataset';
-import { applyFilters } from '@/domain/filters';
+import { applyFilters, PREFERRED_VIEWS } from '@/domain/filters';
 import { sortApartments } from '@/domain/sort';
 import * as download from '@/shared/lib/download';
 import { activateDataset } from '@/store/actions';
@@ -47,6 +47,17 @@ describe('apartments view', () => {
     await user.type(screen.getByRole('spinbutton', { name: 'תקציב מינימלי באלפי שקלים' }), '99999');
     expect(screen.getByText(/אין דירות שמתאימות לסינון/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /הצג עוד/ })).not.toBeInTheDocument();
+  });
+
+  it('applies a preferred view from the dropdown, which shows it until a filter changes', async () => {
+    const { user } = renderApp();
+    const menu = screen.getByRole('combobox', { name: 'תצוגת דירות מועדפות' });
+    expect(menu).toHaveValue('');
+    await user.selectOptions(menu, 'דירוג 1');
+    expect(useFiltersStore.getState().filters).toBe(PREFERRED_VIEWS.rank1);
+    expect(menu).toHaveValue('rank1');
+    await user.click(screen.getByRole('button', { name: '3' }));
+    expect(menu).toHaveValue('');
   });
 
   it('changes the sort order', async () => {

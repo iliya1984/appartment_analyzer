@@ -4,6 +4,9 @@ import {
   CATEGORY_FILTERS,
   FLAG_FILTERS,
   hasBalconyDirections,
+  isPreferredViewKey,
+  PREFERRED_VIEW_KEYS,
+  preferredViewOf,
   ROOM_FILTERS,
   type RoomsFilter,
 } from '@/domain/filters';
@@ -235,7 +238,23 @@ export function FiltersPanel() {
         <SortBuilder />
       </div>
       <div className={styles.actions}>
-        <Button onClick={actions.applyPreferred}>{T.preferred}</Button>
+        <select
+          aria-label={T.preferred}
+          className={`${controlClasses.input} ${styles.preferred}`}
+          value={preferredViewOf(f) ?? ''}
+          onChange={(e) => {
+            if (isPreferredViewKey(e.target.value)) actions.applyPreferred(e.target.value);
+          }}
+        >
+          <option value="" disabled>
+            {T.preferred}
+          </option>
+          {PREFERRED_VIEW_KEYS.map((k) => (
+            <option key={k} value={k}>
+              {T.preferredOptions[k]}
+            </option>
+          ))}
+        </select>
         <Button onClick={actions.reset}>{T.reset}</Button>
       </div>
     </details>

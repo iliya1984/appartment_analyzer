@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import {
   DEFAULT_FILTERS,
-  PREFERRED_FILTERS,
+  PREFERRED_VIEWS,
+  type PreferredViewKey,
   type CategoryFilter,
   type Filters,
   type FlagFilter,
@@ -67,8 +68,8 @@ interface FiltersState {
   sortByField: (field: SortField) => void;
   showMore: () => void;
   reset: () => void;
-  /** Replaces every filter and the sort with the preferred-apartments view. */
-  applyPreferred: () => void;
+  /** Replaces every filter and the sort with one of the preferred-apartments views. */
+  applyPreferred: (key: PreferredViewKey) => void;
 }
 
 export const useFiltersStore = create<FiltersState>()((set) => {
@@ -125,9 +126,9 @@ export const useFiltersStore = create<FiltersState>()((set) => {
         typeQueryText: '',
         visibleCount: PAGE_SIZE,
       }),
-    applyPreferred: () =>
+    applyPreferred: (key) =>
       set({
-        filters: PREFERRED_FILTERS,
+        filters: PREFERRED_VIEWS[key],
         inputs: EMPTY_INPUTS,
         typeQueryText: '',
         visibleCount: PAGE_SIZE,

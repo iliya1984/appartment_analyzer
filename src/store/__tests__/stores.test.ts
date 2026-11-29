@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FIXTURE_SOURCE, fixtureDataset, loadFixture } from '@/test/fixtures/dataset';
-import { DEFAULT_FILTERS, PREFERRED_FILTERS } from '@/domain/filters';
+import { DEFAULT_FILTERS, PREFERRED_VIEWS, preferredViewOf } from '@/domain/filters';
 import { NOTE_NO } from '@/domain/notes';
 import { activateDataset, loadFromDatabase, loadWorkbookRows } from '@/store/actions';
 import { EMPTY_DATASET, useDatasetStore } from '@/store/datasetStore';
@@ -109,14 +109,20 @@ describe('filtersStore', () => {
     filters().setInput('budgetMin', '900');
     filters().toggleBuilding('A1');
     filters().setTypeQuery('T5');
-    filters().applyPreferred();
-    expect(filters().filters).toEqual(PREFERRED_FILTERS);
+    expect(preferredViewOf(filters().filters)).toBeNull();
+    filters().applyPreferred('rank1');
+    expect(filters().filters).toBe(PREFERRED_VIEWS.rank1);
+    expect(preferredViewOf(filters().filters)).toBe('rank1');
     expect(filters().filters).toMatchObject({
       category: 'target',
-      rooms: [4, 4.5, 5, 5.5],
+      rooms: [5, 5.5],
       buildings: [],
       budgetMin: 0,
-      notes: { garbage_chute: [NOTE_NO] },
+      notes: {
+        garbage_chute: [NOTE_NO],
+        view_type: ['נוף פתוח'],
+        air_directions: ['3', '4'],
+      },
       sort: [
         { field: 'rooms', dir: 'desc' },
         { field: 'note:view_type', dir: 'desc' },
@@ -126,6 +132,15 @@ describe('filtersStore', () => {
     });
     expect(filters().inputs.budgetMin).toBe('');
     expect(filters().typeQueryText).toBe('');
+  });
+
+  it('rank2 is rank1 with 2 air directions', () => {
+    filters().applyPreferred('rank2');
+    expect(preferredViewOf(filters().filters)).toBe('rank2');
+    const { notes, ...rest } = PREFERRED_VIEWS.rank2;
+    const { notes: notes1, ...rest1 } = PREFERRED_VIEWS.rank1;
+    expect(rest).toEqual(rest1);
+    expect(notes).toEqual({ ...notes1, air_directions: ['2'] });
   });
 });
 
