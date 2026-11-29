@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FIXTURE_SOURCE, fixtureDataset, loadFixture } from '@/test/fixtures/dataset';
-import { DEFAULT_FILTERS } from '@/domain/filters';
+import { DEFAULT_FILTERS, PREFERRED_FILTERS } from '@/domain/filters';
+import { NOTE_NO } from '@/domain/notes';
 import { activateDataset, loadFromDatabase, loadWorkbookRows } from '@/store/actions';
 import { EMPTY_DATASET, useDatasetStore } from '@/store/datasetStore';
 import { PAGE_SIZE, useFiltersStore } from '@/store/filtersStore';
@@ -100,6 +101,29 @@ describe('filtersStore', () => {
     filters().addSortLevel();
     filters().reset();
     expect(filters().filters).toEqual(DEFAULT_FILTERS);
+    expect(filters().inputs.budgetMin).toBe('');
+    expect(filters().typeQueryText).toBe('');
+  });
+
+  it('applies the preferred-apartments view in place of every filter', () => {
+    filters().setInput('budgetMin', '900');
+    filters().toggleBuilding('A1');
+    filters().setTypeQuery('T5');
+    filters().applyPreferred();
+    expect(filters().filters).toEqual(PREFERRED_FILTERS);
+    expect(filters().filters).toMatchObject({
+      category: 'target',
+      rooms: [4, 4.5, 5, 5.5],
+      buildings: [],
+      budgetMin: 0,
+      notes: { garbage_chute: [NOTE_NO] },
+      sort: [
+        { field: 'rooms', dir: 'desc' },
+        { field: 'note:view_type', dir: 'desc' },
+        { field: 'note:building_height', dir: 'desc' },
+        { field: 'floor', dir: 'desc' },
+      ],
+    });
     expect(filters().inputs.budgetMin).toBe('');
     expect(filters().typeQueryText).toBe('');
   });

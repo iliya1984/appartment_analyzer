@@ -1,4 +1,4 @@
-import { EMPTY_NOTES, noteFilterValue, type NotesSnapshot } from './notes';
+import { EMPTY_NOTES, NOTE_NO, noteFilterValue, type NotesSnapshot } from './notes';
 import { matchesTypeQuery } from './search';
 import { DEFAULT_SORT, type SortSpec, sortApartments } from './sort';
 import { type Apartment, BALCONY_DIRECTIONS, type BalconyDirection, type Dataset } from './types';
@@ -62,6 +62,24 @@ export const DEFAULT_FILTERS: Filters = Object.freeze({
   typeQuery: [],
   notes: {},
   sort: DEFAULT_SORT,
+});
+
+/**
+ * "תצוגת דירות מועדפות": target-price apartments of 4–5.5 rooms without a garbage chute, sorted by
+ * rooms, view type, building height (the notes' numeric codes, best first) and floor, all
+ * descending.
+ */
+export const PREFERRED_FILTERS: Filters = Object.freeze<Filters>({
+  ...DEFAULT_FILTERS,
+  category: 'target',
+  rooms: [4, 4.5, 5, 5.5],
+  notes: { garbage_chute: [NOTE_NO] },
+  sort: [
+    { field: 'rooms', dir: 'desc' },
+    { field: 'note:view_type', dir: 'desc' },
+    { field: 'note:building_height', dir: 'desc' },
+    { field: 'floor', dir: 'desc' },
+  ],
 });
 
 /**

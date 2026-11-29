@@ -80,7 +80,8 @@ reinsert apartments), and schema changes to them must be additive migrations
 `src/domain/notes.ts`; change both together. `apartment_note.is_read_only` (set by hand in
 MySQL) locks a note: the API refuses (409) any change that would touch it, and the tab disables
 those checkboxes. The ETL also writes one computed note, `view_type` ("סוג נוף",
-`data/etls/core/viewType.mjs`): read-only rows with the view type in `value`, replaced on every run
+`data/etls/core/viewType.mjs`; sea: A1 / A7 above floor 6 facing W; open: A1 / A7 above floor 6
+otherwise, B2 / C3 / B4 facing S, B10 / D13 facing W; else regular): read-only rows with the view type in `value`, replaced on every run
 with the balcony CSV via `LoadSet.computedNotes`; the tab shows a locked note with a value as
 "label: value" without checkboxes. `apartment_note.value` (optional text, set in MySQL) is shown under the note in the tab.
 
@@ -125,6 +126,9 @@ Rules that bite:
   `domain/search.ts` (apartment-type search), `store/filtersStore.ts`.
   `useFilteredApartments()` in `store/selectors.ts` gives the matching apartments in display order.
   The site map's building click sets `filters.buildings`.
+- **Preferred view:** `PREFERRED_FILTERS` (`domain/filters.ts`, the "תצוגת דירות מועדפות" button,
+  `filtersStore.applyPreferred`): target price, 4–5.5 rooms, no garbage chute; sorted by rooms,
+  view type, building height, floor (all descending).
 - **Notes in filters, sort and results:** `filters.notes` (code → accepted values: the note text,
   or `NOTE_YES` / `NOTE_NO`) and the sort fields `note:<code>` (`NOTE_SORT_ALIASES` maps a note to a
   built-in field, e.g. `air_directions` → `airDirections`). `applyFilters` / `sortApartments` take

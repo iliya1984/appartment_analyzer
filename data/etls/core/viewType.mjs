@@ -4,7 +4,8 @@
  *
  * Rules (balcony directions come from data/files/balcony_directions.csv, core/balconies.mjs):
  *   sea view    A1 / A7 above floor 6 with a west balcony
- *   open view   A1 / A7 above floor 6 with any other balcony, or B2 / C3 / B4 with a south balcony
+ *   open view   A1 / A7 above floor 6 with any other balcony, B2 / C3 / B4 with a south balcony,
+ *               or B10 / D13 with a west balcony
  *   regular     everything else
  *
  * Every run replaces all the rows of this note for the project (they are not the user's data), so
@@ -24,6 +25,7 @@ export const VIEW_TYPES = /** @type {const} */ ({
 
 const HIGH_RISE_MIN_FLOOR = 7; // "above floor 6"
 const SOUTH_FACING = new Set(['B2', 'C3', 'B4']);
+const WEST_FACING = new Set(['B10', 'D13']);
 
 /**
  * @param {{ building_code: string, floor: number, balcony_direction?: string | null }} a
@@ -38,6 +40,10 @@ export function viewTypeOf(a) {
   if (SOUTH_FACING.has(a.building_code)) {
     if (!dir) return null;
     return dir === 'S' ? 'open' : 'regular';
+  }
+  if (WEST_FACING.has(a.building_code)) {
+    if (!dir) return null;
+    return dir === 'W' ? 'open' : 'regular';
   }
   return 'regular';
 }

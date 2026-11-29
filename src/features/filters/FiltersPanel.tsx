@@ -235,6 +235,7 @@ export function FiltersPanel() {
         <SortBuilder />
       </div>
       <div className={styles.actions}>
+        <Button onClick={actions.applyPreferred}>{T.preferred}</Button>
         <Button onClick={actions.reset}>{T.reset}</Button>
       </div>
     </details>
