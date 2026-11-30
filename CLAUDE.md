@@ -105,9 +105,14 @@ of the plan type has the same count; the tab then says "זהה בכל הדירו
 Building height: every ETL run writes the computed read-only note `building_height` ("גובה בניין",
 `data/etls/core/buildingHeight.mjs`): "בניין גבוה" in A1 / A7, "בניין נמוך" elsewhere. It also
 writes the read-only, type-wide note `garden_apartment` ("דירת גן", `data/etls/core/gardenApartment.mjs`):
-"כן" when the plan type's third character is G (the site's kind `G`), "לא" otherwise. Notes whose
+"כן" when the plan type's third character is G (the site's kind `G`), "לא" otherwise.
+
+Above the ramp: the ETL reads `data/files/almogim_ramp.xlsx` (first sheet: שם בניין, מספר דירה,
+קומה, קרובה לרמפה; key building + unit; `ETL_RAMP`, skipped when missing) into the read-only,
+per-apartment note `above_ramp` ("מעל רמפה", value כן / לא; `data/etls/core/aboveRamp.mjs`).
+`fixtures/almogim_ramp.xlsx` is the frozen copy used by tests and the e2e server. Notes whose
 values have numeric codes (`NOTE_VALUE_CODES` in `src/domain/notes.ts`: view type sea 2 / open 1 /
-regular 0, building height low 1 / high 0, garden yes 1 / no 0) sort by the code. The value texts live in
+regular 0, building height low 1 / high 0, garden and above ramp yes 1 / no 0) sort by the code. The value texts live in
 `he.notes.computedValues` and must match the ETL's.
 
 Rules that bite:
@@ -131,7 +136,7 @@ Rules that bite:
   Each view replaces every filter and the sort; the dropdown shows the view while the filters are
   still that exact object (`preferredViewOf`). `rank1` ("דירוג 1"): target price, 5 / 5.5 rooms,
   no garbage chute, open view, 3–4 air directions; `rank2` ("דירוג 2"): the same with 2 air
-  directions; both sorted by rooms, view type, building height,
+  directions; `rank3` ("דירוג 3"): rank1 with a regular view; all sorted by rooms, view type, building height,
   floor (all descending).
 - **Notes in filters, sort and results:** `filters.notes` (code → accepted values: the note text,
   or `NOTE_YES` / `NOTE_NO`) and the sort fields `note:<code>` (`NOTE_SORT_ALIASES` maps a note to a

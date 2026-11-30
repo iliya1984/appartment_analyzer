@@ -185,7 +185,7 @@ export const he = {
     searchClear: 'ניקוי החיפוש',
     reset: 'ניקוי סינון',
     preferred: 'תצוגת דירות מועדפות',
-    preferredOptions: { rank1: 'דירוג 1', rank2: 'דירוג 2' },
+    preferredOptions: { rank1: 'דירוג 1', rank2: 'דירוג 2', rank3: 'דירוג 3' },
   },
 
   list: {
@@ -261,13 +261,14 @@ export const he = {
   notes: {
     /**
      * Values the ETL stores in read-only notes (data/etls/core/viewType.mjs, buildingHeight.mjs,
-     * gardenApartment.mjs);
+     * gardenApartment.mjs, aboveRamp.mjs);
      * they must match the database. src/domain/notes.ts ranks them for sorting.
      */
     computedValues: {
       viewType: { sea: 'נוף לים', open: 'נוף פתוח', regular: 'נוף רגיל' },
       buildingHeight: { low: 'בניין נמוך', high: 'בניין גבוה' },
       gardenApartment: { yes: 'כן', no: 'לא' },
+      aboveRamp: { yes: 'כן', no: 'לא' },
     },
     intro:
       'ההערות הן ההתרשמות שלכם מהתוכנית וממיקום הדירה. הן נשמרות במסד הנתונים, ומופיעות כעמודות בקובצי האקסל.',

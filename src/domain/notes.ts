@@ -249,6 +249,7 @@ export const NOTE_VALUE_CODES: Readonly<Record<string, Readonly<Record<string, n
   view_type: { [CV.viewType.sea]: 2, [CV.viewType.open]: 1, [CV.viewType.regular]: 0 },
   building_height: { [CV.buildingHeight.low]: 1, [CV.buildingHeight.high]: 0 },
   garden_apartment: { [CV.gardenApartment.yes]: 1, [CV.gardenApartment.no]: 0 },
+  above_ramp: { [CV.aboveRamp.yes]: 1, [CV.aboveRamp.no]: 0 },
 };
 
 /** The numeric code of a note value (NOTE_VALUE_CODES), or undefined when it has none. */

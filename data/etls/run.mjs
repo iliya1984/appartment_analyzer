@@ -9,7 +9,8 @@
  *
  * The balcony directions CSV (ETL_BALCONIES, default data/files/balcony_directions.csv) is merged
  * into the apartments when the file exists; so is the air directions CSV (ETL_AIR_DIRECTIONS,
- * default data/files/almogim_2181_air_directions_v.csv).
+ * default data/files/almogim_2181_air_directions_v.csv), and the ramp workbook
+ * (ETL_RAMP, default data/files/almogim_ramp.xlsx) adds the read-only "מעל רמפה" notes.
  *
  * Exit code 0 on success, 1 on a validation or load error (the database is left unchanged).
  */
@@ -20,6 +21,7 @@ import { adapterNames, createTarget } from '../layer/adapters/index.mjs';
 import { loadConfig } from './config.mjs';
 import { runEtl } from './core/pipeline.mjs';
 import { ValidationError } from './core/transform.mjs';
+import { ABOVE_RAMP_CODE, ABOVE_RAMP_VALUES } from './core/aboveRamp.mjs';
 import { AIR_DIRECTIONS_CODE } from './core/airDirections.mjs';
 import { BUILDING_HEIGHT_CODE } from './core/buildingHeight.mjs';
 import { GARDEN_APARTMENT_CODE, GARDEN_APARTMENT_VALUES } from './core/gardenApartment.mjs';
@@ -51,6 +53,7 @@ const airFile =
   config.airDirections && existsSync(config.airDirections)
     ? resolve(config.airDirections)
     : undefined;
+const rampFile = config.ramp && existsSync(config.ramp) ? resolve(config.ramp) : undefined;
 const started = performance.now();
 let target;
 
@@ -60,6 +63,7 @@ try {
     file,
     balconyFile,
     airFile,
+    rampFile,
     target,
     dryRun: values['dry-run'],
     recreate: values.recreate,
@@ -99,6 +103,13 @@ try {
     console.log(`Air       ${airFile}: ${known} of ${set.apartments.length} apartments`);
     console.log(
       `Air note  ${air.length} read-only notes; same count in ${uniform.size} of ${types.size} plan types`,
+    );
+  }
+  if (rampFile) {
+    const ramp = (set.computedNotes?.rows ?? []).filter((r) => r.note_code === ABOVE_RAMP_CODE);
+    const above = ramp.filter((r) => r.value === ABOVE_RAMP_VALUES.yes).length;
+    console.log(
+      `Ramp      ${rampFile}: ${ramp.length} of ${set.apartments.length} apartments, ${above} above the ramp (read-only notes)`,
     );
   }
   for (const w of set.warnings) console.log(`Warning   ${w}`);

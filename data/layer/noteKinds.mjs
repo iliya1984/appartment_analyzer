@@ -21,4 +21,6 @@ export const NOTE_KINDS = [
   { code: 'building_height', label: 'גובה בניין', display_order: 5, active: true },
   // Computed by the ETL (data/etls/core/gardenApartment.mjs): read-only, type-wide, value = כן / לא.
   { code: 'garden_apartment', label: 'דירת גן', display_order: 6, active: true },
+  // Computed by the ETL (data/etls/core/aboveRamp.mjs): read-only, value = כן / לא.
+  { code: 'above_ramp', label: 'מעל רמפה', display_order: 7, active: true },
 ];

@@ -142,6 +142,15 @@ describe('filtersStore', () => {
     expect(rest).toEqual(rest1);
     expect(notes).toEqual({ ...notes1, air_directions: ['2'] });
   });
+
+  it('rank3 is rank1 with a regular view', () => {
+    filters().applyPreferred('rank3');
+    expect(preferredViewOf(filters().filters)).toBe('rank3');
+    const { notes, ...rest } = PREFERRED_VIEWS.rank3;
+    const { notes: notes1, ...rest1 } = PREFERRED_VIEWS.rank1;
+    expect(rest).toEqual(rest1);
+    expect(notes).toEqual({ ...notes1, view_type: ['נוף רגיל'] });
+  });
 });
 
 describe('dataset actions', () => {

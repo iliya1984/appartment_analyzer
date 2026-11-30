@@ -17,7 +17,8 @@ export function matchesRooms(a: Apartment, r: RoomsFilter): boolean {
   if (r === 6) return a.rooms >= 6;
   return a.rooms === r;
 }
-export const FLAG_FILTERS: readonly FlagFilter[] = ['garden', 'pent', 'top'];
+/** Flags offered in the panel; garden / pent still filter (golden master) but have no chip. */
+export const FLAG_FILTERS: readonly FlagFilter[] = ['top'];
 export const CATEGORY_FILTERS: readonly CategoryFilter[] = ['all', 'target', 'free'];
 /** Storage levels offered in the filter (values match `StorageUnit.floor`). */
 export const STORAGE_FILTERS = ['קרקע', '-1', '-2'] as const;
@@ -66,7 +67,7 @@ export const DEFAULT_FILTERS: Filters = Object.freeze({
 });
 
 /** The preferred-apartments views ("תצוגת דירות מועדפות" dropdown), in menu order. */
-export const PREFERRED_VIEW_KEYS = ['rank1', 'rank2'] as const;
+export const PREFERRED_VIEW_KEYS = ['rank1', 'rank2', 'rank3'] as const;
 export type PreferredViewKey = (typeof PREFERRED_VIEW_KEYS)[number];
 
 export const isPreferredViewKey = (v: string): v is PreferredViewKey =>
@@ -84,21 +85,23 @@ const PREFERRED_SORT: SortSpec = [
  * Each view replaces every filter and the sort.
  * - rank1 ("דירוג 1") / rank2 ("דירוג 2"): target price, 5 / 5.5 rooms, no garbage chute, open
  *   view, and 3 or 4 (rank1) / 2 (rank2) air directions.
+ * - rank3 ("דירוג 3"): rank1 with a regular view.
  */
 export const PREFERRED_VIEWS: Readonly<Record<PreferredViewKey, Filters>> = Object.freeze({
-  rank1: openViewTarget(['3', '4']),
-  rank2: openViewTarget(['2']),
+  rank1: target5Rooms(he.notes.computedValues.viewType.open, ['3', '4']),
+  rank2: target5Rooms(he.notes.computedValues.viewType.open, ['2']),
+  rank3: target5Rooms(he.notes.computedValues.viewType.regular, ['3', '4']),
 });
 
-/** Target price, 5 / 5.5 rooms, no garbage chute, open view, with these air-direction counts. */
-function openViewTarget(airDirections: readonly string[]): Filters {
+/** Target price, 5 / 5.5 rooms, no garbage chute, with this view type and air-direction counts. */
+function target5Rooms(viewType: string, airDirections: readonly string[]): Filters {
   return Object.freeze<Filters>({
     ...DEFAULT_FILTERS,
     category: 'target',
     rooms: [5, 5.5],
     notes: {
       garbage_chute: [NOTE_NO],
-      view_type: [he.notes.computedValues.viewType.open],
+      view_type: [viewType],
       air_directions: airDirections,
     },
     sort: PREFERRED_SORT,

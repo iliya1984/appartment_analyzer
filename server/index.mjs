@@ -21,6 +21,7 @@ if (config.source === 'memory')
     file: config.seedWorkbook,
     balconyFile: config.seedBalconies,
     airFile: config.seedAirDirections,
+    rampFile: config.seedRamp,
     target: adapter,
   });
 

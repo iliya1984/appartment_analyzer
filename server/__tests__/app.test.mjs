@@ -159,6 +159,7 @@ describe('notes API (memory adapter)', () => {
       { code: 'air_directions', label: 'מספר כיווני אוויר' },
       { code: 'building_height', label: 'גובה בניין' },
       { code: 'garden_apartment', label: 'דירת גן' },
+      { code: 'above_ramp', label: 'מעל רמפה' },
     ]);
     expect(userNotes(body.notes)).toEqual([]);
     expect((await app.request('/api/projects/2181/notes')).status).toBe(200);

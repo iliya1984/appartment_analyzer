@@ -6,7 +6,6 @@
   "15": "npm scripts",
   "16": "Dev dependencies (tooling, testing, PDF)",
   "18": "CI workflow",
-  "21": "Read API server (Hono)",
   "25": "ETL workbook transform",
   "34": "Runtime dependencies",
   "37": "ESLint config & layer rules",

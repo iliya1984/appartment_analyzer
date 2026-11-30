@@ -15,6 +15,8 @@
  * columns, core/airDirections.mjs); with it the run also replaces the read-only
  * "מספר כיווני אוויר" notes.
  *
+ * The ramp workbook (optional, core/aboveRamp.mjs) adds the read-only "מעל רמפה" notes.
+ *
  * Every run also replaces the read-only "גובה בניין" and "דירת גן" notes (core/buildingHeight.mjs,
  * core/gardenApartment.mjs), which need only the workbook.
  */
@@ -24,6 +26,7 @@ import {
   parseAirDirectionsCsv,
   readAirDirectionsFile,
 } from './airDirections.mjs';
+import { applyAboveRampNotes, parseRampBuffer, readRampFile } from './aboveRamp.mjs';
 import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balconies.mjs';
 import { applyBuildingHeightNotes } from './buildingHeight.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
@@ -48,6 +51,8 @@ import { applyViewTypeNotes } from './viewType.mjs';
  * @param {{ text: string, fileName: string }} [options.balconyCsv]  the same, already read
  * @param {string} [options.airFile]             air directions CSV (core/airDirections.mjs); optional
  * @param {{ text: string, fileName: string }} [options.airCsv]  the same, already read
+ * @param {string} [options.rampFile]            ramp workbook (core/aboveRamp.mjs); optional
+ * @param {{ buffer: Uint8Array, fileName: string }} [options.rampXlsx]  the same, already read
  * @param {boolean} [options.dryRun]             validate only, write nothing
  * @param {boolean} [options.recreate]           drop and recreate the ETL tables first
  * @param {() => Date} [options.now]
@@ -61,6 +66,8 @@ export async function runEtl({
   balconyCsv,
   airFile,
   airCsv,
+  rampFile,
+  rampXlsx,
   target,
   dryRun = false,
   recreate = false,
@@ -86,6 +93,12 @@ export async function runEtl({
     applyAirDirections(set, air);
     applyAirDirectionNotes(set, now());
   }
+  const ramp = rampXlsx
+    ? parseRampBuffer(rampXlsx.buffer, rampXlsx.fileName)
+    : rampFile
+      ? await readRampFile(rampFile)
+      : null;
+  if (ramp) applyAboveRampNotes(set, ramp, now());
   if (balconies) {
     applyBalconyDirections(set, balconies);
     // The view type needs the balcony directions; without them the stored notes are kept.

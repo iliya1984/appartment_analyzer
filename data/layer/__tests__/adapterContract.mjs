@@ -151,6 +151,7 @@ export function defineAdapterContract(name, makeTarget, hooks = {}) {
           ['air_directions', 'מספר כיווני אוויר'],
           ['building_height', 'גובה בניין'],
           ['garden_apartment', 'דירת גן'],
+          ['above_ramp', 'מעל רמפה'],
         ]);
         expect(notes).toEqual([]);
       });

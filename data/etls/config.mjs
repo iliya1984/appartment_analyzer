@@ -19,6 +19,9 @@ export const DEFAULT_AIR_DIRECTIONS = fileURLToPath(
   new URL('../files/almogim_2181_air_directions_v.csv', import.meta.url),
 );
 
+/** Apartments whose balcony is above the ramp (core/aboveRamp.mjs); skipped if missing. */
+export const DEFAULT_RAMP = fileURLToPath(new URL('../files/almogim_ramp.xlsx', import.meta.url));
+
 /** @param {NodeJS.ProcessEnv} [env] */
 export function loadConfig(env = process.env) {
   if (env === process.env && existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
@@ -29,6 +32,8 @@ export function loadConfig(env = process.env) {
     balconies: env.ETL_BALCONIES ?? DEFAULT_BALCONIES,
     /** Empty ETL_AIR_DIRECTIONS turns the CSV off. */
     airDirections: env.ETL_AIR_DIRECTIONS ?? DEFAULT_AIR_DIRECTIONS,
+    /** Empty ETL_RAMP turns the ramp workbook off. */
+    ramp: env.ETL_RAMP ?? DEFAULT_RAMP,
     /** One block per adapter, passed to its factory as-is. */
     adapters: {
       mysql: {
