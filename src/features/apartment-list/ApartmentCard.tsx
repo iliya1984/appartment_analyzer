@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { floorLabel, fmt, m2, money } from '@/domain/format';
+import type { NotesSnapshot } from '@/domain/notes';
 import type { Apartment } from '@/domain/types';
 import { ApartmentLink, PlanLink } from '@/features/apartment-detail';
 import { he } from '@/i18n/he';
@@ -7,18 +8,21 @@ import { cx } from '@/shared/lib/cx';
 import { Tag, Tags } from '@/shared/ui/Content';
 import { StarButton } from '@/shared/ui/StarButton';
 import styles from './ApartmentCard.module.css';
-import { cardTags } from './cardTags';
+import { cardTags, noteTags } from './cardTags';
 
 export interface ApartmentCardProps {
   apartment: Apartment;
   inMyList: boolean;
   onToggleMyList: (id: string) => void;
+  /** The apartment notes, shown as tags at the bottom. */
+  notes: NotesSnapshot;
 }
 
 export const ApartmentCard = memo(function ApartmentCard({
   apartment: a,
   inMyList,
   onToggleMyList,
+  notes,
 }: ApartmentCardProps) {
   const sub = [
     he.card.roomsArea(a.rooms, m2(a.area)),
@@ -27,6 +31,7 @@ export const ApartmentCard = memo(function ApartmentCard({
   ]
     .filter(Boolean)
     .join(' · ');
+  const notesTags = noteTags(notes, a.id);
   return (
     <article className={cx(styles.card, a.category === 'free' && styles.free)} data-id={a.id}>
       <div className={styles.top}>
@@ -56,6 +61,15 @@ export const ApartmentCard = memo(function ApartmentCard({
           </Tag>
         ))}
       </Tags>
+      {notesTags.length > 0 && (
+        <Tags>
+          {notesTags.map((t) => (
+            <Tag key={t.key} tone={t.tone}>
+              {t.text}
+            </Tag>
+          ))}
+        </Tags>
+      )}
     </article>
   );
 });

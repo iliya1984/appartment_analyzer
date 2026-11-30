@@ -94,3 +94,9 @@
   margin: 2px 0 0;
   font-size: 13px;
 }
+.headActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}

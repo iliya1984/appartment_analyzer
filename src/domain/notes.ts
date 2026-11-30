@@ -1,3 +1,4 @@
+import { he } from '@/i18n/he';
 import type { Apartment } from './types';
 
 /**
@@ -219,4 +220,101 @@ export function blockedByReadOnly(
       isReadOnly(snapshot, a.id, code) &&
       noteState(snapshot, a.id, code) !== noteState(after, a.id, code),
   );
+}
+
+// ---- Notes as data: filter values, sort values and display (results list, table, filters) ----
+
+/** Filter value of a checked note without text (e.g. "פיר אשפה צמוד לדירה"). */
+export const NOTE_YES = '__yes';
+/** Filter value of an unchecked note, or of a note without text where others have one. */
+export const NOTE_NO = '__no';
+
+/**
+ * The note on the apartment as one filter value: its text when it has one (e.g. "נוף לים", "3"),
+ * otherwise NOTE_YES / NOTE_NO.
+ */
+export const noteFilterValue = (snapshot: NotesSnapshot, apartmentId: string, code: string) =>
+  noteValue(snapshot, apartmentId, code) ??
+  (noteAnswer(snapshot, apartmentId, code) ? NOTE_YES : NOTE_NO);
+
+const NUMERIC_RE = /^-?\d+(?:\.\d+)?$/;
+
+const CV = he.notes.computedValues;
+
+/**
+ * Numeric codes of the values of some notes: the note sorts by the code instead of the text
+ * (ascending = lowest code first). Other values sort as before (number or text).
+ */
+export const NOTE_VALUE_CODES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  view_type: { [CV.viewType.sea]: 2, [CV.viewType.open]: 1, [CV.viewType.regular]: 0 },
+  building_height: { [CV.buildingHeight.low]: 1, [CV.buildingHeight.high]: 0 },
+  garden_apartment: { [CV.gardenApartment.yes]: 1, [CV.gardenApartment.no]: 0 },
+  above_ramp: { [CV.aboveRamp.yes]: 1, [CV.aboveRamp.no]: 0 },
+};
+
+/** The numeric code of a note value (NOTE_VALUE_CODES), or undefined when it has none. */
+export const noteValueCode = (code: string, value: string): number | undefined =>
+  NOTE_VALUE_CODES[code]?.[value];
+
+/**
+ * The note on the apartment as a sort key: its code when the value has one (NOTE_VALUE_CODES), a
+ * numeric text as a number, other text as is, and a note without text as 1 (checked) / 0. A note
+ * with text elsewhere but none here is null (last).
+ */
+export function noteSortValue(
+  snapshot: NotesSnapshot,
+  apartmentId: string,
+  code: string,
+  hasValues: boolean,
+): number | string | null {
+  const value = noteValue(snapshot, apartmentId, code);
+  if (value != null)
+    return noteValueCode(code, value) ?? (NUMERIC_RE.test(value) ? Number(value) : value);
+  if (hasValues) return null;
+  return noteAnswer(snapshot, apartmentId, code) ? 1 : 0;
+}
+
+/** Whether any apartment has a text value for the note (then it sorts and filters by text). */
+export function noteHasValues(snapshot: NotesSnapshot, code: string): boolean {
+  const suffix = `|${code}`;
+  for (const key of snapshot.values.keys()) if (key.endsWith(suffix)) return true;
+  return false;
+}
+
+const compareFilterValues = (a: string, b: string): number => {
+  const rank = (v: string) => (v === NOTE_YES ? 0 : v === NOTE_NO ? 2 : 1);
+  if (rank(a) !== rank(b)) return rank(a) - rank(b);
+  if (NUMERIC_RE.test(a) && NUMERIC_RE.test(b)) return Number(a) - Number(b);
+  return a.localeCompare(b, 'he');
+};
+
+/** The distinct filter values of a note over the apartments: yes, then texts, then no. */
+export function noteFilterOptions(
+  snapshot: NotesSnapshot,
+  apartments: readonly Apartment[],
+  code: string,
+): string[] {
+  const seen = new Set<string>();
+  for (const a of apartments) seen.add(noteFilterValue(snapshot, a.id, code));
+  return [...seen].sort(compareFilterValues);
+}
+
+/** A note shown on an apartment: "label: value" for a note with text, the label when checked. */
+export interface NoteDisplay {
+  code: string;
+  label: string;
+  value?: string;
+}
+
+/** The notes that are true for the apartment, in kind order. */
+export function apartmentNoteDisplays(snapshot: NotesSnapshot, apartmentId: string): NoteDisplay[] {
+  const out: NoteDisplay[] = [];
+  for (const k of snapshot.kinds) {
+    if (!noteAnswer(snapshot, apartmentId, k.code)) continue;
+    const value = noteValue(snapshot, apartmentId, k.code);
+    out.push(
+      value != null ? { code: k.code, label: k.label, value } : { code: k.code, label: k.label },
+    );
+  }
+  return out;
 }

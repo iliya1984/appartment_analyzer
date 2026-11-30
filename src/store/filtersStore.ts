@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import {
   DEFAULT_FILTERS,
+  PREFERRED_VIEWS,
+  type PreferredViewKey,
   type CategoryFilter,
   type Filters,
   type FlagFilter,
@@ -15,6 +17,7 @@ import type { BalconyDirection } from '@/domain/types';
 import {
   addSortLevel,
   moveSortLevel,
+  promoteSortField,
   removeSortLevel,
   SORT_PRESETS,
   type SortField,
@@ -52,6 +55,8 @@ interface FiltersState {
   toggleFlag: (flag: FlagFilter) => void;
   toggleStorageFloor: (floor: string) => void;
   toggleBalconyDirection: (direction: BalconyDirection) => void;
+  /** Adds or removes one accepted value of a note filter. */
+  toggleNoteFilter: (code: string, value: string) => void;
   /** Replaces all sort levels with a quick-sort preset. */
   setSortPreset: (key: SortKey) => void;
   addSortLevel: () => void;
@@ -59,8 +64,12 @@ interface FiltersState {
   setSortField: (index: number, field: SortField) => void;
   toggleSortDir: (index: number) => void;
   moveSortLevel: (index: number, delta: -1 | 1) => void;
+  /** Table header click: the field becomes the first sort level, or its direction flips. */
+  sortByField: (field: SortField) => void;
   showMore: () => void;
   reset: () => void;
+  /** Replaces every filter and the sort with one of the preferred-apartments views. */
+  applyPreferred: (key: PreferredViewKey) => void;
 }
 
 export const useFiltersStore = create<FiltersState>()((set) => {
@@ -100,16 +109,26 @@ export const useFiltersStore = create<FiltersState>()((set) => {
       update((f) => ({ storageFloors: toggleIn(f.storageFloors, floor) })),
     toggleBalconyDirection: (d) =>
       update((f) => ({ balconyDirections: toggleIn(f.balconyDirections, d) })),
+    toggleNoteFilter: (code, value) =>
+      update((f) => ({ notes: { ...f.notes, [code]: toggleIn(f.notes[code] ?? [], value) } })),
     setSortPreset: (key) => update(() => ({ sort: SORT_PRESETS[key] })),
     addSortLevel: () => update((f) => ({ sort: addSortLevel(f.sort) })),
     removeSortLevel: (i) => update((f) => ({ sort: removeSortLevel(f.sort, i) })),
     setSortField: (i, field) => update((f) => ({ sort: setSortLevelField(f.sort, i, field) })),
     toggleSortDir: (i) => update((f) => ({ sort: toggleSortLevelDir(f.sort, i) })),
     moveSortLevel: (i, delta) => update((f) => ({ sort: moveSortLevel(f.sort, i, delta) })),
+    sortByField: (field) => update((f) => ({ sort: promoteSortField(f.sort, field) })),
     showMore: () => set((s) => ({ visibleCount: s.visibleCount + PAGE_SIZE })),
     reset: () =>
       set({
         filters: DEFAULT_FILTERS,
+        inputs: EMPTY_INPUTS,
+        typeQueryText: '',
+        visibleCount: PAGE_SIZE,
+      }),
+    applyPreferred: (key) =>
+      set({
+        filters: PREFERRED_VIEWS[key],
         inputs: EMPTY_INPUTS,
         typeQueryText: '',
         visibleCount: PAGE_SIZE,

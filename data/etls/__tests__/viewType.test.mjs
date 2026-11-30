@@ -28,14 +28,22 @@ describe('viewTypeOf', () => {
     }
   });
 
+  it('B10 / D13 are open with a west balcony, on any floor', () => {
+    for (const b of ['B10', 'D13']) {
+      for (const floor of [0, 1, 5]) expect(viewTypeOf(apt(b, floor, 'W'))).toBe('open');
+      for (const d of ['N', 'E', 'S']) expect(viewTypeOf(apt(b, 1, d))).toBe('regular');
+    }
+  });
+
   it('every other building is regular', () => {
-    for (const b of ['B5', 'B6', 'B8', 'B9', 'B10', 'B12', 'C11', 'C14', 'D13', 'D15'])
-      expect(viewTypeOf(apt(b, 9, 'S'))).toBe('regular');
+    for (const b of ['B5', 'B6', 'B8', 'B9', 'B12', 'C11', 'C14', 'D15'])
+      for (const d of ['S', 'W']) expect(viewTypeOf(apt(b, 9, d))).toBe('regular');
   });
 
   it('is unknown only where the missing direction decides it', () => {
     expect(viewTypeOf(apt('A1', 8, null))).toBeNull();
     expect(viewTypeOf(apt('B2', 1, null))).toBeNull();
+    expect(viewTypeOf(apt('D13', 1, null))).toBeNull();
     expect(viewTypeOf(apt('B5', 1, null))).toBe('regular');
   });
 });

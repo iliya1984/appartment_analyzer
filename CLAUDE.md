@@ -80,7 +80,8 @@ reinsert apartments), and schema changes to them must be additive migrations
 `src/domain/notes.ts`; change both together. `apartment_note.is_read_only` (set by hand in
 MySQL) locks a note: the API refuses (409) any change that would touch it, and the tab disables
 those checkboxes. The ETL also writes one computed note, `view_type` ("סוג נוף",
-`data/etls/core/viewType.mjs`): read-only rows with the view type in `value`, replaced on every run
+`data/etls/core/viewType.mjs`; sea: A1 / A7 above floor 6 facing W; open: A1 / A7 above floor 6
+otherwise, B2 / C3 / B4 facing S, B10 / D13 facing W; else regular): read-only rows with the view type in `value`, replaced on every run
 with the balcony CSV via `LoadSet.computedNotes`; the tab shows a locked note with a value as
 "label: value" without checkboxes. `apartment_note.value` (optional text, set in MySQL) is shown under the note in the tab.
 
@@ -101,6 +102,19 @@ note `air_directions` ("מספר כיווני אוויר", value = the count), t
 of the plan type has the same count; the tab then says "זהה בכל הדירות מטיפוס …".
 `fixtures/air_directions.csv` is the frozen copy used by tests and the e2e server.
 
+Building height: every ETL run writes the computed read-only note `building_height` ("גובה בניין",
+`data/etls/core/buildingHeight.mjs`): "בניין גבוה" in A1 / A7, "בניין נמוך" elsewhere. It also
+writes the read-only, type-wide note `garden_apartment` ("דירת גן", `data/etls/core/gardenApartment.mjs`):
+"כן" when the plan type's third character is G (the site's kind `G`), "לא" otherwise.
+
+Above the ramp: the ETL reads `data/files/almogim_ramp.xlsx` (first sheet: שם בניין, מספר דירה,
+קומה, קרובה לרמפה; key building + unit; `ETL_RAMP`, skipped when missing) into the read-only,
+per-apartment note `above_ramp` ("מעל רמפה", value כן / לא; `data/etls/core/aboveRamp.mjs`).
+`fixtures/almogim_ramp.xlsx` is the frozen copy used by tests and the e2e server. Notes whose
+values have numeric codes (`NOTE_VALUE_CODES` in `src/domain/notes.ts`: view type sea 2 / open 1 /
+regular 0, building height low 1 / high 0, garden and above ramp yes 1 / no 0) sort by the code. The value texts live in
+`he.notes.computedValues` and must match the ETL's.
+
 Rules that bite:
 
 - No `!` non-null assertions outside tests. Use `?.` / `??`, regex named groups, or guards.
@@ -117,6 +131,19 @@ Rules that bite:
   `domain/search.ts` (apartment-type search), `store/filtersStore.ts`.
   `useFilteredApartments()` in `store/selectors.ts` gives the matching apartments in display order.
   The site map's building click sets `filters.buildings`.
+- **Preferred views:** `PREFERRED_VIEWS` / `PREFERRED_VIEW_KEYS` (`domain/filters.ts`; labels in
+  `he.filters.preferredOptions`), the "תצוגת דירות מועדפות" dropdown, `filtersStore.applyPreferred(key)`.
+  Each view replaces every filter and the sort; the dropdown shows the view while the filters are
+  still that exact object (`preferredViewOf`). `rank1` ("דירוג 1"): target price, 5 / 5.5 rooms,
+  no garbage chute, open view, 3–4 air directions; `rank2` ("דירוג 2"): the same with 2 air
+  directions; `rank3` ("דירוג 3"): rank1 with a regular view; all sorted by rooms, view type, building height,
+  floor (all descending).
+- **Notes in filters, sort and results:** `filters.notes` (code → accepted values: the note text,
+  or `NOTE_YES` / `NOTE_NO`) and the sort fields `note:<code>` (`NOTE_SORT_ALIASES` maps a note to a
+  built-in field, e.g. `air_directions` → `airDirections`). `applyFilters` / `sortApartments` take
+  the notes snapshot. Cards show the notes as tags; the results can also be a table
+  (`uiStore.resultsView`, kept in localStorage) whose columns are configured in
+  `features/apartment-list/tableColumns.tsx` (`TABLE_COLUMNS`, `TABLE_HIDDEN_NOTES`).
 - **Excel export:**
   - `data/workbook/exportTable.ts`: the generic table → xlsx (RTL, widths, formats, autofilter),
     with a CSV fallback.

@@ -143,7 +143,10 @@ describe('golden master: filters and sorting', () => {
     ...DEFAULT_FILTERS,
     budgetMin: s.min ?? 0,
     budgetMax: s.max ?? 0,
-    rooms: (s.rooms ?? []) as Filters['rooms'],
+    // The legacy site's rooms chips were buckets (4 = 4 – 4.5); today 4 and 4.5 are chips of their own.
+    rooms: (s.rooms ?? []).flatMap((b) =>
+      b === 4 ? [4, 4.5] : b === 5 ? [5, 5.5] : [b],
+    ) as Filters['rooms'],
     floorMin: s.fmin ?? null,
     floorMax: s.fmax ?? null,
     buildings: s.bld ?? [],

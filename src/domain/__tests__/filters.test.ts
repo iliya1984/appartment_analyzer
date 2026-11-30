@@ -52,9 +52,12 @@ describe('matches', () => {
     expect(matches(pent, f({ budgetMin: 1 }))).toBe(false);
   });
 
-  it('filters by rooms bucket, floor range and building', () => {
-    expect(matches(mid, f({ rooms: [4] }))).toBe(true);
+  it('filters by exact rooms (4.5 is not 4), floor range and building', () => {
+    expect(matches(mid, f({ rooms: [4.5] }))).toBe(true);
+    expect(matches(mid, f({ rooms: [4] }))).toBe(false);
     expect(matches(mid, f({ rooms: [3, 5] }))).toBe(false);
+    expect(matches(ground, f({ rooms: [3] }))).toBe(true);
+    expect(matches(pent, f({ rooms: [6] }))).toBe(true);
     expect(matches(ground, f({ floorMin: 0, floorMax: 0 }))).toBe(true);
     expect(matches(mid, f({ floorMax: 4 }))).toBe(false);
     expect(matches(mid, f({ floorMin: 6 }))).toBe(false);

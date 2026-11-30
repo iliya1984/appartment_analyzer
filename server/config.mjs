@@ -31,6 +31,8 @@ export function loadConfig(env = process.env, envFile = ENV_FILE) {
       ROOT,
       get('API_SEED_AIR_DIRECTIONS') ?? 'fixtures/air_directions.csv',
     ),
+    /** …and the ramp workbook (frozen copy of data/files/almogim_ramp.xlsx). */
+    seedRamp: resolve(ROOT, get('API_SEED_RAMP') ?? 'fixtures/almogim_ramp.xlsx'),
     /** The built SPA, served next to the API. */
     staticDir: resolve(ROOT, get('API_STATIC_DIR') ?? 'dist'),
     /** One block per adapter, passed to its factory as-is. */

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { applyFilters, countByBuilding } from '@/domain/filters';
+import type { NotesSnapshot } from '@/domain/notes';
 import type { Apartment, Dataset } from '@/domain/types';
 import { useDatasetStore } from './datasetStore';
 import { useFiltersStore } from './filtersStore';
@@ -17,13 +18,18 @@ export const useApartment = (id: string | null | undefined): Apartment | undefin
 export function useFilteredApartments(): Apartment[] {
   const dataset = useDataset();
   const filters = useFiltersStore((s) => s.filters);
-  return useMemo(() => applyFilters(dataset, filters), [dataset, filters]);
+  const notes = useNotesStore((s) => s.snapshot);
+  return useMemo(() => applyFilters(dataset, filters, notes), [dataset, filters, notes]);
 }
 
 export function useMatchCountsByBuilding(): Map<string, number> {
   const dataset = useDataset();
   const filters = useFiltersStore((s) => s.filters);
-  return useMemo(() => countByBuilding(dataset.apartments, filters), [dataset, filters]);
+  const notes = useNotesStore((s) => s.snapshot);
+  return useMemo(
+    () => countByBuilding(dataset.apartments, filters, notes),
+    [dataset, filters, notes],
+  );
 }
 
 export const useIsInMyList = (id: string): boolean =>
@@ -40,3 +46,6 @@ export const useMyListCount = (): number => useMyListStore((s) => s.entries.leng
 /** The notes of one apartment: code → state ('own' | 'type'); missing codes are 'off'. */
 export const useApartmentNotes = (id: string): ReadonlyMap<string, 'own' | 'type'> | undefined =>
   useNotesStore((s) => s.snapshot.byApartment.get(id));
+
+/** The notes snapshot (empty until loaded). */
+export const useNotesSnapshot = (): NotesSnapshot => useNotesStore((s) => s.snapshot);

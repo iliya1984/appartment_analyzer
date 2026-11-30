@@ -22,6 +22,11 @@ export const FIXTURE_AIR = fileURLToPath(
   new URL('../../../fixtures/air_directions.csv', import.meta.url),
 );
 
+/** A frozen copy of data/files/almogim_ramp.xlsx (all 406 apartments). */
+export const FIXTURE_RAMP = fileURLToPath(
+  new URL('../../../fixtures/almogim_ramp.xlsx', import.meta.url),
+);
+
 export const LOADED_AT = new Date('2026-01-02T03:04:05.678Z');
 
 /** The real workbook's bytes. */

@@ -59,7 +59,11 @@ test.describe('navigation and views', () => {
     await page.getByRole('button', { name: 'בניין B4, 20 דירות תואמות' }).click();
     await expect(page.getByTestId('elevation')).toBeVisible();
     await expect(page.getByRole('heading', { name: /^דירות/ })).toContainText('(20)');
-    await page.getByRole('button', { name: '3', exact: true }).click();
+    // The rooms chip (a note filter, e.g. air directions, may also have a "3").
+    await page
+      .locator('span:text-is("חדרים") + *')
+      .getByRole('button', { name: '3', exact: true })
+      .click();
     await expect(page.getByText(/מתוך 406 דירות תואמות/)).toContainText('6 מתוך 406');
     await page.getByRole('button', { name: 'ניקוי סינון' }).click();
     await expect(page.getByRole('heading', { name: /^דירות/ })).toContainText('(406)');

@@ -19,6 +19,7 @@
  * with the same buildDataset(). It carries an ETag; with Cache-Control: no-cache the browser
  * revalidates on every load, so an ETL rerun shows up on the next page load.
  */
+import { createHash } from 'node:crypto';
 import { relative } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
@@ -31,9 +32,14 @@ const MAX_NOTE_BODY = 1024;
 /** @param {unknown} e */
 const message = (e) => (e instanceof Error ? e.message : String(e));
 
-/** @param {import('../data/layer/rawRows.mjs').DatasetPayload} payload */
+/**
+ * A hash of the whole response, so the browser refetches after an ETL rerun and also after a
+ * code change that alters the payload (e.g. a new RawRow element) with the same data loaded.
+ *
+ * @param {import('../data/layer/rawRows.mjs').DatasetPayload} payload
+ */
 export const etagOf = (payload) =>
-  `"${payload.source.sourceSha256.slice(0, 16)}-${Date.parse(payload.source.loadedAt).toString(36)}"`;
+  `"${createHash('sha256').update(JSON.stringify(payload)).digest('base64url').slice(0, 27)}"`;
 
 /**
  * @param {{ repository: import('./repository.mjs').ApartmentRepository, staticDir?: string | null, log?: (msg: string) => void }} options

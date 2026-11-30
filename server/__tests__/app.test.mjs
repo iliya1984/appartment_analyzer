@@ -133,6 +133,11 @@ describe('notes API (memory adapter)', () => {
     `/api/projects/2181/apartments/${r[0]}/${r[2]}/notes/${code}`;
   const put = (path, body, headers = { 'Content-Type': 'application/json' }) =>
     app.request(path, { method: 'PUT', headers, body: JSON.stringify(body) });
+  /** Every load computes the read-only building height and garden notes; these tests look at the others. */
+  const COMPUTED = ['building_height', 'garden_apartment'];
+  const userNotes = (notes) => notes.filter((n) => !COMPUTED.includes(n.code));
+  const getNotes = async (a = app) =>
+    userNotes((await (await a.request('/api/notes')).json()).notes);
 
   beforeAll(async () => {
     app = createApp({
@@ -147,14 +152,16 @@ describe('notes API (memory adapter)', () => {
     const res = await app.request('/api/notes');
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(await res.json()).toEqual({
-      kinds: [
-        { code: 'garbage_chute', label: 'פיר אשפה צמוד לדירה' },
-        { code: 'view_type', label: 'סוג נוף' },
-        { code: 'air_directions', label: 'מספר כיווני אוויר' },
-      ],
-      notes: [],
-    });
+    const body = await res.json();
+    expect(body.kinds).toEqual([
+      { code: 'garbage_chute', label: 'פיר אשפה צמוד לדירה' },
+      { code: 'view_type', label: 'סוג נוף' },
+      { code: 'air_directions', label: 'מספר כיווני אוויר' },
+      { code: 'building_height', label: 'גובה בניין' },
+      { code: 'garden_apartment', label: 'דירת גן' },
+      { code: 'above_ramp', label: 'מעל רמפה' },
+    ]);
+    expect(userNotes(body.notes)).toEqual([]);
     expect((await app.request('/api/projects/2181/notes')).status).toBe(200);
     expect((await app.request('/api/projects/abc/notes')).status).toBe(400);
   });
@@ -175,7 +182,7 @@ describe('notes API (memory adapter)', () => {
         },
       ],
     });
-    const { notes } = await (await app.request('/api/notes')).json();
+    const notes = await getNotes();
     expect(notes).toEqual([
       {
         building: first[0],
@@ -187,7 +194,7 @@ describe('notes API (memory adapter)', () => {
       },
     ]);
     await put(url(first, 'view_type'), { checked: false, appliesToPlanType: false });
-    expect((await (await app.request('/api/notes')).json()).notes).toEqual([]);
+    expect(await getNotes()).toEqual([]);
   });
 
   it('a type-wide change answers with every apartment of the type', async () => {
@@ -195,7 +202,7 @@ describe('notes API (memory adapter)', () => {
     expect(on.planType).toBe('T-T5C');
     expect(on.notes).toHaveLength(t5c.length);
     expect(on.notes.every((n) => n.appliesToPlanType)).toBe(true);
-    const { notes } = await (await app.request('/api/notes')).json();
+    const notes = await getNotes();
     expect(notes).toHaveLength(t5c.length);
 
     // Unchecking the type box on `first` keeps the note there only.
@@ -244,7 +251,7 @@ describe('notes API (memory adapter)', () => {
     );
     expect((await put(url(first, 'no_such_note'), ok)).status).toBe(404);
     expect((await put('/api/projects/999/apartments/D15/1/notes/view_type', ok)).status).toBe(404);
-    expect((await (await app.request('/api/notes')).json()).notes).toEqual([]);
+    expect(await getNotes()).toEqual([]);
   });
 
   it('answers 409 when the change would touch a read-only note', async () => {
@@ -276,7 +283,7 @@ describe('notes API (memory adapter)', () => {
       body: JSON.stringify({ checked: true, appliesToPlanType: true }),
     });
     await runEtl({ file: FIXTURE_WORKBOOK, target: adapter });
-    const { notes } = await (await own.request('/api/notes')).json();
+    const notes = await getNotes(own);
     expect(notes).toHaveLength(t5c.length);
   });
 
@@ -285,7 +292,7 @@ describe('notes API (memory adapter)', () => {
       repository: createRepository(await loadedMemory(), { defaultLottery: 2181 }),
       log: quiet,
     });
-    const { notes } = await (await computed.request('/api/notes')).json();
+    const notes = await getNotes(computed);
     expect(notes).toHaveLength(RAW.length);
     expect(notes.every((n) => n.code === 'view_type' && n.readOnly)).toBe(true);
     const value = new Map(notes.map((n) => [`${n.building}-${n.unit}`, n.value]));
@@ -296,6 +303,20 @@ describe('notes API (memory adapter)', () => {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ checked: false, appliesToPlanType: false }),
+    });
+    expect(res.status).toBe(409);
+  });
+
+  it('serves the building height: read-only, high in A1 / A7 and low elsewhere', async () => {
+    const { notes } = await (await app.request('/api/notes')).json();
+    const heights = notes.filter((n) => n.code === 'building_height');
+    expect(heights).toHaveLength(RAW.length);
+    expect(heights.every((n) => n.readOnly && !n.appliesToPlanType)).toBe(true);
+    for (const n of heights)
+      expect(n.value).toBe(['A1', 'A7'].includes(n.building) ? 'בניין גבוה' : 'בניין נמוך');
+    const res = await put(url(first, 'building_height'), {
+      checked: false,
+      appliesToPlanType: false,
     });
     expect(res.status).toBe(409);
   });
