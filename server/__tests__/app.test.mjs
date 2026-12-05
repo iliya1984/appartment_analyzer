@@ -402,3 +402,49 @@ describe('server config', () => {
     expect(loadConfig({}, join(tmpdir(), 'missing.env')).adapters.mysql.user).toBe('aa_api');
   });
 });
+
+describe('GET /api/preferred-views', () => {
+  /** @type {string} */
+  let dir;
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'aa-views-'));
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const appWith = async (/** @type {string | null} */ file) =>
+    createApp({
+      repository: createRepository(await createTarget('memory'), { defaultLottery: 2181 }),
+      preferredViewsFile: file,
+      log: quiet,
+    });
+
+  it('serves the file as-is, re-read on every request (BOM tolerated)', async () => {
+    const file = join(dir, 'views.json');
+    writeFileSync(file, JSON.stringify({ views: [{ id: 'a', label: 'A' }] }));
+    const app = await appWith(file);
+    const res = await app.request('/api/preferred-views');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({ views: [{ id: 'a', label: 'A' }] });
+    writeFileSync(file, `${String.fromCharCode(0xfeff)}${JSON.stringify({ views: [] })}`);
+    expect(await (await app.request('/api/preferred-views')).json()).toEqual({ views: [] });
+  });
+
+  it('answers 500 for a missing file or invalid JSON, 404 when none is configured', async () => {
+    const bad = join(dir, 'bad.json');
+    writeFileSync(bad, '{ "views": [ ');
+    const invalid = await (await appWith(bad)).request('/api/preferred-views');
+    expect(invalid.status).toBe(500);
+    expect((await invalid.json()).error).toMatch(/bad\.json is not valid JSON/);
+    expect(
+      (await (await appWith(join(dir, 'none.json'))).request('/api/preferred-views')).status,
+    ).toBe(500);
+    expect((await (await appWith(null)).request('/api/preferred-views')).status).toBe(404);
+  });
+
+  it('the default config points at config/preferred-views.json', () => {
+    expect(loadConfig({}, join(dir, 'no.env')).preferredViews).toMatch(
+      /config[/\\]preferred-views\.json$/,
+    );
+  });
+});

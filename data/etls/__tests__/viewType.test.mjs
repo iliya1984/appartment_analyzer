@@ -8,10 +8,10 @@ const apt = (building_code, floor, balcony_direction) => ({
 });
 
 describe('viewTypeOf', () => {
-  it('A1 / A7 above floor 6: sea view facing west, open view otherwise', () => {
+  it('A1 / A7 above floor 6: sea view facing N / S / W, open view facing E', () => {
     for (const b of ['A1', 'A7']) {
-      expect(viewTypeOf(apt(b, 7, 'W'))).toBe('sea');
-      for (const d of ['N', 'E', 'S']) expect(viewTypeOf(apt(b, 7, d))).toBe('open');
+      for (const d of ['N', 'S', 'W']) expect(viewTypeOf(apt(b, 7, d))).toBe('sea');
+      expect(viewTypeOf(apt(b, 7, 'E'))).toBe('open');
       expect(viewTypeOf(apt(b, 15, 'E'))).toBe('open');
     }
   });

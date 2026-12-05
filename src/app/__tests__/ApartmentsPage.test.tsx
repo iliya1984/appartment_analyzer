@@ -6,12 +6,14 @@ import {
   fixtureDataset,
   fixtureDatasetWithBalconies,
 } from '@/test/fixtures/dataset';
-import { applyFilters, PREFERRED_VIEWS } from '@/domain/filters';
+import { applyFilters } from '@/domain/filters';
+import { parsePreferredViews } from '@/domain/preferredViews';
 import { sortApartments } from '@/domain/sort';
 import * as download from '@/shared/lib/download';
 import { activateDataset } from '@/store/actions';
 import { useFiltersStore } from '@/store/filtersStore';
 import { useMyListStore } from '@/store/myListStore';
+import { usePreferredViewsStore } from '@/store/preferredViewsStore';
 import { useUiStore } from '@/store/uiStore';
 import { currentLocation, renderApp } from '@/test/renderApp';
 
@@ -53,11 +55,48 @@ describe('apartments view', () => {
     const { user } = renderApp();
     const menu = screen.getByRole('combobox', { name: 'תצוגת דירות מועדפות' });
     expect(menu).toHaveValue('');
-    await user.selectOptions(menu, 'דירוג 1');
-    expect(useFiltersStore.getState().filters).toBe(PREFERRED_VIEWS.rank1);
+    await user.selectOptions(menu, '5 ח. נוף פתוח, 3 או 4 כיווני אוויר');
+    expect(useFiltersStore.getState().filters).toBe(
+      usePreferredViewsStore.getState().views.find((v) => v.id === 'rank1')?.filters,
+    );
     expect(menu).toHaveValue('rank1');
     await user.click(screen.getByRole('button', { name: '3' }));
     expect(menu).toHaveValue('');
+  });
+
+  it('shows the views of the config file: added, renamed and removed views follow it', async () => {
+    const { user } = renderApp();
+    const { views } = parsePreferredViews({
+      views: [
+        { id: 'b2', label: 'רק B2', filters: { buildings: ['B2'], budgetMin: 1000 } },
+        { id: 'all', label: 'הכול' },
+      ],
+    });
+    act(() => usePreferredViewsStore.setState({ views }));
+    const menu = screen.getByRole('combobox', { name: 'תצוגת דירות מועדפות' });
+    expect(
+      within(menu)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['תצוגת דירות מועדפות', 'רק B2', 'הכול']);
+    await user.selectOptions(menu, 'רק B2');
+    expect(menu).toHaveValue('b2');
+    const expected = applyFilters(fixtureDataset, useFiltersStore.getState().filters);
+    expect(expected.every((a) => a.building === 'B2')).toBe(true);
+    expect(listHeading()).toHaveTextContent(`(${expected.length})`);
+    expect(screen.getByRole('spinbutton', { name: 'תקציב מינימלי באלפי שקלים' })).toHaveValue(1000);
+    await user.selectOptions(menu, 'הכול');
+    expect(listHeading()).toHaveTextContent('(406)');
+  });
+
+  it('hides the dropdown without views, and disables it when the file did not load', () => {
+    renderApp();
+    act(() => usePreferredViewsStore.setState({ status: 'ready', views: [] }));
+    expect(screen.queryByRole('combobox', { name: 'תצוגת דירות מועדפות' })).toBeNull();
+    act(() => usePreferredViewsStore.setState({ status: 'error', error: '500', views: [] }));
+    const menu = screen.getByRole('combobox', { name: 'תצוגת דירות מועדפות' });
+    expect(menu).toBeDisabled();
+    expect(menu).toHaveTextContent('התצוגות המועדפות לא נטענו');
   });
 
   it('changes the sort order', async () => {

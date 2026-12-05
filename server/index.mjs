@@ -30,7 +30,10 @@ const staticDir = existsSync(config.staticDir) ? config.staticDir : null;
 if (!staticDir) console.warn(`No build at ${config.staticDir}: serving the API only.`);
 
 const server = serve(
-  { fetch: createApp({ repository, staticDir }).fetch, port: config.port },
+  {
+    fetch: createApp({ repository, staticDir, preferredViewsFile: config.preferredViews }).fetch,
+    port: config.port,
+  },
   () => {
     const where =
       config.source === 'mysql' ? `mysql:${config.adapters.mysql.database}` : config.source;

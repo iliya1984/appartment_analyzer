@@ -7,6 +7,8 @@
  *   GET /api/notes, /api/projects/:lottery/notes
  *                                           { kinds: [{ code, label }],
  *                                             notes: [{ building, unit, code, appliesToPlanType, readOnly, value }] }
+ *   GET /api/preferred-views                config/preferred-views.json as-is (re-read every request;
+ *                                           500 when missing or not JSON; the SPA validates it)
  *   PUT /api/projects/:lottery/apartments/:building/:unit/notes/:code
  *                                           body { checked, appliesToPlanType } →
  *                                           { planType, notes } (that note on the whole plan type)
@@ -20,7 +22,8 @@
  * revalidates on every load, so an ETL rerun shows up on the next page load.
  */
 import { createHash } from 'node:crypto';
-import { relative } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { basename, relative } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -28,6 +31,9 @@ import { NoteNotFoundError, NoteReadOnlyError, validateNoteChange } from '../dat
 
 /** A note change is two booleans; anything much larger is not one. */
 const MAX_NOTE_BODY = 1024;
+
+/** A leading byte-order mark (e.g. saved by Notepad), which is not JSON. */
+const BOM = new RegExp(`^${String.fromCharCode(0xfeff)}`);
 
 /** @param {unknown} e */
 const message = (e) => (e instanceof Error ? e.message : String(e));
@@ -42,9 +48,14 @@ export const etagOf = (payload) =>
   `"${createHash('sha256').update(JSON.stringify(payload)).digest('base64url').slice(0, 27)}"`;
 
 /**
- * @param {{ repository: import('./repository.mjs').ApartmentRepository, staticDir?: string | null, log?: (msg: string) => void }} options
+ * @param {{ repository: import('./repository.mjs').ApartmentRepository, staticDir?: string | null, preferredViewsFile?: string | null, log?: (msg: string) => void }} options
  */
-export function createApp({ repository, staticDir = null, log = console.error }) {
+export function createApp({
+  repository,
+  staticDir = null,
+  preferredViewsFile = null,
+  log = console.error,
+}) {
   const app = new Hono();
 
   app.get('/api/health', async (c) => {
@@ -140,6 +151,28 @@ export function createApp({ repository, staticDir = null, log = console.error })
       }
     },
   );
+  // Read on every request, so an edit of the file shows up on the next page load.
+  app.get('/api/preferred-views', async (c) => {
+    c.header('Cache-Control', 'no-store');
+    if (!preferredViewsFile) return c.json({ error: 'No preferred-views file is configured' }, 404);
+    let text;
+    try {
+      text = await readFile(preferredViewsFile, 'utf8');
+    } catch (e) {
+      log(`preferred views: ${message(e)}`);
+      return c.json({ error: `Cannot read ${basename(preferredViewsFile)}` }, 500);
+    }
+    try {
+      // A BOM (e.g. saved by Notepad) is not JSON.
+      return c.json(JSON.parse(text.replace(BOM, '')));
+    } catch (e) {
+      return c.json(
+        { error: `${basename(preferredViewsFile)} is not valid JSON: ${message(e)}` },
+        500,
+      );
+    }
+  });
+
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
 
   if (staticDir) {

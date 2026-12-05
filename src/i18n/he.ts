@@ -185,7 +185,8 @@ export const he = {
     searchClear: 'ניקוי החיפוש',
     reset: 'ניקוי סינון',
     preferred: 'תצוגת דירות מועדפות',
-    preferredOptions: { rank1: 'דירוג 1', rank2: 'דירוג 2', rank3: 'דירוג 3' },
+    /** The views and their labels are in config/preferred-views.json. */
+    preferredUnavailable: 'התצוגות המועדפות לא נטענו',
   },
 
   list: {

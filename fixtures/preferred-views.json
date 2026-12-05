@@ -1,0 +1,90 @@
+{
+  "_help": [
+    "The 'תצוגת דירות מועדפות' dropdown. The server reads this file on every request: edit it and refresh the page.",
+    "views: in menu order. id: unique; label: the menu text; filters: only what the view sets (the rest is cleared).",
+    "filters keys: budgetMin, budgetMax (thousands of NIS, 0 = no limit), rooms (3 = under 4, 4, 4.5, 5, 5.5, 6 = 6+),",
+    "floorMin, floorMax, buildings (e.g. \"A1\"), category (all | target | free), flags (top | garden | pent),",
+    "storageFloors (\"קרקע\" | \"-1\" | \"-2\"), balconyDirections (N | E | S | W), typeQuery (text, as typed in the search),",
+    "notes (note code -> accepted values: the note text, or \"__yes\" / \"__no\" for a note without text),",
+    "sort (levels, most significant first: { field, dir: asc | desc }; field is a sort field or \"note:<code>\").",
+    "A view with an error is left out of the menu; the browser console says why."
+  ],
+  "views": [
+    {
+      "id": "rank1",
+      "label": "5 ח. נוף פתוח, 3 או 4 כיווני אוויר",
+      "filters": {
+        "category": "target",
+        "rooms": [5, 5.5],
+        "notes": {
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף פתוח"],
+          "air_directions": ["3", "4"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank2",
+      "label": "5 ח. נוף פתוח או לים, 2 כיווני אוויר",
+      "filters": {
+        "category": "target",
+        "rooms": [5, 5.5],
+        "notes": {
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף פתוח", "נוף לים"],
+          "air_directions": ["2"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank3",
+      "label": "5 ח. נוף רגיל, 3 או 4 כיווני אוויר",
+      "filters": {
+        "category": "target",
+        "rooms": [5, 5.5],
+        "notes": {
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף רגיל"],
+          "air_directions": ["3", "4"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank4",
+      "label": "5 ח. נוף רגיל, 3 כיווני אוויר",
+      "filters": {
+        "category": "target",
+        "rooms": [5, 5.5],
+        "notes": {
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף רגיל"],
+          "air_directions": ["3"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    }
+  ]
+}

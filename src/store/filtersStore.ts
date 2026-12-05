@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import {
   DEFAULT_FILTERS,
-  PREFERRED_VIEWS,
-  type PreferredViewKey,
   type CategoryFilter,
   type Filters,
   type FlagFilter,
@@ -25,6 +23,7 @@ import {
   setSortLevelField,
   toggleSortLevelDir,
 } from '@/domain/sort';
+import { usePreferredViewsStore } from './preferredViewsStore';
 
 /** Cards shown initially and added by each "show more". */
 export const PAGE_SIZE = 40;
@@ -68,8 +67,8 @@ interface FiltersState {
   sortByField: (field: SortField) => void;
   showMore: () => void;
   reset: () => void;
-  /** Replaces every filter and the sort with one of the preferred-apartments views. */
-  applyPreferred: (key: PreferredViewKey) => void;
+  /** Replaces every filter and the sort with a preferred-apartments view (config/preferred-views.json). */
+  applyPreferred: (id: string) => void;
 }
 
 export const useFiltersStore = create<FiltersState>()((set) => {
@@ -126,12 +125,22 @@ export const useFiltersStore = create<FiltersState>()((set) => {
         typeQueryText: '',
         visibleCount: PAGE_SIZE,
       }),
-    applyPreferred: (key) =>
+    applyPreferred: (id) => {
+      const view = usePreferredViewsStore.getState().views.find((v) => v.id === id);
+      if (!view) return;
+      const { filters } = view;
+      const text = (n: number | null, none: number | null) => (n === none ? '' : String(n));
       set({
-        filters: PREFERRED_VIEWS[key],
-        inputs: EMPTY_INPUTS,
-        typeQueryText: '',
+        filters,
+        inputs: {
+          budgetMin: text(filters.budgetMin, 0),
+          budgetMax: text(filters.budgetMax, 0),
+          floorMin: text(filters.floorMin, null),
+          floorMax: text(filters.floorMax, null),
+        },
+        typeQueryText: view.typeQueryText,
         visibleCount: PAGE_SIZE,
-      }),
+      });
+    },
   };
 });

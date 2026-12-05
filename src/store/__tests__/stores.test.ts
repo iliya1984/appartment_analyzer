@@ -1,21 +1,33 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FIXTURE_SOURCE, fixtureDataset, loadFixture } from '@/test/fixtures/dataset';
-import { DEFAULT_FILTERS, PREFERRED_VIEWS, preferredViewOf } from '@/domain/filters';
+import { DEFAULT_FILTERS } from '@/domain/filters';
+import { parsePreferredViews, preferredViewOf } from '@/domain/preferredViews';
+import { DEFAULT_SORT } from '@/domain/sort';
 import { NOTE_NO } from '@/domain/notes';
 import { activateDataset, loadFromDatabase, loadWorkbookRows } from '@/store/actions';
 import { EMPTY_DATASET, useDatasetStore } from '@/store/datasetStore';
 import { PAGE_SIZE, useFiltersStore } from '@/store/filtersStore';
 import { useMyListStore } from '@/store/myListStore';
+import { usePreferredViewsStore } from '@/store/preferredViewsStore';
 import { isSheetTab, TOAST_MS, useUiStore } from '@/store/uiStore';
 import { row } from '@/test/factories';
+import { fixturePreferredViews } from '@/test/fixtures/preferredViews';
 
 const filters = () => useFiltersStore.getState();
 
 const DB_SOURCE = { kind: 'database', ...FIXTURE_SOURCE } as const;
 
+const views = () => usePreferredViewsStore.getState().views;
+const view = (id: string) => {
+  const v = views().find((x) => x.id === id);
+  if (!v) throw new Error(`no view ${id}`);
+  return v;
+};
+
 beforeEach(() => {
   activateDataset(fixtureDataset, DB_SOURCE);
   useMyListStore.setState({ entries: [], orientation: {} });
+  usePreferredViewsStore.setState({ status: 'ready', error: null, views: fixturePreferredViews() });
 });
 
 describe('filtersStore', () => {
@@ -109,10 +121,10 @@ describe('filtersStore', () => {
     filters().setInput('budgetMin', '900');
     filters().toggleBuilding('A1');
     filters().setTypeQuery('T5');
-    expect(preferredViewOf(filters().filters)).toBeNull();
+    expect(preferredViewOf(filters().filters, views())).toBeNull();
     filters().applyPreferred('rank1');
-    expect(filters().filters).toBe(PREFERRED_VIEWS.rank1);
-    expect(preferredViewOf(filters().filters)).toBe('rank1');
+    expect(filters().filters).toBe(view('rank1').filters);
+    expect(preferredViewOf(filters().filters, views())).toBe('rank1');
     expect(filters().filters).toMatchObject({
       category: 'target',
       rooms: [5, 5.5],
@@ -134,22 +146,55 @@ describe('filtersStore', () => {
     expect(filters().typeQueryText).toBe('');
   });
 
-  it('rank2 is rank1 with 2 air directions', () => {
+  it('rank2 is rank1 with an open or sea view and 2 air directions', () => {
     filters().applyPreferred('rank2');
-    expect(preferredViewOf(filters().filters)).toBe('rank2');
-    const { notes, ...rest } = PREFERRED_VIEWS.rank2;
-    const { notes: notes1, ...rest1 } = PREFERRED_VIEWS.rank1;
+    expect(preferredViewOf(filters().filters, views())).toBe('rank2');
+    const { notes, ...rest } = view('rank2').filters;
+    const { notes: notes1, ...rest1 } = view('rank1').filters;
     expect(rest).toEqual(rest1);
-    expect(notes).toEqual({ ...notes1, air_directions: ['2'] });
+    expect(notes).toEqual({
+      ...notes1,
+      view_type: ['נוף פתוח', 'נוף לים'],
+      air_directions: ['2'],
+    });
   });
 
-  it('rank3 is rank1 with a regular view', () => {
-    filters().applyPreferred('rank3');
-    expect(preferredViewOf(filters().filters)).toBe('rank3');
-    const { notes, ...rest } = PREFERRED_VIEWS.rank3;
-    const { notes: notes1, ...rest1 } = PREFERRED_VIEWS.rank1;
-    expect(rest).toEqual(rest1);
-    expect(notes).toEqual({ ...notes1, view_type: ['נוף רגיל'] });
+  it('rank3 is rank1 with a regular view; rank4 is rank3 with exactly 3 air directions', () => {
+    const { notes: n1, ...r1 } = view('rank1').filters;
+    const { notes: n3, ...r3 } = view('rank3').filters;
+    const { notes: n4, ...r4 } = view('rank4').filters;
+    expect(r3).toEqual(r1);
+    expect(n3).toEqual({ ...n1, view_type: ['נוף רגיל'] });
+    expect(r4).toEqual(r3);
+    expect(n4).toEqual({ ...n3, air_directions: ['3'] });
+  });
+
+  it('fills the inputs and the type search from the view; an unknown id changes nothing', () => {
+    const {
+      views: [custom],
+    } = parsePreferredViews({
+      views: [
+        {
+          id: 'custom',
+          label: 'Custom',
+          filters: { budgetMax: 2500, floorMin: -1, typeQuery: 'T5 t4' },
+        },
+      ],
+    });
+    usePreferredViewsStore.setState({ views: custom ? [custom] : [] });
+    filters().applyPreferred('custom');
+    expect(filters().inputs).toEqual({
+      budgetMin: '',
+      budgetMax: '2500',
+      floorMin: '-1',
+      floorMax: '',
+    });
+    expect(filters().typeQueryText).toBe('T5 t4');
+    expect(filters().filters).toMatchObject({ budgetMax: 2500, floorMin: -1, sort: DEFAULT_SORT });
+    expect(filters().filters.typeQuery.length).toBe(2);
+    const before = filters().filters;
+    filters().applyPreferred('rank1');
+    expect(filters().filters).toBe(before);
   });
 });
 

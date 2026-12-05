@@ -6,6 +6,7 @@ import { buildNotesSnapshot, type NoteKind, type NotesSnapshot } from '@/domain/
 import type { BalconyDirection, Dataset, RawRow } from '@/domain/types';
 import balconyCsv from '../../../fixtures/balcony_directions.csv?raw';
 import { META, RAW } from './apartments.fixture';
+import { preferredViewsConfig } from './preferredViews';
 
 /** The real 406-apartment dataset (frozen snapshot), for tests. The site loads it from the API. */
 export const fixtureDataset: Dataset = buildDataset(RAW, META);
@@ -79,7 +80,8 @@ export const emptyNotesPayload = { kinds: [...FIXTURE_NOTE_KINDS], notes: [] };
 
 /**
  * Replaces fetch with an API that answers `body` (default: the fixture) with `status`, and
- * GET /api/notes with `notesBody` (default: no notes).
+ * GET /api/notes with `notesBody` (default: no notes) and GET /api/preferred-views with
+ * fixtures/preferred-views.json (a frozen copy of config/preferred-views.json).
  */
 export function stubApi(
   status = 200,
@@ -90,7 +92,9 @@ export function stubApi(
     Promise.resolve(
       requestUrl(input).endsWith('/api/notes')
         ? new Response(JSON.stringify(notesBody), { status: 200 })
-        : new Response(JSON.stringify(body), { status }),
+        : requestUrl(input).endsWith('/api/preferred-views')
+          ? new Response(JSON.stringify(preferredViewsConfig), { status: 200 })
+          : new Response(JSON.stringify(body), { status }),
     ),
   );
   vi.stubGlobal('fetch', fetchMock);

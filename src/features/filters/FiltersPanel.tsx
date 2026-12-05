@@ -4,18 +4,17 @@ import {
   CATEGORY_FILTERS,
   FLAG_FILTERS,
   hasBalconyDirections,
-  isPreferredViewKey,
-  PREFERRED_VIEW_KEYS,
-  preferredViewOf,
   ROOM_FILTERS,
   type RoomsFilter,
 } from '@/domain/filters';
 import { noteOptionLabel } from '@/domain/filterSummary';
 import { noteFilterOptions, noteHasValues } from '@/domain/notes';
+import { preferredViewOf } from '@/domain/preferredViews';
 import { he } from '@/i18n/he';
 import { Button, controlClasses } from '@/shared/ui/Button';
 import { ChipGroup, type ChipItem } from '@/shared/ui/ChipGroup';
 import { type FilterInputs, useFiltersStore } from '@/store/filtersStore';
+import { usePreferredViewsStore } from '@/store/preferredViewsStore';
 import { useDataset, useFilteredApartments, useNotesSnapshot } from '@/store/selectors';
 import styles from './FiltersPanel.module.css';
 import { SortBuilder } from './SortBuilder';
@@ -91,6 +90,8 @@ export function FiltersPanel() {
   const dataset = useDataset();
   const f = useFiltersStore((s) => s.filters);
   const actions = useFiltersStore.getState();
+  const preferredViews = usePreferredViewsStore((s) => s.views);
+  const preferredFailed = usePreferredViewsStore((s) => s.status === 'error');
   const buildingItems = dataset.buildings.map((b) => ({ value: b, label: b }));
   // Shown only when the database has balcony directions (an uploaded workbook has none).
   const showBalcony = hasBalconyDirections(dataset.apartments);
@@ -238,23 +239,24 @@ export function FiltersPanel() {
         <SortBuilder />
       </div>
       <div className={styles.actions}>
-        <select
-          aria-label={T.preferred}
-          className={`${controlClasses.input} ${styles.preferred}`}
-          value={preferredViewOf(f) ?? ''}
-          onChange={(e) => {
-            if (isPreferredViewKey(e.target.value)) actions.applyPreferred(e.target.value);
-          }}
-        >
-          <option value="" disabled>
-            {T.preferred}
-          </option>
-          {PREFERRED_VIEW_KEYS.map((k) => (
-            <option key={k} value={k}>
-              {T.preferredOptions[k]}
+        {(preferredViews.length > 0 || preferredFailed) && (
+          <select
+            aria-label={T.preferred}
+            className={`${controlClasses.input} ${styles.preferred}`}
+            value={preferredViewOf(f, preferredViews) ?? ''}
+            disabled={preferredViews.length === 0}
+            onChange={(e) => actions.applyPreferred(e.target.value)}
+          >
+            <option value="" disabled>
+              {preferredViews.length ? T.preferred : T.preferredUnavailable}
             </option>
-          ))}
-        </select>
+            {preferredViews.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        )}
         <Button onClick={actions.reset}>{T.reset}</Button>
       </div>
     </details>
