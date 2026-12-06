@@ -270,6 +270,7 @@ export const he = {
       buildingHeight: { low: 'בניין נמוך', high: 'בניין גבוה' },
       gardenApartment: { yes: 'כן', no: 'לא' },
       aboveRamp: { yes: 'כן', no: 'לא' },
+      sold: { yes: 'כן', no: 'לא' },
     },
     intro:
       'ההערות הן ההתרשמות שלכם מהתוכנית וממיקום הדירה. הן נשמרות במסד הנתונים, ומופיעות כעמודות בקובצי האקסל.',

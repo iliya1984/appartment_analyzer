@@ -12,14 +12,15 @@
   "views": [
     {
       "id": "rank1",
-      "label": "5 ח. נוף פתוח, 3 או 4 כיווני אוויר",
+      "label": "5.5 חדרים נוף פתוח",
       "filters": {
         "category": "target",
-        "rooms": [5, 5.5],
+        "rooms": [5.5],
         "notes": {
+          "sold": ["לא"],
           "garbage_chute": ["__no"],
-          "view_type": ["נוף פתוח"],
-          "air_directions": ["3", "4"]
+          "view_type": ["נוף פתוח", "נוף לים"],
+          "air_directions": ["3", "2"]
         },
         "sort": [
           { "field": "rooms", "dir": "desc" },
@@ -31,14 +32,15 @@
     },
     {
       "id": "rank2",
-      "label": "5 ח. נוף פתוח או לים, 2 כיווני אוויר",
+      "label": "5.5 חדרים נוף רגיל",
       "filters": {
         "category": "target",
-        "rooms": [5, 5.5],
+        "rooms": [5.5],
         "notes": {
+          "sold": ["לא"],
           "garbage_chute": ["__no"],
-          "view_type": ["נוף פתוח", "נוף לים"],
-          "air_directions": ["2"]
+          "view_type": ["נוף רגיל"],
+          "air_directions": ["3", "2"]
         },
         "sort": [
           { "field": "rooms", "dir": "desc" },
@@ -50,14 +52,15 @@
     },
     {
       "id": "rank3",
-      "label": "5 ח. נוף רגיל, 3 או 4 כיווני אוויר",
+      "label": "5 חדרים נוף פתוח או נוף לים",
       "filters": {
         "category": "target",
-        "rooms": [5, 5.5],
+        "rooms": [5],
         "notes": {
+          "sold": ["לא"],
           "garbage_chute": ["__no"],
-          "view_type": ["נוף רגיל"],
-          "air_directions": ["3", "4"]
+          "view_type": ["נוף פתוח", "נוף לים"],
+          "air_directions": ["3", "2"]
         },
         "sort": [
           { "field": "rooms", "dir": "desc" },
@@ -69,14 +72,135 @@
     },
     {
       "id": "rank4",
-      "label": "5 ח. נוף רגיל, 3 כיווני אוויר",
+      "label": "5 חדרים נוף רגיל",
       "filters": {
         "category": "target",
-        "rooms": [5, 5.5],
+        "rooms": [5],
         "notes": {
+          "sold": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף רגיל"],
-          "air_directions": ["3"]
+          "air_directions": ["3", "2"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank5",
+      "label": "4.5 חדרים נוף פתוח או נוף לים",
+      "filters": {
+        "category": "target",
+        "rooms": [4.5],
+        "notes": {
+          "sold": ["לא"],
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף פתוח", "נוף לים"],
+          "air_directions": ["3", "2"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank6",
+      "label": "4.5 חדרים נוף רגיל",
+      "filters": {
+        "category": "target",
+        "rooms": [4.5],
+        "notes": {
+          "sold": ["לא"],
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף רגיל"],
+          "air_directions": ["3", "2"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank7",
+      "label": "4 חדרים נוף פתוח או נוף לים",
+      "filters": {
+        "category": "target",
+        "rooms": [4],
+        "notes": {
+          "sold": ["לא"],
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף פתוח", "נוף לים"],
+          "air_directions": ["3", "2"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank8",
+      "label": "4 חדרים נוף רגיל",
+      "filters": {
+        "category": "target",
+        "rooms": [4],
+        "notes": {
+          "sold": ["לא"],
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף רגיל"],
+          "air_directions": ["3", "2"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank9",
+      "label": "3 חדרים נוף פתוח או נוף לים",
+      "filters": {
+        "category": "target",
+        "rooms": [3],
+        "notes": {
+          "sold": ["לא"],
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף פתוח", "נוף לים"],
+          "air_directions": ["3", "2", "1"]
+        },
+        "sort": [
+          { "field": "rooms", "dir": "desc" },
+          { "field": "note:view_type", "dir": "desc" },
+          { "field": "note:building_height", "dir": "desc" },
+          { "field": "floor", "dir": "desc" }
+        ]
+      }
+    },
+    {
+      "id": "rank10",
+      "label": "3 חדרים נוף רגיל",
+      "filters": {
+        "category": "target",
+        "rooms": [3],
+        "notes": {
+          "sold": ["לא"],
+          "garbage_chute": ["__no"],
+          "view_type": ["נוף רגיל"],
+          "air_directions": ["3", "2", "1"]
         },
         "sort": [
           { "field": "rooms", "dir": "desc" },

@@ -160,6 +160,7 @@ describe('notes API (memory adapter)', () => {
       { code: 'building_height', label: 'גובה בניין' },
       { code: 'garden_apartment', label: 'דירת גן' },
       { code: 'above_ramp', label: 'מעל רמפה' },
+      { code: 'sold', label: 'נמכר' },
     ]);
     expect(userNotes(body.notes)).toEqual([]);
     expect((await app.request('/api/projects/2181/notes')).status).toBe(200);

@@ -111,7 +111,13 @@ writes the read-only, type-wide note `garden_apartment` ("דירת גן", `data/
 Above the ramp: the ETL reads `data/files/almogim_ramp.xlsx` (first sheet: שם בניין, מספר דירה,
 קומה, קרובה לרמפה; key building + unit; `ETL_RAMP`, skipped when missing) into the read-only,
 per-apartment note `above_ramp` ("מעל רמפה", value כן / לא; `data/etls/core/aboveRamp.mjs`).
-`fixtures/almogim_ramp.xlsx` is the frozen copy used by tests and the e2e server. Notes whose
+`fixtures/almogim_ramp.xlsx` is the frozen copy used by tests and the e2e server.
+
+Sold: the ETL reads `data/files/דירות_נמכרו.csv` (מספר בית, מספר דירה, נמכר כן / לא; `ETL_SOLD`,
+skipped when missing) into the read-only note `sold` ("נמכר", `data/etls/core/sold.mjs`). Every run
+resets all apartments to לא, then marks the file's sold ones כן; to update, replace the file and run
+`npm run etl`. No fixture: tests use inline CSV. The filter always offers כן / לא
+(`NOTE_FIXED_FILTER_OPTIONS`), and every preferred view filters נמכר = לא. Notes whose
 values have numeric codes (`NOTE_VALUE_CODES` in `src/domain/notes.ts`: view type sea 2 / open 1 /
 regular 0, building height low 1 / high 0, garden and above ramp yes 1 / no 0) sort by the code. The value texts live in
 `he.notes.computedValues` and must match the ETL's.

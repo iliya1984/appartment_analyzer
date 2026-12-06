@@ -23,4 +23,6 @@ export const NOTE_KINDS = [
   { code: 'garden_apartment', label: 'דירת גן', display_order: 6, active: true },
   // Computed by the ETL (data/etls/core/aboveRamp.mjs): read-only, value = כן / לא.
   { code: 'above_ramp', label: 'מעל רמפה', display_order: 7, active: true },
+  // Loaded by the ETL (data/etls/core/sold.mjs, data/files/דירות_נמכרו.csv): read-only, value = כן / לא.
+  { code: 'sold', label: 'נמכר', display_order: 8, active: true },
 ];
