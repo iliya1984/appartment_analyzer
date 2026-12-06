@@ -97,6 +97,21 @@ describe('note values', () => {
     expect(noteFilterOptions(notes, dataset.apartments, 'air')).toEqual(['9', '10', NOTE_NO]);
   });
 
+  it('always offers yes and no for "sold", even when every apartment is not sold', () => {
+    const sold = buildNotesSnapshot(
+      [{ code: 'sold', label: 'נמכר' }],
+      dataset.apartments.map((a) => ({
+        apartmentId: a.id,
+        code: 'sold',
+        appliesToPlanType: false,
+        readOnly: true,
+        value: 'לא',
+      })),
+    );
+    expect(noteFilterOptions(sold, dataset.apartments, 'sold')).toEqual(['כן', 'לא']);
+    expect(noteValueCode('sold', 'כן')).toBe(1);
+  });
+
   it('labels options; "no" is "ללא" for a note with text', () => {
     expect(noteOptionLabel(NOTE_YES, false)).toBe('כן');
     expect(noteOptionLabel(NOTE_NO, false)).toBe('לא');

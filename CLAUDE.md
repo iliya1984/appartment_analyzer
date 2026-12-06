@@ -63,7 +63,8 @@ Outside `src/` (plain Node ESM, JSDoc):
 data/etls/   ETL: workbook → validate/normalize → data layer (npm run etl)
 data/layer/  shared data layer: logical schema (model.mjs), adapters (mysql, memory), rawRows.mjs
 server/      API + static site (Hono): /api/health, /api/dataset, /api/projects/:lottery/dataset,
-             GET /api/notes, PUT /api/projects/:lottery/apartments/:building/:unit/notes/:code
+             GET /api/notes, GET /api/preferred-views,
+             PUT /api/projects/:lottery/apartments/:building/:unit/notes/:code
 ```
 
 Data flow: Excel → `npm run etl` → MySQL → `server/` → `fetchDataset()` → `datasetStore`. The store
@@ -80,8 +81,8 @@ reinsert apartments), and schema changes to them must be additive migrations
 `src/domain/notes.ts`; change both together. `apartment_note.is_read_only` (set by hand in
 MySQL) locks a note: the API refuses (409) any change that would touch it, and the tab disables
 those checkboxes. The ETL also writes one computed note, `view_type` ("סוג נוף",
-`data/etls/core/viewType.mjs`; sea: A1 / A7 above floor 6 facing W; open: A1 / A7 above floor 6
-otherwise, B2 / C3 / B4 facing S, B10 / D13 facing W; else regular): read-only rows with the view type in `value`, replaced on every run
+`data/etls/core/viewType.mjs`; sea: A1 / A7 above floor 6 facing N / S / W; open: A1 / A7 above floor 6
+facing E, B2 / C3 / B4 facing S, B10 / D13 facing W; else regular): read-only rows with the view type in `value`, replaced on every run
 with the balcony CSV via `LoadSet.computedNotes`; the tab shows a locked note with a value as
 "label: value" without checkboxes. `apartment_note.value` (optional text, set in MySQL) is shown under the note in the tab.
 
@@ -110,7 +111,13 @@ writes the read-only, type-wide note `garden_apartment` ("דירת גן", `data/
 Above the ramp: the ETL reads `data/files/almogim_ramp.xlsx` (first sheet: שם בניין, מספר דירה,
 קומה, קרובה לרמפה; key building + unit; `ETL_RAMP`, skipped when missing) into the read-only,
 per-apartment note `above_ramp` ("מעל רמפה", value כן / לא; `data/etls/core/aboveRamp.mjs`).
-`fixtures/almogim_ramp.xlsx` is the frozen copy used by tests and the e2e server. Notes whose
+`fixtures/almogim_ramp.xlsx` is the frozen copy used by tests and the e2e server.
+
+Sold: the ETL reads `data/files/דירות_נמכרו.csv` (מספר בית, מספר דירה, נמכר כן / לא; `ETL_SOLD`,
+skipped when missing) into the read-only note `sold` ("נמכר", `data/etls/core/sold.mjs`). Every run
+resets all apartments to לא, then marks the file's sold ones כן; to update, replace the file and run
+`npm run etl`. No fixture: tests use inline CSV. The filter always offers כן / לא
+(`NOTE_FIXED_FILTER_OPTIONS`), and every preferred view filters נמכר = לא. Notes whose
 values have numeric codes (`NOTE_VALUE_CODES` in `src/domain/notes.ts`: view type sea 2 / open 1 /
 regular 0, building height low 1 / high 0, garden and above ramp yes 1 / no 0) sort by the code. The value texts live in
 `he.notes.computedValues` and must match the ETL's.
@@ -131,13 +138,18 @@ Rules that bite:
   `domain/search.ts` (apartment-type search), `store/filtersStore.ts`.
   `useFilteredApartments()` in `store/selectors.ts` gives the matching apartments in display order.
   The site map's building click sets `filters.buildings`.
-- **Preferred views:** `PREFERRED_VIEWS` / `PREFERRED_VIEW_KEYS` (`domain/filters.ts`; labels in
-  `he.filters.preferredOptions`), the "תצוגת דירות מועדפות" dropdown, `filtersStore.applyPreferred(key)`.
-  Each view replaces every filter and the sort; the dropdown shows the view while the filters are
-  still that exact object (`preferredViewOf`). `rank1` ("דירוג 1"): target price, 5 / 5.5 rooms,
-  no garbage chute, open view, 3–4 air directions; `rank2` ("דירוג 2"): the same with 2 air
-  directions; `rank3` ("דירוג 3"): rank1 with a regular view; all sorted by rooms, view type, building height,
-  floor (all descending).
+- **Preferred views:** the "תצוגת דירות מועדפות" dropdown is configured in
+  `config/preferred-views.json` (`views`: `{ id, label, filters }`, in menu order; `filters` holds
+  only what the view sets, the rest is the default; its `_help` lists the keys). The API serves the
+  file as-is at `GET /api/preferred-views`, re-reading it on every request (`API_PREFERRED_VIEWS`
+  overrides the path), so an edit shows on the next page load. `domain/preferredViews.ts`
+  (`parsePreferredViews`, Zod, strict keys) builds the views and leaves out invalid ones (warned in
+  the console); `preferredViewsStore` loads them in the background after the dataset;
+  `filtersStore.applyPreferred(id)` replaces every filter, the sort, the number inputs and the type
+  search. The dropdown shows the view while the filters are still that exact object
+  (`preferredViewOf`), is hidden with no views and disabled when the file did not load. Labels are
+  user data in the JSON, not in `he.ts`. Tests and e2e use the frozen copy
+  `fixtures/preferred-views.json` (the four rank views), and a test checks the live file parses.
 - **Notes in filters, sort and results:** `filters.notes` (code → accepted values: the note text,
   or `NOTE_YES` / `NOTE_NO`) and the sort fields `note:<code>` (`NOTE_SORT_ALIASES` maps a note to a
   built-in field, e.g. `air_directions` → `airDirections`). `applyFilters` / `sortApartments` take

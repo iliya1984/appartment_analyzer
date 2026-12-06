@@ -30,6 +30,8 @@ export default defineConfig({
       API_PORT: String(PORT),
       API_SOURCE: 'memory',
       API_SEED_WORKBOOK: 'fixtures/Almogim_Prices_rev1.xlsx',
+      // The frozen copy of config/preferred-views.json, so editing the live file never breaks e2e.
+      API_PREFERRED_VIEWS: 'fixtures/preferred-views.json',
     },
   },
 });

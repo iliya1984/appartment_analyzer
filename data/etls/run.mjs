@@ -10,7 +10,9 @@
  * The balcony directions CSV (ETL_BALCONIES, default data/files/balcony_directions.csv) is merged
  * into the apartments when the file exists; so is the air directions CSV (ETL_AIR_DIRECTIONS,
  * default data/files/almogim_2181_air_directions_v.csv), and the ramp workbook
- * (ETL_RAMP, default data/files/almogim_ramp.xlsx) adds the read-only "מעל רמפה" notes.
+ * (ETL_RAMP, default data/files/almogim_ramp.xlsx) adds the read-only "מעל רמפה" notes. The sold
+ * CSV (ETL_SOLD, default data/files/דירות_נמכרו.csv) resets every "נמכר" note to לא and marks
+ * the apartments it lists as sold.
  *
  * Exit code 0 on success, 1 on a validation or load error (the database is left unchanged).
  */
@@ -25,6 +27,7 @@ import { ABOVE_RAMP_CODE, ABOVE_RAMP_VALUES } from './core/aboveRamp.mjs';
 import { AIR_DIRECTIONS_CODE } from './core/airDirections.mjs';
 import { BUILDING_HEIGHT_CODE } from './core/buildingHeight.mjs';
 import { GARDEN_APARTMENT_CODE, GARDEN_APARTMENT_VALUES } from './core/gardenApartment.mjs';
+import { SOLD_CODE, SOLD_VALUES } from './core/sold.mjs';
 import { VIEW_TYPE_CODE } from './core/viewType.mjs';
 
 const { values, positionals } = parseArgs({
@@ -54,6 +57,7 @@ const airFile =
     ? resolve(config.airDirections)
     : undefined;
 const rampFile = config.ramp && existsSync(config.ramp) ? resolve(config.ramp) : undefined;
+const soldFile = config.sold && existsSync(config.sold) ? resolve(config.sold) : undefined;
 const started = performance.now();
 let target;
 
@@ -64,6 +68,7 @@ try {
     balconyFile,
     airFile,
     rampFile,
+    soldFile,
     target,
     dryRun: values['dry-run'],
     recreate: values.recreate,
@@ -110,6 +115,13 @@ try {
     const above = ramp.filter((r) => r.value === ABOVE_RAMP_VALUES.yes).length;
     console.log(
       `Ramp      ${rampFile}: ${ramp.length} of ${set.apartments.length} apartments, ${above} above the ramp (read-only notes)`,
+    );
+  }
+  if (soldFile) {
+    const sold = (set.computedNotes?.rows ?? []).filter((r) => r.note_code === SOLD_CODE);
+    const yes = sold.filter((r) => r.value === SOLD_VALUES.yes).length;
+    console.log(
+      `Sold      ${soldFile}: ${yes} sold, ${sold.length - yes} not sold (read-only notes)`,
     );
   }
   for (const w of set.warnings) console.log(`Warning   ${w}`);

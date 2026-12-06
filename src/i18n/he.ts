@@ -185,7 +185,8 @@ export const he = {
     searchClear: 'ניקוי החיפוש',
     reset: 'ניקוי סינון',
     preferred: 'תצוגת דירות מועדפות',
-    preferredOptions: { rank1: 'דירוג 1', rank2: 'דירוג 2', rank3: 'דירוג 3' },
+    /** The views and their labels are in config/preferred-views.json. */
+    preferredUnavailable: 'התצוגות המועדפות לא נטענו',
   },
 
   list: {
@@ -269,6 +270,7 @@ export const he = {
       buildingHeight: { low: 'בניין נמוך', high: 'בניין גבוה' },
       gardenApartment: { yes: 'כן', no: 'לא' },
       aboveRamp: { yes: 'כן', no: 'לא' },
+      sold: { yes: 'כן', no: 'לא' },
     },
     intro:
       'ההערות הן ההתרשמות שלכם מהתוכנית וממיקום הדירה. הן נשמרות במסד הנתונים, ומופיעות כעמודות בקובצי האקסל.',

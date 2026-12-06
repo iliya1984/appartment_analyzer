@@ -250,6 +250,15 @@ export const NOTE_VALUE_CODES: Readonly<Record<string, Readonly<Record<string, n
   building_height: { [CV.buildingHeight.low]: 1, [CV.buildingHeight.high]: 0 },
   garden_apartment: { [CV.gardenApartment.yes]: 1, [CV.gardenApartment.no]: 0 },
   above_ramp: { [CV.aboveRamp.yes]: 1, [CV.aboveRamp.no]: 0 },
+  sold: { [CV.sold.yes]: 1, [CV.sold.no]: 0 },
+};
+
+/**
+ * Filter options a note always offers, even when no apartment has them yet (e.g. "נמכר": every
+ * apartment starts as לא, and the filter must still offer כן / לא).
+ */
+export const NOTE_FIXED_FILTER_OPTIONS: Readonly<Record<string, readonly string[]>> = {
+  sold: [CV.sold.yes, CV.sold.no],
 };
 
 /** The numeric code of a note value (NOTE_VALUE_CODES), or undefined when it has none. */
@@ -294,7 +303,7 @@ export function noteFilterOptions(
   apartments: readonly Apartment[],
   code: string,
 ): string[] {
-  const seen = new Set<string>();
+  const seen = new Set<string>(NOTE_FIXED_FILTER_OPTIONS[code]);
   for (const a of apartments) seen.add(noteFilterValue(snapshot, a.id, code));
   return [...seen].sort(compareFilterValues);
 }

@@ -17,6 +17,9 @@
  *
  * The ramp workbook (optional, core/aboveRamp.mjs) adds the read-only "מעל רמפה" notes.
  *
+ * The sold CSV (optional, core/sold.mjs) resets every apartment's read-only "נמכר" note to לא,
+ * then marks the apartments it lists as sold.
+ *
  * Every run also replaces the read-only "גובה בניין" and "דירת גן" notes (core/buildingHeight.mjs,
  * core/gardenApartment.mjs), which need only the workbook.
  */
@@ -31,6 +34,7 @@ import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balc
 import { applyBuildingHeightNotes } from './buildingHeight.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
 import { applyGardenApartmentNotes } from './gardenApartment.mjs';
+import { applySoldNotes, parseSoldCsv, readSoldFile } from './sold.mjs';
 import { transform } from './transform.mjs';
 import { applyViewTypeNotes } from './viewType.mjs';
 
@@ -53,6 +57,8 @@ import { applyViewTypeNotes } from './viewType.mjs';
  * @param {{ text: string, fileName: string }} [options.airCsv]  the same, already read
  * @param {string} [options.rampFile]            ramp workbook (core/aboveRamp.mjs); optional
  * @param {{ buffer: Uint8Array, fileName: string }} [options.rampXlsx]  the same, already read
+ * @param {string} [options.soldFile]            sold apartments CSV (core/sold.mjs); optional
+ * @param {{ text: string, fileName: string }} [options.soldCsv]  the same, already read
  * @param {boolean} [options.dryRun]             validate only, write nothing
  * @param {boolean} [options.recreate]           drop and recreate the ETL tables first
  * @param {() => Date} [options.now]
@@ -68,6 +74,8 @@ export async function runEtl({
   airCsv,
   rampFile,
   rampXlsx,
+  soldFile,
+  soldCsv,
   target,
   dryRun = false,
   recreate = false,
@@ -99,6 +107,12 @@ export async function runEtl({
       ? await readRampFile(rampFile)
       : null;
   if (ramp) applyAboveRampNotes(set, ramp, now());
+  const sold = soldCsv
+    ? parseSoldCsv(soldCsv.text, soldCsv.fileName)
+    : soldFile
+      ? await readSoldFile(soldFile)
+      : null;
+  if (sold) applySoldNotes(set, sold, now());
   if (balconies) {
     applyBalconyDirections(set, balconies);
     // The view type needs the balcony directions; without them the stored notes are kept.

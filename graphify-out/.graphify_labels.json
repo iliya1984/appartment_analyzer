@@ -1,10 +1,8 @@
 {
-  "2": "Workbook export (xlsx table, results, My List)",
   "5": "TypeScript configs",
   "10": "Data layer: logical schema & MySQL/memory adapters",
   "14": "3D plan-model scene & furniture meshes",
   "15": "npm scripts",
-  "16": "Dev dependencies (tooling, testing, PDF)",
   "18": "CI workflow",
   "25": "ETL workbook transform",
   "34": "Runtime dependencies",

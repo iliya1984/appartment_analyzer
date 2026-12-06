@@ -44,8 +44,9 @@ npm run etl -- --recreate                   # drop and rebuild the ETL tables (n
   view type of every apartment (`core/viewType.mjs`) and replaces all the project's `view_type`
   rows in `apartment_note`, in the same transaction as the apartments: one read-only row per
   apartment (`is_read_only = 1`) with the view type in `value`:
-  - **נוף לים**: A1 / A7 above floor 6 with a west balcony;
-  - **נוף פתוח**: A1 / A7 above floor 6 with any other balcony, or B2 / C3 / B4 with a south balcony;
+  - **נוף לים**: A1 / A7 above floor 6 with a north, south or west balcony;
+  - **נוף פתוח**: A1 / A7 above floor 6 with an east balcony, B2 / C3 / B4 with a south balcony,
+    or B10 / D13 with a west balcony;
   - **נוף רגיל**: every other apartment.
 
   An apartment whose missing balcony direction decides its view type gets no row (a warning). A

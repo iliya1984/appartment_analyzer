@@ -68,6 +68,25 @@ test.describe('navigation and views', () => {
     await page.getByRole('button', { name: 'ניקוי סינון' }).click();
     await expect(page.getByRole('heading', { name: /^דירות/ })).toContainText('(406)');
   });
+
+  test('the preferred-views dropdown comes from the config file served by the API', async ({
+    page,
+  }) => {
+    const views = page.waitForResponse((r) => r.url().endsWith('/api/preferred-views') && r.ok());
+    await page.goto('/');
+    await views;
+    const menu = page.getByRole('combobox', { name: 'תצוגת דירות מועדפות' });
+    await expect(menu.locator('option')).toHaveText([
+      'תצוגת דירות מועדפות',
+      '5 ח. נוף פתוח, 3 או 4 כיווני אוויר',
+      '5 ח. נוף פתוח או לים, 2 כיווני אוויר',
+      '5 ח. נוף רגיל, 3 או 4 כיווני אוויר',
+      '5 ח. נוף רגיל, 3 כיווני אוויר',
+    ]);
+    await menu.selectOption('rank1');
+    await expect(menu).toHaveValue('rank1');
+    await expect(page.getByRole('heading', { name: /^דירות/ })).not.toContainText('(406)');
+  });
 });
 
 test.describe('search, multi-level sort and results export', () => {
