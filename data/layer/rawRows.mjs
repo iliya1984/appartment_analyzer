@@ -7,11 +7,13 @@
  */
 
 /**
- * @typedef {[string, number, number, string, string, number, number, number, number, number, number, 0 | 1, number | null, string, string, ('N' | 'E' | 'S' | 'W' | null)?, (number | null)?]} RawRow
+ * @typedef {[string, number, number, string, string, number, number, number, number, number, number, 0 | 1, number | null, string, string, ('N' | 'E' | 'S' | 'W' | null)?, (number | null)?, (number | null)?, (number | null)?, (string | null)?]} RawRow
  *   [building, plot, unit, planType, saleType, floor, rooms, area, outdoor, storageArea, parking,
- *    target, price, storageNo, storageFloor, balconyDirection, airDirections]
+ *    target, price, storageNo, storageFloor, balconyDirection, airDirections, parking1, parking2,
+ *    parkingFloor]
  *   balconyDirection and airDirections (the count, 0-4) were added later and are optional, so
- *   15-element rows (the old shape) still load.
+ *   15-element rows (the old shape) still load. So are parking1 / parking2 (the spot numbers) and
+ *   parkingFloor ("-1", or one level per spot: "-2,-1").
  *
  * @typedef {object} DatasetPayload
  * @property {{ dev: string, lottery: number, base: number, file: string }} meta
@@ -47,6 +49,9 @@ export function toDatasetPayload({ project, buildings, apartments }) {
       a.storage_floor ?? '',
       a.balcony_direction ?? null,
       a.air_directions ?? null,
+      a.parking_1 ?? null,
+      a.parking_2 ?? null,
+      a.parking_floor ?? null,
     ]);
   });
   return {

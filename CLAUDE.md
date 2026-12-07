@@ -37,6 +37,7 @@ docs are in [README.md](README.md); decisions are in [docs/adr](docs/adr); featu
 | Build hand-measured plan models      | `npm run plans:measured [-- <planType>]`                      |
 | Build plan models from 1:100 sheets  | `npm run plans:vector [-- <planType>]` (`--debug <type>`)     |
 | Load the workbook into MySQL (ETL)   | `npm run etl [-- file.xlsx] [--dry-run] [--recreate]`         |
+| Parking sheets → WebP + spot centres | `npm run parking:build [-- --force] [-- --debug]`             |
 | Server-side tests (ETL, layer, API)  | `npm run etl:test` (`npm run etl:test:mysql` adds MySQL)      |
 
 Before calling work done, run typecheck, lint, prettier, vitest and build, plus the relevant
@@ -121,6 +122,22 @@ resets all apartments to לא, then marks the file's sold ones כן; to update, 
 values have numeric codes (`NOTE_VALUE_CODES` in `src/domain/notes.ts`: view type sea 2 / open 1 /
 regular 0, building height low 1 / high 0, garden and above ramp yes 1 / no 0) sort by the code. The value texts live in
 `he.notes.computedValues` and must match the ETL's.
+
+Parking: the ETL reads `data/files/parking/parking_info.csv` (key building + unit; spots `46+47`;
+level `-1` / `-2`, or one per spot: `(-2),(-1)`; `ETL_PARKING`; `data/etls/core/parking.mjs`) into
+`apartment.parking_1 / parking_2 / parking_floor` (`"-1"` or `"-2,-1"`; schema v4). The API sends them
+as optional 18th–20th `RawRow` elements (`Apartment.parkingSpots`, `domain/parking.ts`). The sheet
+tab `חניות` (`features/parking`) lists the count (workbook `parking`), the spots and the level, and
+its button lazily shows the plot's parking level (`ParkingMap`, pan / zoom via the floor-plans
+`usePanZoom`) with the spots marked. The sheets are `data/files/parking/מגרש-<plot>-…-קומת-<1|2>.pdf`
+(קומת-1 = level -1); `npm run parking:build` renders them to `resources/parking_rendered/<plot>_<level>.webp`
+and writes the spot centres to `src/data/parking/sheets.generated.json`. The spot numbers are
+outline-font strokes, not text: `scripts/parking/parse.mjs` joins touching strokes into glyphs,
+`glyphs.mjs` matches them against the hand-labelled `glyph-templates.json` (digit + reading
+direction up / down / cw / ccw; 6 vs 9 upside down is settled by the neighbours), and
+`overrides.json` places the few numbers it cannot read (page pt, checked on the `--debug` images in
+`node_modules/.cache/parking-debug/`). The build fails when a spot assigned in the CSV is not found;
+`src/data/parking/__tests__` checks the same against `fixtures/parking_info.csv` (frozen copy).
 
 Rules that bite:
 

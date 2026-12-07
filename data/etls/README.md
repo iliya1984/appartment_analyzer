@@ -34,6 +34,16 @@ npm run etl -- --recreate                   # drop and rebuild the ETL tables (n
   (boolean) and `apartment.air_directions` (the count), null when the CSV has no row. Missing
   and unmatched rows, and rows whose floor or plan type differ from the workbook, are warnings.
   Set `ETL_AIR_DIRECTIONS` to use another file, or to an empty value to skip it.
+- **Parking spots** come from `data/files/parking/parking_info.csv`
+  (`מספר/שם מבנה,מספר מגרש בתב"ע,מספר דירה,מספר חניות,חניות,קומת חניות`; key building + unit;
+  spots joined by `+`, e.g. `46+47`; the level `-1` / `-2`, `1-` is read as -1, and two spots on
+  different levels give one level per spot: `(-2),(-1)`, `-1 / -2`, `(-2) + (-1)`). Each run
+  stores `apartment.parking_1`, `parking_2` (the spot numbers) and `parking_floor` (`-1`, or
+  `-2,-1` per spot), null when the CSV has no row (`core/parking.mjs`). Warnings: spots joined by
+  `-` (`115-120` is read as 115 and 120), a plot or spot count that differs from the workbook,
+  missing / unmatched rows, and a spot given to two apartments. Set `ETL_PARKING` to use another
+  file, or to an empty value to skip it. The site marks the spots on the parking sheets rendered
+  by `npm run parking:build` (see `scripts/parking/build.mjs`).
 - Every run that reaches the database is logged in `etl_run`.
 - The site picks up the new data on the next page load (the API revalidates with an ETag).
 - **The user's apartment notes are never touched by the ETL**, not even by `--recreate`: they are

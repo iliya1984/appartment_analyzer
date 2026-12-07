@@ -1,4 +1,5 @@
 import { computePeerComparisons } from './comparison';
+import { parseParkingSpots } from './parking';
 import type {
   Apartment,
   ApartmentKind,
@@ -49,6 +50,9 @@ function toBaseUnit(row: RawRow): BaseUnit {
     sFloor,
     balconyDirection = null,
     airDirections = null,
+    parking1 = null,
+    parking2 = null,
+    parkingFloor = null,
   ] = row;
   return {
     id: `${b}-${n}`,
@@ -70,6 +74,7 @@ function toBaseUnit(row: RawRow): BaseUnit {
     storage: parseStorage(sNo, sArea, sFloor),
     balconyDirection,
     airDirections,
+    parkingSpots: parseParkingSpots(parking1, parking2, parkingFloor),
   };
 }
 

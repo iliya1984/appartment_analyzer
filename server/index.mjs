@@ -22,6 +22,7 @@ if (config.source === 'memory')
     balconyFile: config.seedBalconies,
     airFile: config.seedAirDirections,
     rampFile: config.seedRamp,
+    parkingFile: config.seedParking,
     target: adapter,
   });
 

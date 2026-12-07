@@ -29,3 +29,4 @@ export type { PlanMode, PlanState } from './modes';
 export { isPlanMode, parsePlanState, PLAN_MODES, planStateParams } from './modes';
 export { NoPlanNotice } from './NoPlanNotice';
 export { buildingPlansPath } from './paths';
+export { usePanZoom } from './usePanZoom';

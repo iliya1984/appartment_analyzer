@@ -1,0 +1,142 @@
+.tab {
+  display: grid;
+  gap: 14px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.facts > div {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.facts dt {
+  font-size: 13px;
+  color: var(--muted, #5b6b72);
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---- the map (same look as the plan viewer) ---- */
+.map {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.toolbar figcaption {
+  font-weight: 700;
+}
+.zoomTools {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.zoomTools button {
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-height: 72dvh;
+  min-height: 260px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  touch-action: none;
+  cursor: grab;
+  direction: ltr; /* geometry is physical: x grows to the right */
+}
+.stage:active {
+  cursor: grabbing;
+}
+.stage:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 2px;
+}
+.content {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.sheetImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ring {
+  fill: rgba(229, 155, 11, 0.18);
+  stroke: #d4380d;
+  stroke-width: 4;
+}
+.pulse {
+  fill: none;
+  stroke: #e59b0b;
+  stroke-width: 4;
+  opacity: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+.label {
+  position: absolute;
+  transform-origin: top center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #d4380d;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}

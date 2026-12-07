@@ -33,6 +33,8 @@ export function loadConfig(env = process.env, envFile = ENV_FILE) {
     ),
     /** …and the ramp workbook (frozen copy of data/files/almogim_ramp.xlsx). */
     seedRamp: resolve(ROOT, get('API_SEED_RAMP') ?? 'fixtures/almogim_ramp.xlsx'),
+    /** …and the parking spots (frozen copy of data/files/parking/parking_info.csv). */
+    seedParking: resolve(ROOT, get('API_SEED_PARKING') ?? 'fixtures/parking_info.csv'),
     /** The preferred-apartments views, served at /api/preferred-views (read on every request). */
     preferredViews: resolve(ROOT, get('API_PREFERRED_VIEWS') ?? 'config/preferred-views.json'),
     /** The built SPA, served next to the API. */

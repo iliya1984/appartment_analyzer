@@ -1,0 +1,47 @@
+{
+  "_help": "Parking-floor sheets (data/files/parking). digitColor: stroke colour of the spot numbers; digitHeight: their height in pt (glyphs are scaled to 8.5 pt before template matching).",
+  "sheets": [
+    {
+      "plot": 211,
+      "floor": -1,
+      "file": "מגרש-211-שטחים-משותפים-קומת-1.pdf",
+      "digitColor": "#b85c5c",
+      "digitHeight": 8.5
+    },
+    {
+      "plot": 211,
+      "floor": -2,
+      "file": "מגרש-211-שטחים-משותפים-קומת-2.pdf",
+      "digitColor": "#b85c5c",
+      "digitHeight": 8.5
+    },
+    {
+      "plot": 214,
+      "floor": -1,
+      "file": "מגרש-214-שטחים-משותפים-קומת-1.pdf",
+      "digitColor": "#b85c5c",
+      "digitHeight": 6
+    },
+    {
+      "plot": 214,
+      "floor": -2,
+      "file": "מגרש-214-שטחים-משותפים-קומת-2.pdf",
+      "digitColor": "#b85c5c",
+      "digitHeight": 6
+    },
+    {
+      "plot": 215,
+      "floor": -1,
+      "file": "מגרש-215-שטחים-משותפים-קומת-1.pdf",
+      "digitColor": "#000000",
+      "digitHeight": 11.5
+    },
+    {
+      "plot": 215,
+      "floor": -2,
+      "file": "מגרש-215-שטחים-משותפים-קומת-2.pdf",
+      "digitColor": "#000000",
+      "digitHeight": 11.5
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { categoryLabel, floorName, m2, money } from '@/domain/format';
 import { NotesTab } from '@/features/apartment-notes';
+import { ParkingTab } from '@/features/parking';
 import type { Apartment } from '@/domain/types';
 import { he } from '@/i18n/he';
 import { IconButton } from '@/shared/ui/Button';
@@ -59,7 +60,7 @@ function SheetHeader({
 
 /**
  * The apartment detail sheet, mounted once in the layout and driven by the URL
- * (?apt=<id>&tab=insights|plans|building|schematic|notes). Esc, the close button, a click outside the
+ * (?apt=<id>&tab=insights|plans|parking|building|schematic|notes). Esc, the close button, a click outside the
  * panel and browser Back all close it.
  */
 export function ApartmentSheet() {
@@ -117,6 +118,9 @@ export function ApartmentSheet() {
                   </Tabs.Content>
                   <Tabs.Content value="plans">
                     <PlansTab apartment={apartment} />
+                  </Tabs.Content>
+                  <Tabs.Content value="parking">
+                    <ParkingTab key={apartment.id} apartment={apartment} />
                   </Tabs.Content>
                   <Tabs.Content value="building">
                     <BuildingTab apartment={apartment} />

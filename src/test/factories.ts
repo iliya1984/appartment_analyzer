@@ -28,6 +28,11 @@ export interface RowInput {
   balcony?: BalconyDirection | null;
   /** The air-directions count; left out when undefined (then balcony defaults to null). */
   air?: number | null;
+  /**
+   * The parking spots and their level text ("-1", "-2,-1"); when set the row has all 20 elements
+   * (balcony and air default to null).
+   */
+  parkingSpots?: { p1: number | null; p2: number | null; floor: string | null };
 }
 
 /** A RawRow with sensible defaults (a 4-room regular apartment in A1). */
@@ -49,6 +54,10 @@ export function row(r: RowInput = {}): RawRow {
     r.storageNo ?? '1',
     r.storageFloor ?? '-1',
   ] as const;
+  if (r.parkingSpots) {
+    const { p1, p2, floor } = r.parkingSpots;
+    return [...base, r.balcony ?? null, r.air ?? null, p1, p2, floor];
+  }
   if (r.air !== undefined) return [...base, r.balcony ?? null, r.air];
   return r.balcony === undefined ? base : [...base, r.balcony];
 }

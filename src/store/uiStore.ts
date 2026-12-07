@@ -2,7 +2,14 @@ import { create } from 'zustand';
 import { safeStorage } from '@/shared/lib/storage';
 
 /** 'schematic' keeps its id (old shared links) but now shows the plan-based 3D model when one exists. */
-export const SHEET_TABS = ['insights', 'plans', 'building', 'schematic', 'notes'] as const;
+export const SHEET_TABS = [
+  'insights',
+  'plans',
+  'parking',
+  'building',
+  'schematic',
+  'notes',
+] as const;
 export type SheetTab = (typeof SHEET_TABS)[number];
 export const isSheetTab = (v: unknown): v is SheetTab =>
   typeof v === 'string' && (SHEET_TABS as readonly string[]).includes(v);

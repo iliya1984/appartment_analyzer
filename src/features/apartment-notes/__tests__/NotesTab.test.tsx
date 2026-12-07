@@ -44,13 +44,13 @@ afterEach(() => {
 });
 
 describe('notes tab', () => {
-  it('is the fifth tab and lists the notes from the database, unchecked', async () => {
+  it('is the sixth tab and lists the notes from the database, unchecked', async () => {
     const { dialog } = await openNotes(first.id);
     expect(
       within(dialog)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['תובנות', 'תוכנית', 'הבניין והקומה', 'הדמיה תלת־ממדית', 'הערות']);
+    ).toEqual(['תובנות', 'תוכנית', 'חניות', 'הבניין והקומה', 'הדמיה תלת־ממדית', 'הערות']);
     for (const k of FIXTURE_NOTE_KINDS) {
       expect(noteBox(dialog, k.label)).not.toBeChecked();
       expect(typeBox(dialog, k.label)).not.toBeChecked();

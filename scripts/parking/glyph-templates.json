@@ -1,0 +1,907 @@
+{
+  "_help": "Hand-labelled spot-number glyphs (scripts/parking/glyphs.mjs): the digit, or digits that touch, the reading direction and the raster (encodeRaster).",
+  "templates": [
+    {
+      "digit": "59",
+      "dir": "ccw",
+      "raster": "31x41:+P8HAP7/D4B/xx/gAAQOEAAGDAgABgwEAAIGAoABAgFAAIEB/v+Ax///gf/j/YP/wOEDDsCAAQHAgIEAQIBAADBAIAAYIDD4hxPw/+cf+P/3C/A/dwzMAwIGAgADBwEAgYMAgMBBAEDgIAA+cDDg/zgS+P/4G/7xgJ97QMDAAGDgIAAgcBAAEDgIAAgcBAAEDgY4AwcCvoA/An0A8AMP"
+    },
+    {
+      "digit": "55",
+      "dir": "ccw",
+      "raster": "31x41:APgfAAD+P0CABx5gYAAYMDAAGBgMAAgMAgAEDgEAAocBAIGDAP/D0cD/58vw7wf/+AMDRgYAAwMBAIGBAIDAQQBA4CAAIHD4Axg4//cU/P//C/AffwwMAAIGAgADBwEAgYMAgMBBAEDgIAA+cDDg/zgS+P/5G/7hgJ87wMDAAEDgIAAgcBAAEDgIAAgcBAAEDgY4AwcCvgD+Bz8AwAMH"
+    },
+    {
+      "digit": "4",
+      "dir": "up",
+      "raster": "18x27:ABgAYADgAYAHAB8AfAD4AeAHwB+AfQD2AcwHMB9gfIDwAcMHBh/4/z/wwf8fAB8AfADwAcANgP8AHgD+Aw=="
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "26x19:AAACAAAIBAAgEACAYP////3//8/////////////z//8PY2A4MIbBgHMGAjgfAIBxAAAYAQDABQAAHAAAYAA="
+    },
+    {
+      "digit": "4",
+      "dir": "up",
+      "raster": "19x25:ADAAwAEABwA4AOABgA8AdgCQA0AcAOMADAcgOIDAAQYOGHBAgAMBHPj/PwAHADgAwAEADgD4APAOgP8B"
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "18x26:/B/w/+EHjw88HvB5wOcBnwd8Hvjx8IP/j/8fP/BcgPMB3gNwD+A/gP8A/gP4D+A/gO8Anwd++H+A/wA="
+    },
+    {
+      "digit": "3",
+      "dir": "up",
+      "raster": "18x25:+D944OMAzwN8H9B9QPcBnQN8APgA8AP8AwAPAPAAwAcAHgD4AOB/AP8B/AfwH+A/gOcAHw8+8D8A"
+    },
+    {
+      "digit": "5",
+      "dir": "up",
+      "raster": "17x27:/H/4//j/MHjgD8AAgAAAAQD7H95//PA5gDcALgAcAHgA4ADAH4A/gH8A/wD+AdwDPA8+/D9wPAAPAA=="
+    },
+    {
+      "digit": "7",
+      "dir": "ccw",
+      "raster": "29x15:/wAAgD8AAKA9AABEHwDAiAcAHOEPwDHwfzgH/P93APz/DgD+3wEAAD8AAPAPAADAAQAA/AMAAA=="
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "25x17:AAACAAAEAgAIBAAQ/P////////////////z//2EDBAMbCATcEAhgJwAAewAA3AAA4AEAAAMA"
+    },
+    {
+      "digit": "4",
+      "dir": "up",
+      "raster": "17x26:AAwAHAA4AHgA8ADwAfAD4AdgD0AewDzAeIDxgOEBwwODBwIP/v///wF4APAA4AHAA8APwH/AfwA="
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "17x25:/D8MwAyAewD/AP4B+ANwAPAA4ADgAeAAcAA4ABwADgAGAAYABAAEAAwA+AM4/n/4v8AgAH8A"
+    },
+    {
+      "digit": "7",
+      "dir": "ccw",
+      "raster": "25x17:fwAAmAMAIBwA+HMAwNwDwOH+gAf7/w/c/w/w/x/A/z8A/n8A4P8BAOAPAIADAAAOAAD/AAAA"
+    },
+    {
+      "digit": "2",
+      "dir": "ccw",
+      "raster": "26x16:+AP4+B8A7//Ar38HvP8b4B/cgB/gAl4AFngB2OANwIIzDxLGPZgY+cD87wFG4AdwAx8Afw=="
+    },
+    {
+      "digit": "7",
+      "dir": "up",
+      "raster": "17x25:/YD/B/8fH/AbACgAUAAgAGAAYABgAGAAYABgAOAA4ADAAcABgAMABwAPAA4AHAA4AHAA4AAA"
+    },
+    {
+      "digit": "6",
+      "dir": "up",
+      "raster": "17x25:4D/gwODA4cDngM8BTwOAAwAHAM4P3HD4gPEA5wDcAbgDUAegD0AfgHsA9wDOAQ4HDBwO4AcA"
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "26x16:AAAGAAAYBABgMACA4f///////8///z/+//HgAAYDBhgIYGAAAIcBAHAGAAAfAABwAACAAQ=="
+    },
+    {
+      "digit": "9",
+      "dir": "up",
+      "raster": "17x25:+B84cDjAeYB3AO8A3AH4A+AHoA9AH4B/AO0Amwc3/HkAcADgAMA5wPOA4wHHA4cBB44H8AEA"
+    },
+    {
+      "digit": "11",
+      "dir": "up",
+      "raster": "15x27:MAAcAA7Bx7BzwD3gHXAOOAecA84B54BzwDngHHAOOAecA84B54BzwDngHPgO/w/AB/gf"
+    },
+    {
+      "digit": "0",
+      "dir": "up",
+      "raster": "16x26:+Ad8Hj4ePjwfPB98H3wffB98D3QP9A/0D/QP9A/0D/wPfB98H3wffB58Hj48Hvgf8A6AAw=="
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "16x26:/Ad+Hj4+PjwefB58Hnwefj4+Pj/4H/4fPzwffB98D/wP7A/sD+wP/A/8H3wefB4/+B3ABw=="
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "26x16:AOA/8MD/Ycf/zw//bz98+PU4ABdgANiAAeAHBgB9OID3///P/wE//v//4P//Af7/AQD/AA=="
+    },
+    {
+      "digit": "11",
+      "dir": "up",
+      "raster": "16x25:MAg4DDgOPg+6DjgOOA44DjgOOA44DjgOOA44DjgOOA44DjgOOA44DjgOOA44Hmwb//8="
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "16x25:/D8bfgl8H/w//D/sH+wA/AB8AH4AP4Af4AfwAWwANAAbAAkADZAFkD+Q/f/1f2VrxT8="
+    },
+    {
+      "digit": "9",
+      "dir": "ccw",
+      "raster": "26x15:+P8P8P//4P//x///P31w/DwAAzcACNgAcMADQBEPwPfu/8urjz///P/44f/gA/4AAA=="
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "26x15:APAf+OD/0cP/R5//P3s+4OU4ABZgAFCAAeADBsA6MMDn//8X/4Z/+P//wP//AfD/AQ=="
+    },
+    {
+      "digit": "4",
+      "dir": "up",
+      "raster": "16x25:AAYABgAHAAeAB8AHQAdgByAHEAcYBwgHDAcEBwYHAgcBB///AAcABwAHAAcAB4AP4D8="
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "25x16:AAACAAAEAAAIBAAQ/P//////P///fxgAwWAAAgEDBAIcCADgEAAAIwAAWAAA4AAAAAE="
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "15x26:8A/+n4Hvgf/B/8A/4A/wBjgAHoAHwAF4AA7AATAADAADwAFwAPwB/v/v/+Z/45/ABw=="
+    },
+    {
+      "digit": "6",
+      "dir": "up",
+      "raster": "14x26:4A/+hcNx8Ay+g+fgPDAHwPlx/3x8D/4Df8Af8Af8Af3AP/AP/Afnwfk/HAd8AA=="
+    },
+    {
+      "digit": "7",
+      "dir": "up",
+      "raster": "14x26:PfA//B///8f/ABwAB2ABHAAH4AAcgAfgABwAB+ABOAAOwAPwADwAD8AD8AA4AA=="
+    },
+    {
+      "digit": "2",
+      "dir": "ccw",
+      "raster": "26x14:+AP8+B+A//8A/sEH2AMeYA/ggD0AA/4AHHgDYOAMgMMxDxzHP+AN/gB/4APgDw=="
+    },
+    {
+      "digit": "3",
+      "dir": "up",
+      "raster": "14x26:/I//c+AdcA/cA/fAPXgAHsAH/gAfAA8AB8AB4AD4AX6AP+AP/ANvwHt4/A/8AA=="
+    },
+    {
+      "digit": "2",
+      "dir": "ccw",
+      "raster": "25x15:/AH8/Af4/x+A/38AP+ABPoADfAAOuAAYcAFwYALA4ewDx/gHnvAP+N8PwAcMAHw="
+    },
+    {
+      "digit": "3",
+      "dir": "ccw",
+      "raster": "25x15:AOB//Of/+f//+/+P//kBOMABYAABwAACgAEEAAMAGO4D+P4H8OcP4I8PwAcMAAM="
+    },
+    {
+      "digit": "7",
+      "dir": "ccw",
+      "raster": "25x15:fwAA/gMAMB4AQPgAgOAHgAF/gAP8/wfg/wcA/w8A8D0AAHgAAOABAOAfAMAEAAA="
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "14x27:/IeBs/8deAf8AX+AH+AF/AEP8AF+wA/4gR2QARrAATAADoAHYB5+/+d/8V/4F/gA"
+    },
+    {
+      "digit": "0",
+      "dir": "up",
+      "raster": "14x27:+AP/4fE4OA/eAXfAHXAH3AE3wA/QA/QAPUAP8AfcAXfAHXAH3IPn4Hg8/AfvAQ4A"
+    },
+    {
+      "digit": "8",
+      "dir": "ccw",
+      "raster": "26x14:AMB/8M//9///3/8H8AcfgA8wADzAAPAAA8ADDAA/eAD+/wec//9//PH/AIB/AA=="
+    },
+    {
+      "digit": "3",
+      "dir": "ccw",
+      "raster": "26x14:AOB/+M//8///3/8PYAceAA8wADzAAPAAA8ADAAAPADC+D+CfP4B//AD+wAPgAA=="
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "14x25:+I+DJ8A/8A/8A/1AH/AAPAAP4AEcwAMYgAMwAAbAADAADoAP4P+f/4d/wR8="
+    },
+    {
+      "digit": "9",
+      "dir": "ccw",
+      "raster": "25x14:4P8H+P8/+P//8MHzdwAGLgAYeAAg4ABAgAHAAAfAcH7w8ff/4cf/wQf/AAA="
+    },
+    {
+      "digit": "2",
+      "dir": "ccw",
+      "raster": "25x14:+AH8/AfA/x+Af3wAH+ABPgADfAAM+AAYcAFg4AKA4MwBw9gHnOAP8IcPgD8="
+    },
+    {
+      "digit": "5",
+      "dir": "ccw",
+      "raster": "25x14:APg/APj/BPj/G3iANzAAeCAA8EEAwIMAgAcBAA8CGB8MePow8Pb/4Af4wQc="
+    },
+    {
+      "digit": "0",
+      "dir": "ccw",
+      "raster": "25x14:4P8P8P9/+P//+wHgNwAAOAAAcAAAwAAAgAEAgA8AwP0D+PP//4P//wP4fwA="
+    },
+    {
+      "digit": "9",
+      "dir": "up",
+      "raster": "14x25:+APH4+AceAfcAX/AH/AH/AF/wB/wDryDz/vD8wAcAOfAfXgfzoNjcDgO/AA="
+    },
+    {
+      "digit": "0",
+      "dir": "up",
+      "raster": "14x25:+AOHweAYMAbcAXfAHXAD3AA1QA/QA/QAPUAPcAfcAXfAHXAGjIPDYHAc8AE="
+    },
+    {
+      "digit": "8",
+      "dir": "ccw",
+      "raster": "25x14:APA//PP//e//+38AHGAAMIAAYAABwAACgAEGAA8fAP/vgPPf/8cP/wMA8AE="
+    },
+    {
+      "digit": "5",
+      "dir": "up",
+      "raster": "14x25:/of/4AMIAANAABAAxAOdw4ARwARwABwAB0AB0AD0AX3AHXAH3AAjYDge+AA="
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "14x25:/IeD4+AYMAaMAWPAODgODseDPzg4B9wBd4AdoAfoAXqAHqAH2AFnwDg48AM="
+    },
+    {
+      "digit": "7",
+      "dir": "ccw",
+      "raster": "25x14:/wAAGAMAIBwAQHAAwMADwAH+wAH4/wOA/wcAAA4AADwAAHAAAPAPACAAAAA="
+    },
+    {
+      "digit": "3",
+      "dir": "up",
+      "raster": "14x24:/I+BM+AccAfcAXfAATgADsADPgAcAA4AB8ABYAD4AX6AH+AH3ABnwPA/"
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "24x14:APAfPvg/P/x/PQzACQaAAQKAAQKAAQKAAwKADwbg/hh8+P8/4P8fAPwD"
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "14x24:/I8BM8AdcAf4AXqAAnAAHIAD8AAOwAAMwAEYAALAABAABoAfcP4X/wU/"
+    },
+    {
+      "digit": "3",
+      "dir": "ccw",
+      "raster": "24x14:AMA//vF///vxnx+AAQ6AAQSAAQSAAQSAAQCAAQCAeQDeewB+fgA+MAAM"
+    },
+    {
+      "digit": "6",
+      "dir": "up",
+      "raster": "13x25:8IeDMTgHZ+AO3AE4AANgfmycB3fAD/gAH+ADfIAf8AN+wB+cg8Ec8AA="
+    },
+    {
+      "digit": "7",
+      "dir": "up",
+      "raster": "13x25:P/Af/ufBHwADYAAEQAAMwAAMwAEYgAEwAAdgAA7AATgAB+AAHIADcAA="
+    },
+    {
+      "digit": "3",
+      "dir": "up",
+      "raster": "13x25:/GfABbgDf2AP7IEFcAAO8IAHgAPgADgAB+AA9IAe0AN+wAP4gHM4+AE="
+    },
+    {
+      "digit": "9",
+      "dir": "up",
+      "raster": "13x24:+MPBGLgDf8AH+AAfoAN0gB7QA2pgGS5+B+AAHIAb8Af34B6OwPAP"
+    },
+    {
+      "digit": "0",
+      "dir": "up",
+      "raster": "13x24:+IPBOBgDd8AP+AE/4AN8gA/wAT7AB/gAH+AH/IAf8ANu4BwMg8Ef"
+    },
+    {
+      "digit": "1",
+      "dir": "up",
+      "raster": "12x27:gAAM4AAP+MAP/qAP+IAP+IAP+IAP+IAP+IAP+IAP+IAP+MH/OIAH/wM="
+    },
+    {
+      "digit": "1",
+      "dir": "up",
+      "raster": "12x26:oAAP+MAP+oAP+IAP+IAP+IAP+IAP+IAP+IAP+IAP+IAP+NAe/8P/"
+    },
+    {
+      "digit": "1",
+      "dir": "up",
+      "raster": "12x24:YAAGeMAHcgAHcAAHcAAHcAAHcAAHcAAHcAAHcAAHcAAH8PD/"
+    },
+    {
+      "digit": "1",
+      "dir": "ccw",
+      "raster": "26x11:AAAAAQAADAAA+P////////v//+///z////8YAADDAAAMAgAg"
+    },
+    {
+      "digit": "1",
+      "dir": "up",
+      "raster": "11x25:YIADHvjgBz3gAQ94wAMe8IAHPOABD3jAAx7wgAc84AEf/wc="
+    },
+    { "digit": "1", "dir": "up", "raster": "10x26:MMCAAw8++IADDjjggAMOOOCAAw444IADDjjggAMf//8P" },
+    { "digit": "1", "dir": "ccw", "raster": "25x10:AAAAAQAAAgAABvj//4//3///PwMAcAwAgBAAAAEAAAI=" },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "13x25:/EfABfADfsAP6AEF4AAcwAM8wAMeYAADIAACYAAEwAD4APN/HA7/wQ8="
+    },
+    {
+      "digit": "0",
+      "dir": "ccw",
+      "raster": "25x13:4P8f8P//+AP4OwAANgAAOAAAYAAAwAAAgAEAgA8A4Pn//+Mf/AH//wA="
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "13x24:/MfBPbgDf2AP7IF9cA7O4/AfB3fAD/gAH6ADdIAO0AF+wA/4geM/"
+    },
+    {
+      "digit": "4",
+      "dir": "down",
+      "raster": "16x25:/gPwAHAAcABwAHAA//9wQHBgcCBwMHAQcAhwDHAEcAZwAnADcAHwAPAAcABwADAAEAA="
+    },
+    {
+      "digit": "4",
+      "dir": "up",
+      "raster": "16x24:AAYABgAHgAeAB8AHQAcgBzAHEAcYBwgHBAcGBwIHAwcBB///AAcABwAHAAeAB+A/"
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "24x16:AAACAACCAACCAACC/////////v//OADiYACCgAGCAAcCAAwCADACAOACAIADAAAC"
+    },
+    {
+      "digit": "4",
+      "dir": "cw",
+      "raster": "25x15:wAEAgAYAADEAAMIBAAQOIAgwQBCAgSEADv//P/7//w0B/w8CABAEAAAIAAAQAAA="
+    },
+    {
+      "digit": "2",
+      "dir": "down",
+      "raster": "14x25:fuB/+D8H/AFQAAQAASAADMABHIABOAAH4AAcAAfAATfAHXAH3AFkwDAc8AE="
+    },
+    {
+      "digit": "7",
+      "dir": "down",
+      "raster": "14x25:wAFwABwAB8ABcAAMAAPgABgABsABOAAGwAAQAAbAABgABoAf8Pwfzga/ASc="
+    },
+    {
+      "digit": "3",
+      "dir": "down",
+      "raster": "14x25:+IcDc4AdYAf8AD9ADWAHwAFwADgAHAAOwA84AA7AA3fAH/AHnAPkgHg48AE="
+    },
+    {
+      "digit": "5",
+      "dir": "down",
+      "raster": "14x25:8AcH44AdYAf8AT9ADWADwABwABwAB7ABzIDxeOATAAQAAWAACOADh/A//g8="
+    },
+    {
+      "digit": "5",
+      "dir": "cw",
+      "raster": "25x14:fPAH/oD55wGCDQAEGwAYNgAgbABA2ACAoAGAQAeAgf/wA+b/AYj/AQB4AAA="
+    },
+    {
+      "digit": "3",
+      "dir": "cw",
+      "raster": "25x14:fAA+/gC85AF4CwAAFAAAOAAEYAAIwAAQQAFwwALwwz18//t//MN/8AEeAAA="
+    },
+    {
+      "digit": "2",
+      "dir": "cw",
+      "raster": "25x14:/wA+EAO8IQx4QhAAxEAA0IEB4AECwAMMgAcwAA/gAB2AxzsA/ucA+AMHwAE="
+    },
+    {
+      "digit": "6",
+      "dir": "up",
+      "raster": "14x24:+A8GwuA4eA7egXMAHAAHwPywcRwwB9wBN8AN4AP4AX6AHXAPnAPDceAP"
+    },
+    {
+      "digit": "7",
+      "dir": "up",
+      "raster": "14x24:PfA/fJ4OvAFQABQAASAADIABMAAOgAEwAA6AA2AAHAAHwAFwABwAB8AB"
+    },
+    {
+      "digit": "2",
+      "dir": "ccw",
+      "raster": "24x14:/gN+/wPgnwfgAQ7gAQzgARjgARDgATBwASAwAUAwecAQe4ARfgA+AADw"
+    },
+    {
+      "digit": "8",
+      "dir": "down",
+      "raster": "14x24:/s8Bc8AdcAf4AD6AD+AD+AF/wB1wDg7+4XE4OA7eAXfAHXAPnIPj4PAf"
+    },
+    {
+      "digit": "8",
+      "dir": "cw",
+      "raster": "24x14:/A8e/59/H97/AfDxAWCAASCAASCAASCAAWCAAfDhD/7//59//A8f8AMA"
+    },
+    {
+      "digit": "5",
+      "dir": "down",
+      "raster": "14x24:/A8DZgAdcAf8AT/ADQADwABwABwAB7ADzsHhXOARAAQAAWAACPiD//g/"
+    },
+    {
+      "digit": "3",
+      "dir": "ccw",
+      "raster": "25x13:/OF//Of//e8BO/gAHOAAMIAAYAABwAACgAEAAOcAOOkDePIH8IMH4AM="
+    },
+    {
+      "digit": "5",
+      "dir": "ccw",
+      "raster": "25x13:APgfAvj/DDjgGxgANhAA+CAA4EEAwIMAgAcBAA8CAB0MePI38APw4AM="
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "25x13:GPAffPD/9HDAy3EAFmAAOEAAYIAAwAEBgAcGgPw4wPH//4P//wH4/wA="
+    },
+    {
+      "digit": "6",
+      "dir": "cw",
+      "raster": "25x13:+P8H+P8//HH+OIDBEwAELAAYUAAgwABggAFgAAfAeP/48OL/4AN/gAE="
+    },
+    {
+      "digit": "7",
+      "dir": "cw",
+      "raster": "25x13:AAD+AQDAAQCABwAA+w8A/n8A3P8DGMAPMAAwMADAIAAAwwAAOAMAwB8="
+    },
+    {
+      "digit": "2",
+      "dir": "ccw",
+      "raster": "25x13:/AN8/A/Afz6ADXAAG4ABNgACfAAMuAAQMAFAYAKAYOgBRvADuIEHwB8="
+    },
+    {
+      "digit": "7",
+      "dir": "down",
+      "raster": "13x25:wAE4AAfgABzAATgAB+AADMAAGIABGAADMAACIAAGwAD4g+d/+A+8ABA="
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "13x25:/MPAHbADfsAH+AAf4AP8gB/wA2bgOIb/cXAG7sAduAN34Aycg3M4+AE="
+    },
+    {
+      "digit": "5",
+      "dir": "up",
+      "raster": "13x24:/sc/CAABIAAGQACIB43j4AywAAbAATgAB+AA/IAf8AM+4AKcwOEf"
+    },
+    {
+      "digit": "3",
+      "dir": "down",
+      "raster": "13x24:/u8AHeADfsAH+AAfAAfgABwAA8AA8IEHcAAG4IAf8AN+wB2QA+M/"
+    },
+    {
+      "digit": "2",
+      "dir": "down",
+      "raster": "13x24:f/A/ju+AHwADMAACQAAE4AAHOIADHMABOAAHYIAP8AF+wA+QAeM/"
+    },
+    {
+      "digit": "3",
+      "dir": "cw",
+      "raster": "24x13:fgA+ewBeeQCOAQCAAQCAASCAASCAASCAAfDAA/z//9///oc//AMA"
+    },
+    { "digit": "1", "dir": "down", "raster": "10x25://OAAw444IADDjjggAMOOOCAAw444IADTvjggQMGCAA=" },
+    { "digit": "1", "dir": "cw", "raster": "25x10:AQAIAgAwBABA+P//8///7////wAAgAAAAAEAAAIAAAA=" },
+    { "digit": "1", "dir": "ccw", "raster": "24x10:AACAAACAAADA/////////v//CACAGACAEACAAACA" },
+    { "digit": "1", "dir": "up", "raster": "9x24:MHDw8LEDBw4cOHDgwIEDBw4cOHDgwIEDB4//" },
+    {
+      "digit": "5",
+      "dir": "cw",
+      "raster": "24x14:fvAHe2D8ecDgAYDgAYDhAQDhAQDhAYDBAcDAA+DAH3yA/D+A+B8AwAMA"
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "18x28:8H8gAEcAnAfwPoD7AM4BOADwAMABgAcADwAPAA8ABwAHAAYADAAQAEAAoAGA/gCb/z/434F/GACAAwA4AIAB"
+    },
+    {
+      "digit": "5",
+      "dir": "cw",
+      "raster": "25x18:+AAA+IMA2AcHEAc8EADIIQAgXgBA8ACA4AEA4QMAwwYAgh8ABPcADM4PDJz/Dzj8DzDgB2AAAMAA"
+    },
+    {
+      "digit": "8",
+      "dir": "cw",
+      "raster": "25x19:+AcA+DcA+P8AMPABMIDzIwD8XwD4/wBg8AFgwANAAAeAABwAAXwAA+gPD5D/PzD+9z/g438AAH8AADgA"
+    },
+    {
+      "digit": "4",
+      "dir": "cw",
+      "raster": "25x19:wAEAgAYAABkAAMIAAAQDAAgMQBBggCCAAUEADIYAMPz///j///f//38IAEAQAIAgAABAAACAAAAAAQAA"
+    },
+    {
+      "digit": "4",
+      "dir": "down",
+      "raster": "19x25:/A8ADwA4AMABAA4AcAD8/x8cwOAAAwcIOCDAgQEOBnAQgEMAHAPgDAAnALgAwAcAHgBwAIABAAwAIAAA"
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "25x19:AAACAAAEAAAIBAAQDAAg+P//////X/7//xgAwmEABAMDCAQMEAhwIACAQQAAhgAAOAEAwAIAAAcAAAwA"
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "24x19:AAABAAABAACBAACBAACB////////BgCB+P//MACBYACBgAGBAAMBAA4BABgBADABAMABAIABAAAB"
+    },
+    {
+      "digit": "4",
+      "dir": "cw",
+      "raster": "25x18:AAwAADgAAFgAABABQCAEgEAYgMFgAIOAAR4BAt4DCPx7IPj/zxD4/yMQ/w8Q4D8gAHxAAICBAAAA"
+    },
+    {
+      "digit": "7",
+      "dir": "cw",
+      "raster": "26x17:AAB8HACA/wMAxj8AOPwB4IEPgAd4AB7AAzwADnAAcOAAgIEBAAwCACAEAIARAADMAADAAgAAPgA="
+    },
+    {
+      "digit": "9",
+      "dir": "cw",
+      "raster": "24x18:fAAAfgAAe/APefgfAfw/AQZ4AQLwAQPAAQHAAwGABwGAHgOAPALA/AdA8B9w4P8vgP8fAPgP"
+    },
+    {
+      "digit": "6",
+      "dir": "cw",
+      "raster": "24x18:+B8A/P8A/v8DBvgPA7AfAWA+AUB4AUBwAUDAAUDAA0DAB2CAHzCA/h/A/B9P8Ad/AAAvAAAe"
+    },
+    {
+      "digit": "3",
+      "dir": "up",
+      "raster": "16x25:+B8GOAN4B3APcA9wD3AAeAB4AD7ADwAcADAAcADwAOAA4AfgD+AP4AfgA/AGcDw84Ac="
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "16x25:+B8GcAPwB+AP4A/gD+AA4ADwAHgAPAAPgAPgADgADAAGAAMAAYABgD+A8f/h/4FhAT4="
+    },
+    {
+      "digit": "9",
+      "dir": "ccw",
+      "raster": "25x16:+P8D+P8f+P//8IDhcwACJwAIWAAQoAAgwAFAAAOAAAYAARwAw+2Aw8v/hx//Bw/4AwA="
+    },
+    {
+      "digit": "2",
+      "dir": "cw",
+      "raster": "25x16:PwA+kAH8IAZ4QxhwxCAAiIEAsAEBwAMGgAcIAA8wAB7AAD6AA3QADu4A/N8B8B8fwB8="
+    },
+    {
+      "digit": "3",
+      "dir": "down",
+      "raster": "16x25:+B8OYA/AB+AH8AfwB/AHAAcABwAOAAwAOADwA3wAHgAeAA7gDvAO8A7gHsAcYHw84Ac="
+    },
+    {
+      "digit": "3",
+      "dir": "ccw",
+      "raster": "25x16:AOA//OP/+O//+98Bd/AAKMABcAABwAACgAEEAAMIAAYAAA4AABQH4EgPwJsfgB8+AB8="
+    },
+    {
+      "digit": "8",
+      "dir": "ccw",
+      "raster": "25x16:APA//PP/+O//+/8Ad/AAKMAAcAABwAACgAEEAAMIAAYYAD58APT/Ac5//x9//h8A8B8="
+    },
+    {
+      "digit": "0",
+      "dir": "up",
+      "raster": "16x25:8A8cGBw4DnAPcAdwB/AH4AfgB+AH4AfgB+AH4AfgB+AH4AfgB3APcA5wHDgcGHgOwAM="
+    },
+    {
+      "digit": "5",
+      "dir": "up",
+      "raster": "16x25:/D/+D/4BAgACAAIAAwABAP0fBzgDcAHwAOAA4ADgAOAA4A/gD+AP4AfwA3AGODwe4AM="
+    },
+    {
+      "digit": "9",
+      "dir": "up",
+      "raster": "16x25:8A8cOA54D3AH8AfwB+AH4AfgB+AH4A/wDvAc+PDnAOAA4ADwDnAecB44DjgGHhwH8AA="
+    },
+    {
+      "digit": "2",
+      "dir": "ccw",
+      "raster": "25x16:/AF8/AfA+R+APzgAG+AANoABbAAG2AAIcAEw4AJAwASAwQkAghEHDEEPMIIfwAQ+AP8="
+    },
+    {
+      "digit": "0",
+      "dir": "ccw",
+      "raster": "24x16:8P8H+P8f/v9/HwB8AwDgAQCAAQCAAQCAAQCAAQCAAQCABwDgPwB+/P8/+P8fwP8D"
+    },
+    {
+      "digit": "5",
+      "dir": "ccw",
+      "raster": "24x16:APAPAPw/Af5/AQ5wAwPAAwGAgwGAgwCAhwCAhwCAhwGABwGABwGOBwNffgZ9wA8+"
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "16x24:/D8eeA54DnAOcA5wDnAOeB54PDz4Hw54D/AH4AfgB+AH4AfgB+AH4AfgD3AOcPgf"
+    },
+    {
+      "digit": "3",
+      "dir": "cw",
+      "raster": "24x16:fAAefgB/ewBfMQDOAQCAAQCAAQCAASCAASCAASCAAXCAAfDAA9z//8///s9//AMA"
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "24x16:APAfPvg/P/x/PR5wHQbAAQKAAQKAAQKAAQKAAQKAAwKADwTgfhx4/P9/8P8/wP8P"
+    },
+    {
+      "digit": "2",
+      "dir": "down",
+      "raster": "16x24:/oH/h/+fAfgBgAGAAMAAYAAwABwAB+ABeAA8AB4ADwAHYAewB/AH8AfgDsAOYPgf"
+    },
+    {
+      "digit": "5",
+      "dir": "down",
+      "raster": "16x24:+D8cYA7ADuAH8AfwB+AHAAcABwAHAAcADoAOwBzg8J8AgABAAEAAQABAgH/wf/w/"
+    },
+    {
+      "digit": "7",
+      "dir": "ccw",
+      "raster": "24x16:fwAAxAAAiAMACAcACA4ADBwABvgABvD/B8CHB4D/BwD8BwAABwAABwAADgAAfwAA"
+    },
+    {
+      "digit": "7",
+      "dir": "cw",
+      "raster": "24x16:AAD/AABwAADgAADgAADgPwDg/wDg/wNg4A9wAB8wADgwAHAQAOAQAMARAAAzAAD+"
+    },
+    {
+      "digit": "8",
+      "dir": "ccw",
+      "raster": "24x16:/AcA/p8//99/B9j/AfDgAWCAASCAASCAASCAASCAAWCAAfDgA9j//99//p9//A8A"
+    },
+    {
+      "digit": "3",
+      "dir": "cw",
+      "raster": "25x19:+AEA2AMAmAcAEAfAMQDAJwCAVwAA7gAAgAEgAANAAAaAAByAAfyAA+j/D5jvOzD+8T/g4H8AAHcAADAA"
+    },
+    {
+      "digit": "4",
+      "dir": "up",
+      "raster": "18x24:ABgAYADAAYAHAB8AdADIATAHQByAcADDAQYHDBwQcGDAwQAH//8DcADAAQAHABwAeADgA/A/"
+    },
+    {
+      "digit": "5",
+      "dir": "cw",
+      "raster": "25x16:fPAD/MD86AGDjwMEGwAINgAQfAAguABAcAGAwAIAgQUAAhsABvYAB8j/DxD/DwD4BwA="
+    },
+    {
+      "digit": "7",
+      "dir": "down",
+      "raster": "16x24:AAcABwAHAAcAB4AHgAOAA8ABwAHAAOAAcAA4ABwADAAGgAOAAYABgP/A4/+B/wG+"
+    },
+    {
+      "digit": "7",
+      "dir": "up",
+      "raster": "16x24:/YD/wf/HA74BgAGAAUAAYAAwABgAHAAOAAcAA4ADwAPAAcAB4AHgAOAA4ADgAOAA"
+    },
+    {
+      "digit": "3",
+      "dir": "ccw",
+      "raster": "25x14:AMA//OP//e//+98BN/AAOMAAYAABwAACgAEAAAMAAOcBeNoD8OYH4AcPwAM="
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "25x14:APAffPB//PD/6XEAFmAAOEAAYIAAwAABgAMGgB8YwPnj8MP//wP+/wGAfwA="
+    },
+    {
+      "digit": "3",
+      "dir": "up",
+      "raster": "14x25:/IeBM+AccA/cA1fAGXAADsADPgAcAA4AB8ABcAD4Af6AP+AH2AAnwDk4+AM="
+    },
+    {
+      "digit": "7",
+      "dir": "up",
+      "raster": "14x25:PfA//J8P/gFQABQAASAADIABMAAOgAEwAAyAA+AAHAAHwAFwABwAB8ABcAA="
+    },
+    {
+      "digit": "9",
+      "dir": "up",
+      "raster": "13x25:+IPhGLgDf8AH+AAfoAN0gB7QA2pgHSzvB+cAHIAb8Af34B6OwDAc/AA="
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "13x25:/MfBPbgDd+AO3IF7cA7O4/AfB3fAD/gAH+ADfIAP8AF+wA/4gXM4+AE="
+    },
+    {
+      "digit": "2",
+      "dir": "down",
+      "raster": "13x25:fvAf/sfAHwADIAAGQAAMwAAGcIADGIADOAAH4IAP8AE/4AewAXIw+AE="
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "14x25:/I8BM8AdcAf4AXqAAnAAHIAD8AAO4AAMwAEYAALAABAABoAfcP4X/wUjgQ8="
+    },
+    {
+      "digit": "3",
+      "dir": "down",
+      "raster": "13x25:/MOAHaADfsAH+AAfAAfgABwAA8AAcAA/cAAG4IAf+AN/wA2QA+M48AE="
+    },
+    {
+      "digit": "0",
+      "dir": "up",
+      "raster": "14x24:+AOD4eAYMAfcAXfAHXAH2AF2gB/gB/gBfoAdYAfYAXfAHXAGjIPDYOAP"
+    },
+    {
+      "digit": "5",
+      "dir": "up",
+      "raster": "14x24:/of/4AMIAANAABAAxAOdw4ARwARwABwAB0AB0AD0AX3AHXAHXIAzYPAP"
+    },
+    {
+      "digit": "0",
+      "dir": "ccw",
+      "raster": "25x14:8P8P+P9/+AP8OQAAFwAAOAAAYAAAwAAAgAEAgA8A4Pn//+MP/AH//wCADwA="
+    },
+    {
+      "digit": "0",
+      "dir": "up",
+      "raster": "13x25:+IPBOBgDd8AP+AE/4AN8gA7QATpAB+gAHeAH/IAf8ANu4BwMg8Ec8AA="
+    },
+    {
+      "digit": "7",
+      "dir": "down",
+      "raster": "14x24:wAFwABwAB8ABMAAMgAPgABgAB8AAGAAGwAAYAANgABgABsB/+Pwf/Aae"
+    },
+    {
+      "digit": "5",
+      "dir": "cw",
+      "raster": "25x13:fPAH/oD55wGCDQAEGwAYNgAgbABA0ADAYAGAwB6Agfn/A+L/AQD/AAA="
+    },
+    {
+      "digit": "8",
+      "dir": "cw",
+      "raster": "25x13:/A8e/j//HHj/CwAHFgAGOAAEYAAIwAAQgAFggAfgw/1///P//IN/AAA="
+    },
+    {
+      "digit": "3",
+      "dir": "ccw",
+      "raster": "24x13:/OF///t//z/gAw+AAQaAAQSAAQSAAQSAAQCAcQCOewDffgB/fAAe"
+    },
+    {
+      "digit": "9",
+      "dir": "up",
+      "raster": "14x24:+AODYeAccAfcAXeAH+AH+AF+gB/wBjzHjp8BYAAcAOfAOTAOjoMhMPAH"
+    },
+    {
+      "digit": "8",
+      "dir": "down",
+      "raster": "14x25:+IeDc8AdcAf8AD6AD+AD+AF/wB1wDg7HwX84OA7OA3fAHXAHnIPn4Hg88AE="
+    },
+    {
+      "digit": "6",
+      "dir": "cw",
+      "raster": "24x14:+P8H/P8ff5w/DzB4AWDAAcDAAYCAAcCAAWCAA2C8Pz78/B98+A8YwAEA"
+    },
+    {
+      "digit": "2",
+      "dir": "down",
+      "raster": "14x24:f+B/ODwH+AFQAAQAASAADMABHIABOAAH8AAcAAfAADfAH/AH3AHkwPAf"
+    },
+    {
+      "digit": "8",
+      "dir": "down",
+      "raster": "13x24:/u+AH/ADfoAH8AAewAP4gB/wA+bg8I/Dc3AO7oAdsAN2wBycg+E/"
+    },
+    {
+      "digit": "8",
+      "dir": "ccw",
+      "raster": "25x13:APB//Pf//f/AO3wAHGAAMIAAYAABwAACgAEGgA8fgP3v/3PMw4MH/wM="
+    },
+    {
+      "digit": "8",
+      "dir": "cw",
+      "raster": "25x14:/A8e/j//fHj/C4APFwAGOAAEYAAIwAAQgAFggAPgwz34//v//MP/8AF+AAA="
+    },
+    { "digit": "1", "dir": "up", "raster": "9x25:MHDw8LEDBw4cOHDgwIEDBw4cOHDgwIEDB443/AE=" },
+    {
+      "digit": "3",
+      "dir": "down",
+      "raster": "14x24:/s8BdgAdcAf8AD/ADQAHwAFwADgAHAA+4AE4AA7AAX/AH/APnAPkwfAf"
+    },
+    {
+      "digit": "5",
+      "dir": "up",
+      "raster": "13x25:/kc4+AEBIAAGQAAIAP3j4AywAAbAATgAB+AA/IAf8AM+4AKcgGEc8AA="
+    },
+    {
+      "digit": "3",
+      "dir": "cw",
+      "raster": "25x13:fgA+9gC8xAEwCgAAFAAAMAAEYAAIwAAwwAHwgAe4//1///M//IE/AAA="
+    },
+    {
+      "digit": "3",
+      "dir": "up",
+      "raster": "13x24:/m/ABbgDfsAP+AEH8AAP8IAPgAPgADgAB+AA+AAf4AN8wAeYgeM/"
+    },
+    {
+      "digit": "6",
+      "dir": "up",
+      "raster": "13x24:+IeDOTgDZ+AO3AEYAANgfzycA3fgBvgAH+ADfIAP8AN+4Bycw8Ef"
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "24x13:GPAfP/h/PRx4GQbAAQKAAQKAAQKAAQKAAwbAPwzg/P9/8P8/gP8P"
+    },
+    {
+      "digit": "5",
+      "dir": "ccw",
+      "raster": "24x13:APgfAf4/AR58AwPAAwGAgwCAgwCAgwCAgwGAAwGAAwPe/gZ+gA8e"
+    },
+    {
+      "digit": "2",
+      "dir": "up",
+      "raster": "14x26:/If+c+AdcAf8AX/AHvADPIAH8AE+4Ad8wAZ4AA7AATAABoAP4P/f/8V/4V/wAw=="
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "14x24:/o+D4+A8cAfcAXfAOXgOjsfDPzg4B9wBd8AN4AP4AD6AH+AH3AHn4PAf"
+    },
+    {
+      "digit": "8",
+      "dir": "ccw",
+      "raster": "24x14:ePA///t//3/4jw/AAQaAAQSAAQSAAQSAAQaAhw/A/3/w//t/+PA/AIAP"
+    },
+    {
+      "digit": "2",
+      "dir": "cw",
+      "raster": "25x13:fwA+EAO8IAx4YxAA5EAA0IAB4AEC4AMMQAUwgArggBWAxzsA/uMD+AM="
+    },
+    {
+      "digit": "7",
+      "dir": "cw",
+      "raster": "24x13:AAD+AABwAADgAADgfwDg/wHg/wdwgA8wADwwAHAQAMAQAIAzAAD8"
+    },
+    {
+      "digit": "5",
+      "dir": "down",
+      "raster": "13x24:/I8BG8ADfsAP+AAfAANgAByAA3AAHTADx7ngGQABIAAEgMAf/vE/"
+    },
+    {
+      "digit": "7",
+      "dir": "cw",
+      "raster": "25x14:AAD+AQDAAQCABwAA+w8A9n8A/P8DOMAPMAA4MADgIAAAQwAAnAEA4A8AAD4="
+    },
+    {
+      "digit": "2",
+      "dir": "cw",
+      "raster": "24x14:fwA/iAFfCAPeDAKABgaABgSABwyAAxiAAzCAA3DAA+DxB+B/H8A/IAAP"
+    },
+    {
+      "digit": "5",
+      "dir": "cw",
+      "raster": "24x13:fvAHe2D8ecDgAYDgAYDhAQDhAQDhAYDBAcDAA+DA/3+A/D+A8AcA"
+    },
+    {
+      "digit": "6",
+      "dir": "ccw",
+      "raster": "29x15:APAfwAf/D/zw/4/+x/8Tf3z4oocBUoQYQJ4QAYgTJoDRhw0c8ufxY/z/Pwf+//8A//8PAP9/AA=="
+    },
+    {
+      "digit": "4",
+      "dir": "ccw",
+      "raster": "26x17:AAAEAAAQCABgIACAwf////v////////////8///DDBgO7mAQYI5BAOYGAHAeAABnAADwAAAAAwA="
+    },
+    {
+      "digit": "8",
+      "dir": "up",
+      "raster": "14x26:/IfH4+E4eA6cA+fAOXgOnsfD//g/D94Bd8Ad8Af8AX/AH/AH/AF34Dk8/A98AA=="
+    },
+    {
+      "digit": "0",
+      "dir": "ccw",
+      "raster": "24x13:+P8P/v8/PwB8AwDgAQCAAQCAAQCAAQCAAwDAPwD8/v9/+P8fwP8D"
+    }
+  ]
+}
