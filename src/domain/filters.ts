@@ -4,7 +4,8 @@ import { DEFAULT_SORT, type SortSpec, sortApartments } from './sort';
 import { type Apartment, BALCONY_DIRECTIONS, type BalconyDirection, type Dataset } from './types';
 
 export type CategoryFilter = 'all' | 'target' | 'free';
-export type FlagFilter = 'garden' | 'pent' | 'top';
+/** `starred`: only apartments in My List (marked with the star). */
+export type FlagFilter = 'garden' | 'pent' | 'top' | 'starred';
 /** 3 = fewer than 4 rooms, 6 = six or more; the others match the exact number of rooms. */
 export type RoomsFilter = 3 | 4 | 4.5 | 5 | 5.5 | 6;
 
@@ -17,7 +18,9 @@ export function matchesRooms(a: Apartment, r: RoomsFilter): boolean {
   return a.rooms === r;
 }
 /** Flags offered in the panel; garden / pent still filter (golden master) but have no chip. */
-export const FLAG_FILTERS: readonly FlagFilter[] = ['top'];
+export const FLAG_FILTERS: readonly FlagFilter[] = ['top', 'starred'];
+
+const NO_IDS: ReadonlySet<string> = new Set();
 export const CATEGORY_FILTERS: readonly CategoryFilter[] = ['all', 'target', 'free'];
 /** Storage levels offered in the filter (values match `StorageUnit.floor`). */
 export const STORAGE_FILTERS = ['קרקע', '-1', '-2'] as const;
@@ -67,9 +70,15 @@ export const DEFAULT_FILTERS: Filters = Object.freeze({
 
 /**
  * True when the apartment passes every active filter (sort is ignored). `notes` is needed only
- * for note filters (without it every note is unchecked).
+ * for note filters (without it every note is unchecked), `starred` (the My List ids) only for the
+ * `starred` flag.
  */
-export function matches(a: Apartment, f: Filters, notes: NotesSnapshot = EMPTY_NOTES): boolean {
+export function matches(
+  a: Apartment,
+  f: Filters,
+  notes: NotesSnapshot = EMPTY_NOTES,
+  starred: ReadonlySet<string> = NO_IDS,
+): boolean {
   if (f.budgetMin && (a.price == null || a.price < f.budgetMin * 1000)) return false;
   if (f.budgetMax && (a.price == null || a.price > f.budgetMax * 1000)) return false;
   if (f.rooms.length && !f.rooms.some((r) => matchesRooms(a, r))) return false;
@@ -80,6 +89,7 @@ export function matches(a: Apartment, f: Filters, notes: NotesSnapshot = EMPTY_N
   if (f.flags.includes('garden') && a.kind !== 'G') return false;
   if (f.flags.includes('pent') && a.kind !== 'P') return false;
   if (f.flags.includes('top') && !a.isTopFloor) return false;
+  if (f.flags.includes('starred') && !starred.has(a.id)) return false;
   if (f.storageFloors.length && !f.storageFloors.includes(a.storage.floor)) return false;
   if (
     f.balconyDirections.length &&
@@ -97,9 +107,10 @@ export function applyFilters(
   dataset: Dataset,
   f: Filters,
   notes: NotesSnapshot = EMPTY_NOTES,
+  starred: ReadonlySet<string> = NO_IDS,
 ): Apartment[] {
   return sortApartments(
-    dataset.apartments.filter((a) => matches(a, f, notes)),
+    dataset.apartments.filter((a) => matches(a, f, notes, starred)),
     f.sort,
     dataset.buildings,
     notes,
@@ -141,10 +152,11 @@ export function countByBuilding(
   apartments: readonly Apartment[],
   f: Filters,
   notes: NotesSnapshot = EMPTY_NOTES,
+  starred: ReadonlySet<string> = NO_IDS,
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const a of apartments) {
-    if (matches(a, f, notes)) counts.set(a.building, (counts.get(a.building) ?? 0) + 1);
+    if (matches(a, f, notes, starred)) counts.set(a.building, (counts.get(a.building) ?? 0) + 1);
   }
   return counts;
 }

@@ -17,7 +17,7 @@ import { cx } from '@/shared/lib/cx';
 import { Button, IconButton } from '@/shared/ui/Button';
 import { ChipGroup } from '@/shared/ui/ChipGroup';
 import { useFiltersStore } from '@/store/filtersStore';
-import { useDataset } from '@/store/selectors';
+import { useDataset, useMyListIds, useNotesSnapshot } from '@/store/selectors';
 import { PLAN_MODES, type PlanMode, type PlanState } from './modes';
 import styles from './PlanBrowser.module.css';
 import { type Hotspot, PlanViewer } from './PlanViewer';
@@ -155,6 +155,8 @@ export function PlanBrowser({
 }: PlanBrowserProps) {
   const dataset = useDataset();
   const filters = useFiltersStore((s) => s.filters);
+  const notes = useNotesSnapshot();
+  const starred = useMyListIds();
   const m = floorPlanManifest;
   const sheets = useMemo(() => sheetsForBuilding(m, building), [m, building]);
   const resolved = apartment ? resolveSheet(m, apartment) : null;
@@ -194,11 +196,11 @@ export function PlanBrowser({
           a.price != null ? money(a.price) : he.common.notPublished,
         ),
         current: a.id === apartment?.id,
-        muted: !matches(a, filters),
+        muted: !matches(a, filters, notes, starred),
       });
     }
     return out.sort((p, q) => p.number - q.number);
-  }, [m, dataset, sheet, floor, apartment?.id, filters]);
+  }, [m, dataset, sheet, floor, apartment?.id, filters, notes, starred]);
 
   const go = (next: Partial<PlanState>) => onStateChange({ ...state, mode, ...next });
   const pickSheet = (s: PlanSheet) =>

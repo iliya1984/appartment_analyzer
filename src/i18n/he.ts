@@ -119,7 +119,12 @@ export const he = {
     category: 'סוג',
     categoryAll: 'הכול',
     flags: 'מאפיינים',
-    flagOptions: { garden: 'דירת גן', pent: 'פנטהאוז', top: 'קומה אחרונה בבניין' },
+    flagOptions: {
+      garden: 'דירת גן',
+      pent: 'פנטהאוז',
+      top: 'קומה אחרונה בבניין',
+      starred: 'מסומנות בכוכב',
+    },
     storage: 'קומת המחסן',
     storageOptions: { ground: 'קרקע', minus1: 'מינוס 1', minus2: 'מינוס 2' },
     balcony: 'כיוון מרפסת',

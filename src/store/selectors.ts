@@ -19,16 +19,21 @@ export function useFilteredApartments(): Apartment[] {
   const dataset = useDataset();
   const filters = useFiltersStore((s) => s.filters);
   const notes = useNotesStore((s) => s.snapshot);
-  return useMemo(() => applyFilters(dataset, filters, notes), [dataset, filters, notes]);
+  const starred = useMyListIds();
+  return useMemo(
+    () => applyFilters(dataset, filters, notes, starred),
+    [dataset, filters, notes, starred],
+  );
 }
 
 export function useMatchCountsByBuilding(): Map<string, number> {
   const dataset = useDataset();
   const filters = useFiltersStore((s) => s.filters);
   const notes = useNotesStore((s) => s.snapshot);
+  const starred = useMyListIds();
   return useMemo(
-    () => countByBuilding(dataset.apartments, filters, notes),
-    [dataset, filters, notes],
+    () => countByBuilding(dataset.apartments, filters, notes, starred),
+    [dataset, filters, notes, starred],
   );
 }
 
