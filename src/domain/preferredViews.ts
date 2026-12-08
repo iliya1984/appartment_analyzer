@@ -25,7 +25,7 @@ export interface PreferredView {
   typeQueryText: string;
 }
 
-const FLAGS: readonly FlagFilter[] = ['garden', 'pent', 'top'];
+const FLAGS: readonly FlagFilter[] = ['garden', 'pent', 'top', 'starred'];
 
 const roomsSchema = z
   .number()

@@ -12,7 +12,8 @@
  * default data/files/almogim_2181_air_directions_v.csv), and the ramp workbook
  * (ETL_RAMP, default data/files/almogim_ramp.xlsx) adds the read-only "מעל רמפה" notes. The sold
  * CSV (ETL_SOLD, default data/files/דירות_נמכרו.csv) resets every "נמכר" note to לא and marks
- * the apartments it lists as sold.
+ * the apartments it lists as sold. The parking CSV (ETL_PARKING, default
+ * data/files/parking/parking_info.csv) sets each apartment's spots and parking level.
  *
  * Exit code 0 on success, 1 on a validation or load error (the database is left unchanged).
  */
@@ -58,6 +59,8 @@ const airFile =
     : undefined;
 const rampFile = config.ramp && existsSync(config.ramp) ? resolve(config.ramp) : undefined;
 const soldFile = config.sold && existsSync(config.sold) ? resolve(config.sold) : undefined;
+const parkingFile =
+  config.parking && existsSync(config.parking) ? resolve(config.parking) : undefined;
 const started = performance.now();
 let target;
 
@@ -69,6 +72,7 @@ try {
     airFile,
     rampFile,
     soldFile,
+    parkingFile,
     target,
     dryRun: values['dry-run'],
     recreate: values.recreate,
@@ -122,6 +126,13 @@ try {
     const yes = sold.filter((r) => r.value === SOLD_VALUES.yes).length;
     console.log(
       `Sold      ${soldFile}: ${yes} sold, ${sold.length - yes} not sold (read-only notes)`,
+    );
+  }
+  if (parkingFile) {
+    const known = set.apartments.filter((a) => a.parking_1 != null).length;
+    const mixed = set.apartments.filter((a) => String(a.parking_floor ?? '').includes(',')).length;
+    console.log(
+      `Parking   ${parkingFile}: ${known} of ${set.apartments.length} apartments with spots (${mixed} on two levels)`,
     );
   }
   for (const w of set.warnings) console.log(`Warning   ${w}`);

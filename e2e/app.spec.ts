@@ -305,6 +305,34 @@ test.describe('floor plans', () => {
   });
 });
 
+test.describe('parking', () => {
+  test('the parking tab lists the spots and marks them on the parking sheet', async ({ page }) => {
+    await page.goto('/?apt=A1-1&tab=parking');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('tab', { name: 'חניות', selected: true })).toBeVisible();
+    // From fixtures/parking_info.csv: A1-1 has spots 46 + 47 on level -1 of plot 211.
+    await expect(dialog.getByText('46', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('47', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'הצגת החניון' }).click();
+    const sheet = dialog.getByRole('img', { name: /מגרש 211.*מסומנות: 46, 47/ });
+    await expect(sheet).toBeVisible();
+    await expect
+      .poll(() => sheet.evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 15_000 })
+      .toBeGreaterThan(1500);
+    await expect(dialog.getByTestId('parking-spot')).toHaveCount(2);
+    await expect(dialog.getByText('חניה 46')).toBeVisible();
+  });
+
+  test('spots on two levels switch the sheet', async ({ page }) => {
+    await page.goto('/?apt=B4-14&tab=parking');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'הצגת החניון' }).click();
+    await expect(dialog.getByRole('img', { name: /קומה .*-2.*מסומנות: 142/ })).toBeVisible();
+    await dialog.getByRole('radio', { name: /חניון .*-1/ }).click();
+    await expect(dialog.getByRole('img', { name: /קומה .*-1.*מסומנות: 143/ })).toBeVisible();
+  });
+});
+
 test.describe('my list', () => {
   test('stars, notes and order survive a reload', async ({ page }) => {
     await page.goto('/');
@@ -361,6 +389,7 @@ test.describe('layout and accessibility', () => {
     '/?apt=A1-1&tab=insights',
     '/?apt=A1-1&tab=building',
     '/?apt=A1-1&tab=plans',
+    '/?apt=A1-1&tab=parking',
     '/?apt=A1-1&tab=plans&pmode=building',
     '/buildings/A1/plans?floor=9',
     '/?apt=D15-5&tab=schematic',

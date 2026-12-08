@@ -25,6 +25,11 @@ export const DEFAULT_RAMP = fileURLToPath(new URL('../files/almogim_ramp.xlsx', 
 /** Sold apartments (core/sold.mjs); skipped if missing. */
 export const DEFAULT_SOLD = fileURLToPath(new URL('../files/דירות_נמכרו.csv', import.meta.url));
 
+/** Parking spots of every apartment (core/parking.mjs); skipped if missing. */
+export const DEFAULT_PARKING = fileURLToPath(
+  new URL('../files/parking/parking_info.csv', import.meta.url),
+);
+
 /** @param {NodeJS.ProcessEnv} [env] */
 export function loadConfig(env = process.env) {
   if (env === process.env && existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
@@ -39,6 +44,8 @@ export function loadConfig(env = process.env) {
     ramp: env.ETL_RAMP ?? DEFAULT_RAMP,
     /** Empty ETL_SOLD turns the sold CSV off. */
     sold: env.ETL_SOLD ?? DEFAULT_SOLD,
+    /** Empty ETL_PARKING turns the parking CSV off. */
+    parking: env.ETL_PARKING ?? DEFAULT_PARKING,
     /** One block per adapter, passed to its factory as-is. */
     adapters: {
       mysql: {

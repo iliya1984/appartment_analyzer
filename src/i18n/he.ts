@@ -119,7 +119,12 @@ export const he = {
     category: 'סוג',
     categoryAll: 'הכול',
     flags: 'מאפיינים',
-    flagOptions: { garden: 'דירת גן', pent: 'פנטהאוז', top: 'קומה אחרונה בבניין' },
+    flagOptions: {
+      garden: 'דירת גן',
+      pent: 'פנטהאוז',
+      top: 'קומה אחרונה בבניין',
+      starred: 'מסומנות בכוכב',
+    },
     storage: 'קומת המחסן',
     storageOptions: { ground: 'קרקע', minus1: 'מינוס 1', minus2: 'מינוס 2' },
     balcony: 'כיוון מרפסת',
@@ -253,6 +258,7 @@ export const he = {
     tabs: {
       insights: 'תובנות',
       plans: 'תוכנית',
+      parking: 'חניות',
       building: 'הבניין והקומה',
       schematic: 'הדמיה תלת־ממדית',
       notes: 'הערות',
@@ -299,6 +305,30 @@ export const he = {
     noValue: 'ללא',
     tag: (label: string, value: string) => `${label}: ${value}`,
     exportWithoutNotes: 'ההערות לא נטענו, ולכן הקובץ נשמר בלי עמודות ההערות.',
+  },
+
+  parking: {
+    factsLabel: 'החניות של הדירה',
+    count: 'מספר חניות',
+    spot1: 'חניה 1',
+    spot2: 'חניה 2',
+    floor: 'קומת חניות',
+    none: '—',
+    noData: 'אין במאגר מספרי חניות לדירה זו.',
+    show: 'הצגת החניון',
+    hide: 'הסתרת החניון',
+    levelsLabel: 'קומת החניון',
+    level: (floor: string) => `חניון ${floor}`,
+    caption: (plot: number, floor: string) => `מגרש ${plot} · חניון ${floor}`,
+    imageAlt: (plot: number, floor: string, spots: string) =>
+      `תוכנית החניון, מגרש ${plot}, קומה ${floor}. החניות של הדירה מסומנות: ${spots}`,
+    viewerLabel: 'תוכנית החניון. גררו להזזה, גלגלת או צביטה לזום',
+    spot: (n: number) => `חניה ${n}`,
+    noSheet: 'אין תוכנית לחניון זה.',
+    notOnSheet: (spots: string) => `לא נמצא מיקום בתוכנית לחניות: ${spots}`,
+    loading: 'טוען את תוכנית החניון…',
+    loadFailed: 'לא ניתן לטעון את תוכנית החניון.',
+    disclaimer: 'סימון החניות לפי תוכניות השטחים המשותפים של היזם; להמחשה בלבד.',
   },
 
   plans: {

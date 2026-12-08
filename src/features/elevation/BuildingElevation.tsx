@@ -10,7 +10,7 @@ import { he } from '@/i18n/he';
 import { PlanIcon } from '@/shared/icons/PlanIcon';
 import { Legend, Swatch } from '@/shared/ui/Content';
 import { useFiltersStore } from '@/store/filtersStore';
-import { useDataset, useMyListIds } from '@/store/selectors';
+import { useDataset, useMyListIds, useNotesSnapshot } from '@/store/selectors';
 import styles from './BuildingElevation.module.css';
 import { UnitTile } from './UnitTile';
 
@@ -23,6 +23,7 @@ export function BuildingElevation({ onOpenApartment }: BuildingElevationProps) {
   const dataset = useDataset();
   const filters = useFiltersStore((s) => s.filters);
   const myList = useMyListIds();
+  const notes = useNotesSnapshot();
   const building = filters.buildings.length === 1 ? filters.buildings[0] : undefined;
   const stats = building ? dataset.buildingStats.get(building) : undefined;
 
@@ -90,7 +91,7 @@ export function BuildingElevation({ onOpenApartment }: BuildingElevationProps) {
               <UnitTile
                 key={a.id}
                 apartment={a}
-                matched={matches(a, filters)}
+                matched={matches(a, filters, notes, myList)}
                 inMyList={myList.has(a.id)}
                 onOpen={onOpenApartment}
               />

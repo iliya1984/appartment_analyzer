@@ -32,10 +32,12 @@ describe.runIf(enabled)('API on MySQL (aa_api user)', () => {
     const body = await res.json();
     expect(body.meta.lottery).toBe(config.lottery);
     expect(body.rows.length).toBeGreaterThan(0);
-    // The workbook columns + balcony direction + number of air directions.
-    expect(body.rows[0]).toHaveLength(17);
+    // The workbook columns + balcony direction + number of air directions + the two parking
+    // spots and their level.
+    expect(body.rows[0]).toHaveLength(20);
     expect(body.rows.some((r) => ['N', 'E', 'S', 'W'].includes(r[15]))).toBe(true);
     expect(body.rows.some((r) => typeof r[16] === 'number')).toBe(true);
+    expect(body.rows.some((r) => typeof r[17] === 'number' && /^-d/.test(r[19]))).toBe(true);
     expect((await app.request('/api/health')).status).toBe(200);
   });
 

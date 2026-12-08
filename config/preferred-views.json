@@ -16,8 +16,10 @@
       "filters": {
         "category": "target",
         "rooms": [5.5],
+        "floorMin": 2,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף פתוח", "נוף לים"],
           "air_directions": ["3", "2"]
@@ -36,8 +38,10 @@
       "filters": {
         "category": "target",
         "rooms": [5.5],
+        "floorMin": 2,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף רגיל"],
           "air_directions": ["3", "2"]
@@ -56,8 +60,10 @@
       "filters": {
         "category": "target",
         "rooms": [5],
+        "floorMin": 2,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף פתוח", "נוף לים"],
           "air_directions": ["3", "2"]
@@ -76,8 +82,10 @@
       "filters": {
         "category": "target",
         "rooms": [5],
+        "floorMin": 2,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף רגיל"],
           "air_directions": ["3", "2"]
@@ -96,8 +104,10 @@
       "filters": {
         "category": "target",
         "rooms": [4.5],
+        "floorMin": 3,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף פתוח", "נוף לים"],
           "air_directions": ["3", "2"]
@@ -116,8 +126,10 @@
       "filters": {
         "category": "target",
         "rooms": [4.5],
+        "floorMin": 3,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף רגיל"],
           "air_directions": ["3", "2"]
@@ -136,8 +148,10 @@
       "filters": {
         "category": "target",
         "rooms": [4],
+        "floorMin": 3,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף פתוח", "נוף לים"],
           "air_directions": ["3", "2"]
@@ -156,8 +170,10 @@
       "filters": {
         "category": "target",
         "rooms": [4],
+        "floorMin": 3,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף רגיל"],
           "air_directions": ["3", "2"]
@@ -176,8 +192,10 @@
       "filters": {
         "category": "target",
         "rooms": [3],
+        "floorMin": 3,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף פתוח", "נוף לים"],
           "air_directions": ["3", "2", "1"]
@@ -196,8 +214,10 @@
       "filters": {
         "category": "target",
         "rooms": [3],
+        "floorMin": 3,
         "notes": {
           "sold": ["לא"],
+          "above_ramp": ["לא"],
           "garbage_chute": ["__no"],
           "view_type": ["נוף רגיל"],
           "air_directions": ["3", "2", "1"]

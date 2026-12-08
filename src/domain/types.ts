@@ -2,10 +2,11 @@
  * One row of the contractor's price workbook ("דירות" sheet), in column order:
  * [building, plot, unitNo, planType, saleType, floor, rooms, area, outdoorArea, storageArea,
  *  parking, isTargetPrice (1|0), price | null, storageNo, storageFloor, balconyDirection?,
- *  airDirections?]
- * balconyDirection and airDirections come from the database (the ETL merges
- * data/files/balcony_directions.csv and almogim_2181_air_directions_v.csv); rows parsed from an
- * uploaded workbook have neither.
+ *  airDirections?, parking1?, parking2?, parkingFloor?]
+ * balconyDirection, airDirections and the parking spots come from the database (the ETL merges
+ * data/files/balcony_directions.csv, almogim_2181_air_directions_v.csv and
+ * parking/parking_info.csv); rows parsed from an uploaded workbook have none of them.
+ * parkingFloor is the level ("-1"), or one level per spot when they differ ("-2,-1").
  */
 export type RawRow = readonly [
   building: string,
@@ -25,7 +26,16 @@ export type RawRow = readonly [
   storageFloor: string,
   balconyDirection?: BalconyDirection | null | undefined,
   airDirections?: number | null | undefined,
+  parking1?: number | null | undefined,
+  parking2?: number | null | undefined,
+  parkingFloor?: string | null | undefined,
 ];
+
+/** One of an apartment's parking spots: its number on the parking sheet and its level (-1, -2). */
+export interface ParkingSpot {
+  number: number;
+  floor: number;
+}
 
 /** The balcony directions, in compass (clockwise) order. */
 export const BALCONY_DIRECTIONS = ['N', 'E', 'S', 'W'] as const;
@@ -97,6 +107,8 @@ export interface Apartment {
   balconyDirection: BalconyDirection | null;
   /** How many directions the apartment is open to (0–4); null when the database has none. */
   airDirections: number | null;
+  /** The apartment's parking spots, in order; empty when the database has none. */
+  parkingSpots: ParkingSpot[];
   isTopFloor: boolean;
   isBottomFloor: boolean;
   comparison: PeerComparison | null;

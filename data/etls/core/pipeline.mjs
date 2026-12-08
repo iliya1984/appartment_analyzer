@@ -20,6 +20,9 @@
  * The sold CSV (optional, core/sold.mjs) resets every apartment's read-only "נמכר" note to לא,
  * then marks the apartments it lists as sold.
  *
+ * The parking CSV (optional, core/parking.mjs) sets the apartments' parking_1 / parking_2 /
+ * parking_floor columns.
+ *
  * Every run also replaces the read-only "גובה בניין" and "דירת גן" notes (core/buildingHeight.mjs,
  * core/gardenApartment.mjs), which need only the workbook.
  */
@@ -34,6 +37,7 @@ import { applyBalconyDirections, parseBalconyCsv, readBalconyFile } from './balc
 import { applyBuildingHeightNotes } from './buildingHeight.mjs';
 import { extractFile, extractWorkbook } from './extract.mjs';
 import { applyGardenApartmentNotes } from './gardenApartment.mjs';
+import { applyParking, parseParkingCsv, readParkingFile } from './parking.mjs';
 import { applySoldNotes, parseSoldCsv, readSoldFile } from './sold.mjs';
 import { transform } from './transform.mjs';
 import { applyViewTypeNotes } from './viewType.mjs';
@@ -59,6 +63,8 @@ import { applyViewTypeNotes } from './viewType.mjs';
  * @param {{ buffer: Uint8Array, fileName: string }} [options.rampXlsx]  the same, already read
  * @param {string} [options.soldFile]            sold apartments CSV (core/sold.mjs); optional
  * @param {{ text: string, fileName: string }} [options.soldCsv]  the same, already read
+ * @param {string} [options.parkingFile]         parking spots CSV (core/parking.mjs); optional
+ * @param {{ text: string, fileName: string }} [options.parkingCsv]  the same, already read
  * @param {boolean} [options.dryRun]             validate only, write nothing
  * @param {boolean} [options.recreate]           drop and recreate the ETL tables first
  * @param {() => Date} [options.now]
@@ -76,6 +82,8 @@ export async function runEtl({
   rampXlsx,
   soldFile,
   soldCsv,
+  parkingFile,
+  parkingCsv,
   target,
   dryRun = false,
   recreate = false,
@@ -113,6 +121,12 @@ export async function runEtl({
       ? await readSoldFile(soldFile)
       : null;
   if (sold) applySoldNotes(set, sold, now());
+  const parking = parkingCsv
+    ? parseParkingCsv(parkingCsv.text, parkingCsv.fileName)
+    : parkingFile
+      ? await readParkingFile(parkingFile)
+      : null;
+  if (parking) applyParking(set, parking);
   if (balconies) {
     applyBalconyDirections(set, balconies);
     // The view type needs the balcony directions; without them the stored notes are kept.

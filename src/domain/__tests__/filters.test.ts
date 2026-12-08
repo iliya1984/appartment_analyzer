@@ -75,6 +75,26 @@ describe('matches', () => {
     expect(matches(ground, f({ storageFloors: ['קרקע'] }))).toBe(true);
     expect(matches(mid, f({ storageFloors: ['קרקע', '-2'] }))).toBe(false);
   });
+
+  it('keeps only starred (My List) apartments with the starred flag', () => {
+    const starred = new Set(['A1-2', 'B2-1']);
+    const only = f({ flags: ['starred'] });
+    expect(matches(mid, only, undefined, starred)).toBe(true);
+    expect(matches(ground, only, undefined, starred)).toBe(false);
+    expect(matches(ground, only)).toBe(false);
+    expect(matches(ground, DEFAULT_FILTERS, undefined, starred)).toBe(true);
+    expect(applyFilters(d, only, undefined, starred).map((a) => a.id)).toEqual(['A1-2', 'B2-1']);
+    expect(
+      Object.fromEntries(
+        countByBuilding(
+          d.apartments,
+          f({ flags: ['starred', 'top'], budgetMin: 1 }),
+          undefined,
+          starred,
+        ),
+      ),
+    ).toEqual({ A1: 1 });
+  });
 });
 
 describe('type search', () => {

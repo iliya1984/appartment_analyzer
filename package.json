@@ -30,6 +30,7 @@
     "plans:model": "node scripts/plans/extract-model.mjs",
     "plans:measured": "node scripts/plans/build-measured.mjs",
     "plans:vector": "node scripts/plans/extract-vector.mjs",
+    "parking:build": "node --max-old-space-size=8000 scripts/parking/build.mjs",
     "prepare": "husky",
     "graph": "uvx --python 3.12 --from graphifyy==0.9.122 graphify",
     "graph:update": "npm run graph -- update ."

@@ -25,6 +25,10 @@ export const rawRowSchema = z.tuple([
   z.enum(BALCONY_DIRECTIONS).nullable().optional(),
   // airDirections (0–4): optional for the same reason.
   z.number().int().min(0).max(4).nullable().optional(),
+  // parking1, parking2 (spot numbers) and parkingFloor ("-1", "-2,-1"): optional too.
+  z.number().int().positive().nullable().optional(),
+  z.number().int().positive().nullable().optional(),
+  z.string().nullable().optional(),
 ]);
 
 const projectMetaSchema = z.object({
